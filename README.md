@@ -1,3 +1,3 @@
 # INTERSAFE - Ghost Company Detector
-Free, legal sources: MCA, data.gov.in
+Python + Streamlit | MCA / data.gov.in Free Legal Data
 Run: pip install -r requirements.txt && streamlit run app/main.py
