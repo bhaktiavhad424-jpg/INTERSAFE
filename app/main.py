@@ -23,7 +23,7 @@ if "f_state" not in st.session_state: st.session_state.f_state=""
 if "f_city" not in st.session_state: st.session_state.f_city=""
 if "f_loc" not in st.session_state: st.session_state.f_loc=""
 if "f_type" not in st.session_state: st.session_state.f_type="Private Limited"
-st.info("🤖 AI Live Crawler: Active | ✨ Auto Filler: ON - Sirf Naam likho, baaki khud bhar jayega")
+
 st.write("### Company Details")
 c1,c2,c3,c4,c5 = st.columns(5)
 with c1: q = st.text_input("Company Name", placeholder="HDFC Bank Ltd", key="f_name")
@@ -82,7 +82,7 @@ def show_company(q, state_in="", type_in="Private Limited", city_in="", loc_in="
         st.download_button("Download Verification Report", f"INTERSAFE Report\nCompany: {q}\nSafety: {safety}% Safe\nRisk: {ghost}/100", file_name=f"{q}_Report.txt", key=f"dl_{q}_{len(st.session_state.history)}")
 with tab1:
     if q: show_company(q, state_in, type_in, city_in, loc_in)
-    else: st.write("Fill the above information.")
+    else: st.write("Upar Company Name likho, fir Auto Fill dabao.")
 with tab2:
     st.write("### Bulk Check - Ek saath 5 Company")
     names=[st.text_input(f"Company {i+1}", key=f"bulk_{i}") for i in range(5)]
