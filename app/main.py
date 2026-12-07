@@ -107,7 +107,7 @@ if cur.get("cin"): st.text_input("CIN", value=str(cur.get("cin","")), disabled=T
 if cur.get("incorporation"): st.text_input("Date of Incorporation", value=str(cur.get("incorporation","")), disabled=True, key=f"auto_inc_{cur.get('name','')}")
 if cur.get("address"): st.text_input("Registered Address", value=str(cur.get("address","")), disabled=True, key=f"auto_addr_{cur.get('name','')}")
 if cur.get("description"): st.caption(f"About: {cur.get('description')}")
-if cur: st.caption(f"Source: {cur.get('source','INTERSAFE AI - Live Web')} | {cur.get('debug','')}")
+# Source line hata di - user ne cut karne ko bola
 tab1, tab2, tab3, tab4 = st.tabs(["Single Check", "Bulk Check (5 Companies)", "History", "Feedback"])
 with tab1:
     if cur:
