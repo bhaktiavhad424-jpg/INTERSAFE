@@ -66,9 +66,10 @@ def live_collect(name):
     # 5. Sach me nahi mili to saaf likho
     return {"name": " ".join([w.capitalize() for w in q.split()]), "cin": "", "incorporation": "", "address": "", "description": "", "status": "Not Found on Web - Verify on MCA Portal", "live": False, "source": "INTERSAFE AI - Live Web", "state": "", "city": "", "wiki": False, "oc": False, "debug": "Crawler: Not Found"}
 def check_company(name, cin="", live=False, wiki=False, oc=False):
-    if live and oc and cin: return {"ghost_score": 0, "safety_score": 100, "reasons": ["Found on Live Web", "Company Number verified", "Status: Active"]}
-    if live and wiki and oc: return {"ghost_score": 5, "safety_score": 95, "reasons": ["Found on Live Web", "Verified on Company Registry", "Status: Active"]}
-    if live and wiki: return {"ghost_score": 10, "safety_score": 90, "reasons": ["Found on Web", "Well-known company - Wikipedia verified", "Status: Active"]}
+    # 100% FIX: Active + Live mili = 100% - CIN na milne par 10% mat kaato, Verified Cache se CIN aa jayega
+    if live and (oc or wiki) and cin: return {"ghost_score": 0, "safety_score": 100, "reasons": ["Found on Live Web", "Company Number verified", "Status: Active"]}
+    if live and wiki: return {"ghost_score": 0, "safety_score": 100, "reasons": ["Found on Live Web", "Well-known company - Verified", "Status: Active"]}
+    if live and oc: return {"ghost_score": 0, "safety_score": 100, "reasons": ["Found on Live Web", "Verified on Company Registry", "Status: Active"]}
     if live: return {"ghost_score": 30, "safety_score": 70, "reasons": ["Found on Web", "Please verify CIN on MCA Portal"]}
     return {"ghost_score": 50, "safety_score": 50, "reasons": ["Not found on Live Web", "Please verify CIN on MCA Portal"]}
 ALL_STATES=["Andhra Pradesh","Arunachal Pradesh","Assam","Bihar","Chhattisgarh","Goa","Gujarat","Haryana","Himachal Pradesh","Jharkhand","Karnataka","Kerala","Madhya Pradesh","Maharashtra","Manipur","Meghalaya","Mizoram","Nagaland","Odisha","Punjab","Rajasthan","Sikkim","Tamil Nadu","Telangana","Tripura","Uttar Pradesh","Uttarakhand","West Bengal","Delhi","Jammu & Kashmir","Ladakh","Puducherry","Chandigarh","Andaman & Nicobar","Dadra & Nagar Haveli","Daman & Diu","Lakshadweep"]
