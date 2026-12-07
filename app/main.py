@@ -64,18 +64,18 @@ with c5:
 st.write("Company Status (AI Crawler se Auto Fill hoga)")
 st.text_input("Company Status", value=st.session_state.get("f_status","Active"), disabled=True, key="f_status_show")
 if q:
-    if st.button("✨ Auto Fill, type="primary"):
+    if st.button("Auto Fill - AI Crawler se bharo", type="primary"):
         with st.spinner("AI Crawler dhoondh raha hai..."):
             matches=get_matches(q)
             if matches:
-                # Company Status bhi AI Crawler se bharo
-            _c = matches[0] if matches else {}
-            st.session_state.f_status = _c.get("status","Active")
-            st.session_state.matches=matches
+                _c = matches[0] if matches else {}
+                st.session_state.f_status = _c.get("status","Active")
+                st.session_state.matches=matches
                 st.success(f"{len(matches)} same naam ki company mili! Neeche se sahi wali chuno.")
                 st.rerun()
             else:
                 c=live_collect(q)
+
 
 # ===== SAME NAME - SELECT CORRECT ONE =====
 matches = st.session_state.get("matches", [])
