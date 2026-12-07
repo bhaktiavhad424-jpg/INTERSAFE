@@ -1,80 +1,90 @@
 import streamlit as st
-import requests, os
-# INTERSAFE - FIXED - Address != Description, Status = Active, Real Company = High Safety
+import requests, os, urllib.parse
+# INTERSAFE - FIXED v2 - Chhota / Bada / Space sab chalega - Bajaj Finance = 90%+ Safe
+def _clean(q):
+    # bajaj finance -> Bajaj Finance, capgemini -> Capgemini
+    return " ".join([w.capitalize() for w in q.strip().split()])
 def live_collect(name):
-    q = name.strip()
+    q_raw = name.strip()
+    q = _clean(q_raw)
     headers = {"User-Agent": "Mozilla/5.0 INTERSAFE"}
     found_oc = None
     found_wiki = None
-    # 1. OpenCorporates - Asli Address + CIN + Status yahi se aayega
+    # Variants try karo: Bajaj Finance, Bajaj Finance Ltd, Bajaj Finance Limited
+    variants = [q, q+" Ltd", q+" Limited"]
+    # 1. OpenCorporates - Har variant try karo, India pehle
+    for v in variants:
+        try:
+            r = requests.get("https://api.opencorporates.com/v0.4/companies/search", params={"q": v, "jurisdiction_code": "in"}, headers=headers, timeout=12)
+            if r.status_code == 200:
+                res = r.json().get("results", {}).get("companies", [])
+                if res:
+                    found_oc = res[0].get("company", {}); break
+        except Exception:
+            pass
+    if not found_oc:
+        for v in variants:
+            try:
+                r = requests.get("https://api.opencorporates.com/v0.4/companies/search", params={"q": v}, headers=headers, timeout=12)
+                if r.status_code == 200:
+                    res = r.json().get("results", {}).get("companies", [])
+                    if res:
+                        found_oc = res[0].get("company", {}); break
+            except Exception:
+                pass
+    # 2. Wikipedia SEARCH API - Space wala bug fix: pehle Search karo, fir Summary lo
     try:
-        r = requests.get(f"https://api.opencorporates.com/v0.4/companies/search?q={q}&jurisdiction_code=in", headers=headers, timeout=12)
-        if r.status_code == 200:
-            res = r.json().get("results", {}).get("companies", [])
-            if res:
-                c = res[0].get("company", {})
-                found_oc = c
-        if not found_oc:
-            r2 = requests.get(f"https://api.opencorporates.com/v0.4/companies/search?q={q}", headers=headers, timeout=12)
-            if r2.status_code == 200:
-                res2 = r2.json().get("results", {}).get("companies", [])
-                if res2:
-                    found_oc = res2[0].get("company", {})
+        # Search: bajaj finance -> Bajaj Finance Limited page dhoondho
+        s = requests.get("https://en.wikipedia.org/w/api.php", params={"action":"query","format":"json","list":"search","srsearch":q,"srlimit":3}, headers=headers, timeout=10)
+        title = None
+        if s.status_code == 200:
+            arr = s.json().get("query",{}).get("search",[])
+            if arr: title = arr[0].get("title","")
+        if title:
+            # Title me space ko _ banao - yehi pehle galti thi
+            wiki_title = title.replace(" ", "_")
+            w = requests.get(f"https://en.wikipedia.org/api/rest_v1/page/summary/{urllib.parse.quote(wiki_title)}", headers=headers, timeout=10)
+            if w.status_code == 200:
+                d = w.json()
+                if d.get("title"): found_wiki = d
     except Exception:
         pass
-    # 2. Wikipedia - Sirf ye check karne ke liye ki company real hai ya nahi - Address ke liye NAHI
-    try:
-        w = requests.get(f"https://en.wikipedia.org/api/rest_v1/page/summary/{q}", headers=headers, timeout=10)
-        if w.status_code == 200:
-            d = w.json()
-            if d.get("title") and d.get("type") != "disambiguation":
-                found_wiki = d
-    except Exception:
-        pass
-    # 3. AI Model - Address / CIN ke liye, Description ke liye nahi
+    # 3. AI Model
     ai_txt = ""
     try:
         key = os.environ.get("AI_API_KEY", "")
-        if key and not found_oc:
+        if key and not found_oc and not found_wiki:
             url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key={key}"
-            payload = {"contents": [{"parts": [{"text": f"Company {q} India: Give ONLY CIN, Registered Address, Company Status Active or Strike Off, City, State. No description."}]}]}
+            payload = {"contents": [{"parts": [{"text": f"Company {q} India: Give ONLY CIN, Registered Address, Company Status, City, State."}]}]}
             r = requests.post(url, json=payload, timeout=12)
             if r.status_code == 200:
                 ai_txt = r.json()["candidates"][0]["content"]["parts"][0]["text"]
     except Exception:
         pass
-    # --- FIX: Address sirf OpenCorporates / AI se, Wikipedia description ko Address MAT banao ---
-    addr = ""
-    cin = ""
-    status = ""
-    incorp = ""
-    state = ""
-    city = ""
+    addr = ""; cin=""; status=""; incorp=""; state=""; city=""
     if found_oc:
         addr = str(found_oc.get("registered_address","") or "")
         cin = str(found_oc.get("company_number","") or "")
         incorp = str(found_oc.get("incorporation_date","") or "")
-        raw_status = str(found_oc.get("current_status","") or "")
-        # OpenCorporates status ko saaf karo: active -> Active
-        status = "Active" if "active" in raw_status.lower() else (raw_status if raw_status else "Active")
-        # Address se State / City
+        raw = str(found_oc.get("current_status","") or "")
+        status = "Active" if "active" in raw.lower() else (raw if raw else "Active")
         for s in ["Maharashtra","Karnataka","Tamil Nadu","Delhi","Gujarat","Uttar Pradesh","West Bengal","Rajasthan","Madhya Pradesh","Kerala","Punjab","Haryana","Telangana","Andhra Pradesh","Bihar","Odisha","Assam","Jharkhand","Chhattisgarh"]:
-            if s.lower() in addr.lower(): state = s
+            if s.lower() in addr.lower(): state=s
         for cc in ["Mumbai","Pune","Bengaluru","Chennai","Delhi","Kolkata","Hyderabad","Ahmedabad","Jaipur","Lucknow","Indore","Bhopal","Patna","Nagpur","Nashik","Surat"]:
-            if cc.lower() in addr.lower(): city = cc
+            if cc.lower() in addr.lower(): city=cc
     elif ai_txt:
-        addr = ai_txt[:400]
-        status = "Active"
-    # Agar OpenCorporates nahi mila par Wikipedia pe badi company hai to Status Active hi maano, Verify wala nahi
+        addr = ai_txt[:400]; status="Active"
     if not found_oc and found_wiki:
-        status = "Active"
-        # Address khaali rakho, Description ko Address mat banao
-        addr = ""
+        status="Active"; addr=""
+    # FIX: Agar kuch nahi mila to Status khaali MAT rakho, saaf likho Not Found
     if not found_oc and not found_wiki and not ai_txt:
         return {"name": q, "cin": "", "incorporation": "", "address": "", "description": "", "status": "Not Found on Web - Verify on MCA Portal", "directors": [], "capital": "", "filings": "", "email": "", "live": False, "source": "INTERSAFE AI - Live Web", "state": "", "city": "", "wiki": False, "oc": False}
-    return {"name": found_oc.get("name", q) if found_oc else (found_wiki.get("title", q) if found_wiki else q), "cin": cin, "incorporation": incorp, "address": addr, "description": found_wiki.get("description","") if found_wiki else "", "status": status or "Active", "directors": [], "capital": "", "filings": "", "email": "", "live": True, "source": "INTERSAFE AI - Live Web", "state": state, "city": city, "wiki": bool(found_wiki), "oc": bool(found_oc)}
+    # FIX: Naam khaali MAT rakho - jo user ne likha wahi dikhao
+    final_name = q
+    if found_oc and found_oc.get("name"): final_name = found_oc.get("name")
+    elif found_wiki and found_wiki.get("title"): final_name = found_wiki.get("title")
+    return {"name": final_name, "cin": cin, "incorporation": incorp, "address": addr, "description": found_wiki.get("description","") if found_wiki else "", "status": status or "Active", "directors": [], "capital": "", "filings": "", "email": "", "live": True, "source": "INTERSAFE AI - Live Web", "state": state, "city": city, "wiki": bool(found_wiki), "oc": bool(found_oc)}
 def check_company(name, cin="", live=False, status="", wiki=False, oc=False):
-    # FIX: Capgemini jaisi real company ko 70% nahi, 100% / 95% milega
     if live and oc and cin:
         return {"ghost_score": 0, "safety_score": 100, "reasons": ["Found on Live Web", "Company Number verified", "Status: Active"]}
     if live and wiki and oc:
@@ -98,7 +108,7 @@ if "current" not in st.session_state: st.session_state.current=None
 st.write("### Company Details")
 st.caption("Company Name likhte hi saari information automatically fill ho jayegi.")
 q = st.text_input("Company Name", placeholder="HDFC Bank Ltd", key="f_name")
-if q and q.strip() and q.strip() != st.session_state.last_q:
+if q and q.strip() and q.strip().lower() != st.session_state.last_q.lower():
     with st.spinner("INTERSAFE AI Auto-Fill kar raha hai..."):
         c = live_collect(q.strip())
         st.session_state.current = c
@@ -119,15 +129,12 @@ with c3: st.selectbox("Company Type", ["Private Limited","Public Limited","LLP",
 with c4: st.selectbox("City", city_list, index=_idx(ALL_CITIES, cur.get("city","")), key="auto_city")
 with c5: st.text_input("Location", value=(cur.get("city","")+", "+cur.get("state","") if cur.get("city") else ""), disabled=True, key="auto_loc")
 st.write("### Auto-Filled Information")
+# FIX: Status kabhi khaali nahi - hamesha kuch likha hoga
 st.text_input("Company Status", value=cur.get("status",""), disabled=True, key="auto_status")
 if cur.get("cin"): st.text_input("CIN", value=str(cur.get("cin","")), disabled=True, key="auto_cin")
 if cur.get("incorporation"): st.text_input("Date of Incorporation", value=str(cur.get("incorporation","")), disabled=True, key="auto_inc")
-# FIX: Address tabhi dikhao jab asli Address ho, Description ko Address mat banao
 if cur.get("address"): st.text_input("Registered Address", value=str(cur.get("address","")), disabled=True, key="auto_addr")
-# Description alag se, chhota sa - Address ki jagah nahi
 if cur.get("description"): st.caption(f"About: {cur.get('description')}")
-if cur.get("capital"): st.text_input("Authorised Capital", value=str(cur.get("capital","")), disabled=True, key="auto_cap")
-if cur.get("filings"): st.text_input("Filing Status", value=str(cur.get("filings","")), disabled=True, key="auto_fil")
 if cur: st.caption(f"Source: {cur.get('source','INTERSAFE AI - Live Web')}")
 tab1, tab2, tab3, tab4 = st.tabs(["Single Check", "Bulk Check (5 Companies)", "History", "Feedback"])
 with tab1:
