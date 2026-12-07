@@ -107,7 +107,7 @@ def on_name_change():
         st.session_state.f_city=c.get("city","") if c.get("city") in ALL_CITIES else "-- Select City --"
         st.session_state.f_loc=(c.get("city","")+", "+c.get("state","")) if c.get("city") else ""
 st.write("### Company Details")
-st.caption("Company Name likh ke Enter dabao - saari information automatically fill ho jayegi.")
+# Caption cut kar di - user ne bola
 c1,c2,c3,c4,c5=st.columns(5)
 with c1: q=st.text_input("Company Name", placeholder="Bajaj Finance", key="f_name", on_change=on_name_change)
 with c2: state_in=st.selectbox("State", ["-- Select State --"]+ALL_STATES, key="f_state")
@@ -137,7 +137,7 @@ with tab1:
             st.session_state.history.append({"company":cur.get('name',q),"safety":safety,"ghost":ghost})
             st.download_button("Download Verification Report", f"INTERSAFE Report\nCompany: {cur.get('name',q)}\nSafety: {safety}% Safe\nRisk: {ghost}/100", file_name=f"{q}_Report.txt", key="dl_single")
     else:
-        st.write("Upar Company Name likh ke Enter dabao - saari information khud fill ho jayegi.")
+        st.write("")
 with tab2:
     st.write("### Bulk Check - Ek saath 5 Company")
     names=[st.text_input(f"Company {i+1}", key=f"bulk_{i}") for i in range(5)]
