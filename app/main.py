@@ -82,7 +82,7 @@ def show_company(q, state_in="", type_in="Private Limited", city_in="", loc_in="
         st.download_button("Download Verification Report", f"INTERSAFE Report\nCompany: {q}\nSafety: {safety}% Safe\nRisk: {ghost}/100", file_name=f"{q}_Report.txt", key=f"dl_{q}_{len(st.session_state.history)}")
 with tab1:
     if q: show_company(q, state_in, type_in, city_in, loc_in)
-    else: st.write("Upar Company Name likho, fir Auto Fill dabao.")
+    else: st.write("Fill the above information.")
 with tab2:
     st.write("### Bulk Check - Ek saath 5 Company")
     names=[st.text_input(f"Company {i+1}", key=f"bulk_{i}") for i in range(5)]
