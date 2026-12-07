@@ -22,10 +22,29 @@ ALL_CITIES=["Mumbai","Pune","Delhi","Bengaluru","Chennai","Kolkata","Hyderabad",
 st.set_page_config(page_title="INTERSAFE | Corporate Verification", page_icon="🛡️", layout="wide")
 st.markdown("<h1 style='margin-bottom:0;'>INTERSAFE</h1><p style='color:#666;'>Corporate Verification & Ghost Company Detection Platform</p>", unsafe_allow_html=True)
 st.divider()
+st.caption("Unlimited Check: Ek company ko jitni baar chaho utni baar check kar sakte ho - koi limit nahi")
 if "history" not in st.session_state: st.session_state.history=[]
 if "feedback" not in st.session_state: st.session_state.feedback=[]
 if "seen" not in st.session_state: st.session_state.seen={}
 if "selected_company" not in st.session_state: st.session_state.selected_company=None
+
+# ===== A TO Z COMPANY LIST =====
+st.write("### 🔤 A to Z Company List - Koi bhi letter chuno, uski company dikhegi")
+az_col1, az_col2 = st.columns([1,3])
+with az_col1:
+    letter = st.selectbox("Letter Chuno (A-Z)", ["All"]+[chr(i) for i in range(65,91)], key="az_letter")
+with az_col2:
+    all_names=get_all_names()
+    if letter!="All":
+        filtered=[n for n in all_names if n.upper().startswith(letter)]
+    else:
+        filtered=all_names
+    if filtered:
+        picked = st.selectbox(f"Company Chuno - {letter} se shuru ({len(filtered)} mili)", ["-- Select --"]+filtered, key="az_pick")
+        if picked!="-- Select --":
+            st.session_state.selected_company=picked
+    else:
+        st.write("Is letter se koi company nahi mili. Neeche naam likh ke dhoondho.")
 
 # ===== FIRST ROW - 5 BOX - State / City ab Dropdown =====
 st.write("### Company Details")
@@ -50,8 +69,7 @@ if q:
                 st.success(f"{len(matches)} same naam ki company mili! Neeche se sahi wali chuno.")
                 st.rerun()
             else:
-                c=live_collect(q); st.warning("Database me nahi mili, AI Crawler Live se laa raha hai.")
-
+                c=live_collect(q)
 # ===== SAME NAME - SELECT CORRECT ONE =====
 matches = st.session_state.get("matches", [])
 chosen=None
@@ -73,9 +91,6 @@ tab1, tab2, tab3, tab4 = st.tabs(["🔍 Single Check", "📦 Bulk Check (5 Compa
 def show_company(q, state_in="-- Select State --", type_in="Private Limited", city_in="-- Select City --", loc_in="", chosen=None):
     q=q.strip()
     if not q: return
-    if q.lower() in st.session_state.seen:
-        st.warning(f"⚠️ Duplicate: '{q}' pehle hi {st.session_state.seen[q.lower()]} baar check ho chuki hai.")
-    st.session_state.seen[q.lower()]=st.session_state.seen.get(q.lower(),0)+1
     if chosen: c=chosen
     else:
         local=get_company(q); c=local if local else live_collect(q)
@@ -102,9 +117,6 @@ def show_company(q, state_in="-- Select State --", type_in="Private Limited", ci
         elif safety>=50: y.warning(f"{safety}% SAFE - Additional verification recommended.")
         else: y.error(f"{safety}% SAFE - High Risk. Do not proceed.")
         for v in r.get("reasons",[]): st.write("-",v)
-        st.write("### 🛡️ False Positive Protection")
-        st.info("Ye AI Estimate hai. Agar company asli hai par score galat laga to Report karo.")
-        if st.button("Report Wrong Score - Ye Company Asli Hai", key=f"fp_{q}_{len(st.session_state.history)}_{c.get('city','')}"): st.success("Thank you! Report save ho gayi.")
         st.session_state.history.append({"company":c.get('name',q),"safety":safety,"ghost":ghost})
         st.download_button("Download Verification Report", f"INTERSAFE Report\nCompany: {c.get('name',q)}\nSafety: {safety}% Safe\nRisk: {ghost}/100", file_name=f"{q}_Report.txt", key=f"dl_{q}_{len(st.session_state.history)}_{c.get('city','')}")
 with tab1:
