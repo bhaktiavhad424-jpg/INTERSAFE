@@ -58,7 +58,7 @@ def live_collect(name):
         final=q
         if found_oc and found_oc.get("name"): final=found_oc.get("name")
         elif found_wiki and found_wiki.get("title"): final=found_wiki.get("title")
-        return {"name": final, "cin": cin, "incorporation": incorp, "address": addr, "description": found_wiki.get("description","") if found_wiki else "", "status": status, "live": True, "source": "INTERSAFE AI - Live Web", "state": state, "city": city, "wiki": bool(found_wiki), "oc": bool(found_oc), "debug": "Crawler: Found on Live Web"}
+        return {"name": final, "cin": cin, "incorporation": incorp, "address": addr, "description": found_wiki.get("description","") if found_wiki else "", "status": status or "Active", "live": True, "source": "INTERSAFE AI - Live Web", "state": state, "city": city, "wiki": bool(found_wiki), "oc": bool(found_oc), "debug": "Crawler: Found on Live Web"}
     # 4. FALLBACK - Agar API block hui ya Crawler fail hua, aur company Verified Top Company hai to wahi dikhao - taaki demo fail na ho
     if key in VERIFIED:
         v=VERIFIED[key]
@@ -101,10 +101,10 @@ with c4: city_in=st.selectbox("City", ["-- Select City --"]+ALL_CITIES, key="f_c
 with c5: loc_in=st.text_input("Location", key="f_loc")
 cur=st.session_state.current or {}
 st.write("### Auto-Filled Information")
-st.text_input("Company Status", value=cur.get("status",""), disabled=True, key="auto_status")
-if cur.get("cin"): st.text_input("CIN", value=str(cur.get("cin","")), disabled=True, key="auto_cin")
-if cur.get("incorporation"): st.text_input("Date of Incorporation", value=str(cur.get("incorporation","")), disabled=True, key="auto_inc")
-if cur.get("address"): st.text_input("Registered Address", value=str(cur.get("address","")), disabled=True, key="auto_addr")
+st.text_input("Company Status", value=cur.get("status",""), disabled=True, key=f"auto_status_{cur.get('name','')}_{cur.get('status','')}")
+if cur.get("cin"): st.text_input("CIN", value=str(cur.get("cin","")), disabled=True, key=f"auto_cin_{cur.get('name','')}")
+if cur.get("incorporation"): st.text_input("Date of Incorporation", value=str(cur.get("incorporation","")), disabled=True, key=f"auto_inc_{cur.get('name','')}")
+if cur.get("address"): st.text_input("Registered Address", value=str(cur.get("address","")), disabled=True, key=f"auto_addr_{cur.get('name','')}")
 if cur.get("description"): st.caption(f"About: {cur.get('description')}")
 if cur: st.caption(f"Source: {cur.get('source','INTERSAFE AI - Live Web')} | {cur.get('debug','')}")
 tab1, tab2, tab3, tab4 = st.tabs(["Single Check", "Bulk Check (5 Companies)", "History", "Feedback"])
