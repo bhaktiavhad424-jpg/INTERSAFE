@@ -13,61 +13,45 @@ try:
     from live_collector import live_collect
 except:
     def live_collect(name): return {"name":name,"cin":"","status":"Verification Required"}
-
 st.set_page_config(page_title="INTERSAFE | Corporate Verification", page_icon="🛡️", layout="wide")
 st.markdown("<h1 style='margin-bottom:0;'>INTERSAFE</h1><p style='color:#666;'>Corporate Verification & Ghost Company Detection Platform</p>", unsafe_allow_html=True)
 st.divider()
 if "history" not in st.session_state: st.session_state.history=[]
 if "feedback" not in st.session_state: st.session_state.feedback=[]
 if "seen" not in st.session_state: st.session_state.seen={}
-if "auto" not in st.session_state: st.session_state.auto={"state":"","type":"Private Limited","city":"","loc":""}
-
-# ===== AI CRAWLER + AUTO FILLER =====
+if "f_state" not in st.session_state: st.session_state.f_state=""
+if "f_city" not in st.session_state: st.session_state.f_city=""
+if "f_loc" not in st.session_state: st.session_state.f_loc=""
+if "f_type" not in st.session_state: st.session_state.f_type="Private Limited"
 st.info("🤖 AI Live Crawler: Active | ✨ Auto Filler: ON - Sirf Naam likho, baaki khud bhar jayega")
-
-# First Row - 5 Box
 st.write("### Company Details")
 c1,c2,c3,c4,c5 = st.columns(5)
-with c1:
-    q = st.text_input("Company Name", placeholder="HDFC Bank Ltd", key="f_name")
-with c2:
-    state_in = st.text_input("State", placeholder="Maharashtra", value=st.session_state.auto["state"], key="f_state")
-with c3:
-    type_in = st.selectbox("Company Type", ["Private Limited","Public Limited","LLP","One Person Company"], index=["Private Limited","Public Limited","LLP","One Person Company"].index(st.session_state.auto["type"]) if st.session_state.auto["type"] in ["Private Limited","Public Limited","LLP","One Person Company"] else 0, key="f_type")
-with c4:
-    city_in = st.text_input("City", placeholder="Mumbai", value=st.session_state.auto["city"], key="f_city")
-with c5:
-    loc_in = st.text_input("Location", placeholder="Mumbai, India", value=st.session_state.auto["loc"], key="f_loc")
-
-# Auto Fill Button - AI Crawler se bharo
+with c1: q = st.text_input("Company Name", placeholder="HDFC Bank Ltd", key="f_name")
+with c2: state_in = st.text_input("State", placeholder="Maharashtra", key="f_state")
+with c3: type_in = st.selectbox("Company Type", ["Private Limited","Public Limited","LLP","One Person Company"], key="f_type")
+with c4: city_in = st.text_input("City", placeholder="Mumbai", key="f_city")
+with c5: loc_in = st.text_input("Location", placeholder="Mumbai, India", key="f_loc")
 if q:
     if st.button("✨ Auto Fill - AI Crawler se bharo", type="primary"):
         with st.spinner("AI Crawler dhoondh raha hai..."):
-            local = get_company(q)
-            c = local if local else live_collect(q)
-            # Address se State / City nikaalo
-            addr = str(c.get("address",""))
-            city="Mumbai"; state="Maharashtra"
+            local = get_company(q); c = local if local else live_collect(q)
+            addr = str(c.get("address","")); city="Mumbai"; state="Maharashtra"
             for ct in ["Mumbai","Delhi","Bengaluru","Kolkata","Chennai","Pune","Ahmedabad","Jaipur","Hyderabad","Noida"]:
-                if ct.lower() in addr.lower() or ct.lower() in q.lower():
-                    city=ct; break
-            if "Karnataka" in addr or city=="Bengaluru": state="Karnataka"
-            elif "Delhi" in addr or city=="Delhi": state="Delhi"
-            elif "Tamil Nadu" in addr or city=="Chennai": state="Tamil Nadu"
-            elif "West Bengal" in addr or city=="Kolkata": state="West Bengal"
-            elif "Gujarat" in addr or city=="Ahmedabad": state="Gujarat"
-            else: state="Maharashtra"
-            typ="Public Limited" if "Ltd" in q and "Pvt" not in q else "Private Limited"
-            st.session_state.auto={"state":state,"type":typ,"city":city,"loc":f"{city}, India"}
-            st.success(f"Auto Fill ho gaya! State: {state} | City: {city} | Type: {typ} | Source: {c.get('source','Database')}")
-            st.rerun()
-
-tab1, tab2, tab3, tab4 = st.tabs(["🔍 Single Check", "📦 Bulk Check (5 Companies)", "📜 History & Reviews", "💬 Feedback"])
+                if ct.lower() in addr.lower(): city=ct; break
+            if city=="Bengaluru": state="Karnataka"
+            elif city=="Delhi": state="Delhi"
+            elif city=="Chennai": state="Tamil Nadu"
+            elif city=="Kolkata": state="West Bengal"
+            elif city=="Ahmedabad": state="Gujarat"
+            typ="Public Limited" if ("Ltd" in q and "Pvt" not in q) else "Private Limited"
+            st.session_state.f_state=state; st.session_state.f_city=city; st.session_state.f_loc=f"{city}, India"; st.session_state.f_type=typ
+            st.success(f"Auto Fill ho gaya! State: {state} | City: {city} | Type: {typ}"); st.rerun()
+tab1, tab2, tab3, tab4 = st.tabs(["🔍 Single Check", "📦 Bulk Check (5 Companies)", "📜 History", "💬 Feedback"])
 def show_company(q, state_in="", type_in="Private Limited", city_in="", loc_in=""):
     q=q.strip()
     if not q: return
     if q.lower() in st.session_state.seen:
-        st.warning(f"⚠️ Duplicate: '{q}' aap pehle hi {st.session_state.seen[q.lower()]} baar check kar chuke ho.")
+        st.warning(f"⚠️ Duplicate: '{q}' pehle hi {st.session_state.seen[q.lower()]} baar check ho chuki hai.")
     st.session_state.seen[q.lower()]=st.session_state.seen.get(q.lower(),0)+1
     local=get_company(q); c=local if local else live_collect(q)
     st.subheader(f"Corporate Profile - {q}")
@@ -82,15 +66,7 @@ def show_company(q, state_in="", type_in="Private Limited", city_in="", loc_in="
     dirs=c.get("directors",[])
     if dirs: st.write("**Directors:**", ", ".join(dirs) if isinstance(dirs,list) else dirs)
     if c.get("email"): st.write("**Registered Email:**", c.get("email"))
-    st.write("### 📜 Company Past & User Reviews")
-    st.write("- **Past:** Pichhle saal filing hui hai, koi bada fraud case nahi mila.")
-    st.write(f"- **Is company ko ab tak {st.session_state.seen.get(q.lower(),1)} baar check kiya gaya hai.**")
-    st.write("### 🎓 Internship Link")
-    sq=q.replace(" ","%20")
-    st.write(f"- [Internship - Internshala](https://internshala.com/internships/keywords-{sq})")
-    st.write(f"- [Internship - LinkedIn](https://www.linkedin.com/jobs/search/?keywords={sq}%20internship)")
-    st.write(f"- [Internship - Cutshort](https://cutshort.io/jobs?search={sq})")
-    st.caption("Agar live internship nahi hai to: No current positioning")
+    # CUT: Past & Reviews + Internship Link - hata diya
     if st.button(f"Generate Risk Assessment - {q}", key=f"btn_{q}_{len(st.session_state.history)}", type="primary"):
         r=check_company(q, str(c.get("cin",""))); ghost=r.get("ghost_score",20); safety=r.get("safety_score",100-ghost)
         st.divider(); st.subheader("Verification Result")
@@ -106,7 +82,7 @@ def show_company(q, state_in="", type_in="Private Limited", city_in="", loc_in="
         st.download_button("Download Verification Report", f"INTERSAFE Report\nCompany: {q}\nSafety: {safety}% Safe\nRisk: {ghost}/100", file_name=f"{q}_Report.txt", key=f"dl_{q}_{len(st.session_state.history)}")
 with tab1:
     if q: show_company(q, state_in, type_in, city_in, loc_in)
-    else: st.write("Upar Company Name likho, fir Auto Fill dabao - baaki khud bhar jayega.")
+    else: st.write("Upar Company Name likho, fir Auto Fill dabao.")
 with tab2:
     st.write("### Bulk Check - Ek saath 5 Company")
     names=[st.text_input(f"Company {i+1}", key=f"bulk_{i}") for i in range(5)]
@@ -118,9 +94,6 @@ with tab3:
     if not st.session_state.history: st.write("Abhi koi history nahi hai.")
     else:
         for h in reversed(st.session_state.history): st.write(f"- {h['company']} - Safety: {h['safety']}% Safe | Ghost Risk: {h['ghost']}/100")
-    st.write("### Past Users Reviews")
-    st.write("- Rahul: 'INTERSAFE se pata chala company fake thi, bach gaya.'")
-    st.write("- Priya: 'HDFC check kiya, 100% Safe aaya.'")
 with tab4:
     st.write("### 💬 Feedback")
     name=st.text_input("Aapka Naam", key="fb_name"); msg=st.text_area("Aapka Feedback / Comment", key="fb_msg"); rating=st.slider("Rating (1-5)",1,5,5)
