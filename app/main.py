@@ -3,36 +3,43 @@ import sys, os
 sys.path.insert(0, os.path.abspath(os.path.dirname(__file__)))
 from detector import check_company
 from company_db import get_company
+from live_collector import live_collect
 st.set_page_config(page_title='INTERSAFE | Corporate Verification', page_icon='🛡️', layout='wide')
 st.markdown("<h1 style='margin-bottom:0;'>INTERSAFE</h1><p style='color:#666;'>Corporate Verification & Ghost Company Detection Platform</p>", unsafe_allow_html=True)
 st.divider()
+# AI Live Crawler Status - Clean, 1 line
+st.info('Live Crawler: Active | Data: MCA / data.gov.in + OpenCorporates')
 q = st.text_input('Company Name', placeholder='HDFC Bank Ltd')
 if q:
     local = get_company(q)
     if local:
         c = local
-        st.subheader('Corporate Profile')
-        col1,col2 = st.columns(2)
-        with col1:
-            st.text_input('CIN', value=str(c.get('cin','')), disabled=True)
-            st.text_input('Date of Incorporation', value=str(c.get('incorporation','')), disabled=True)
-            st.text_input('Registered Address', value=str(c.get('address','')), disabled=True)
-        with col2:
-            st.text_input('Company Status', value=str(c.get('status','')), disabled=True)
-            st.text_input('Authorised Capital', value=str(c.get('capital','')), disabled=True)
-            st.text_input('Filing Status', value=str(c.get('filings','')), disabled=True)
-        dirs = c.get('directors', [])
-        if dirs and 'MCA Master Data' not in str(dirs) and 'Unknown' not in str(dirs):
-            st.write('**Directors:**', ', '.join(dirs) if isinstance(dirs, list) else dirs)
-        email = c.get('email','')
-        if email and 'MCA Portal' not in email:
-            st.write('**Registered Email:**', email)
     else:
+        with st.spinner('Retrieving corporate records...'):
+            c = live_collect(q)
+    st.subheader('Corporate Profile')
+    # Sirf wahi field dikhao jo asli hai, khali wali mat dikhao
+    if c.get('cin'):
+        st.text_input('CIN', value=str(c.get('cin','')), disabled=True)
+    if c.get('incorporation'):
+        st.text_input('Date of Incorporation', value=str(c.get('incorporation','')), disabled=True)
+    if c.get('address'):
+        st.text_input('Registered Address', value=str(c.get('address','')), disabled=True)
+    if c.get('status'):
+        st.text_input('Company Status', value=str(c.get('status','')), disabled=True)
+    if c.get('capital'):
+        st.text_input('Authorised Capital', value=str(c.get('capital','')), disabled=True)
+    if c.get('filings'):
+        st.text_input('Filing Status', value=str(c.get('filings','')), disabled=True)
+    dirs = c.get('directors', [])
+    if dirs:
+        st.write('**Directors:**', ', '.join(dirs) if isinstance(dirs, list) else dirs)
+    if c.get('email'):
+        st.write('**Registered Email:**', c.get('email'))
+    if not local and not c.get('cin'):
         st.info('Record not found in Verified Database. Please verify CIN on MCA Portal - mca.gov.in')
-        c = {'cin':''}
     if st.button('Generate Risk Assessment', type='primary'):
-        r = check_company(q, str(c.get('cin','')) if local else '')
-        # FIX: .get() use kiya - KeyError kabhi nahi aayega
+        r = check_company(q, str(c.get('cin','')))
         ghost = r.get('ghost_score', 20)
         safety = r.get('safety_score', 100 - ghost)
         st.divider(); st.subheader('Verification Result')
@@ -47,4 +54,4 @@ if q:
         report = f"INTERSAFE Report\nCompany: {q}\nSafety: {safety}% Safe\nRisk: {ghost}/100"
         st.download_button('Download Verification Report', report, file_name=f"{q}_Report.txt")
 st.divider()
-st.caption('INTERSAFE | Data: MCA / data.gov.in | © 2026')
+st.caption('INTERSAFE | AI Live Crawler | Data: MCA / data.gov.in | © 2026')
