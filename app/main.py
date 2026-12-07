@@ -16,6 +16,15 @@ VERIFIED = {
 }
 def _key(q):
     return " ".join(q.strip().lower().split())
+def _norm(s):
+    s = s.lower().strip()
+    for w in [" limited", " ltd", " pvt", " private limited", " llp", " inc", " corp", " company"]:
+        if s.endswith(w): s = s[:-len(w)]
+    return " ".join(s.split())
+def _is_exact_match(query, found_name):
+    # Strict: Bajaj Finance == Bajaj Finance Limited -> True, Bajaj Finance Fake == Bajaj Finance -> False
+    q = _norm(query); f = _norm(found_name)
+    return q == f or q in f and len(q) >= 4 and f.startswith(q) and len(f) - len(q) <= 2
 def live_collect(name):
     q = name.strip()
     key = _key(q)
@@ -29,7 +38,11 @@ def live_collect(name):
             if r.status_code==200:
                 api_ok=True
                 res=r.json().get("results",{}).get("companies",[])
-                if res: found_oc=res[0].get("company",{}); break
+                if res:
+                    _c=res[0].get("company",{})
+                    # STRICT: Naam match nahi to ye company nahi hai - galat ko sahi mat banao
+                    if _is_exact_match(q, _c.get("name","")):
+                        found_oc=_c; break
         except Exception: pass
     # 2. Crawler - Wikipedia Search
     try:
@@ -43,7 +56,7 @@ def live_collect(name):
                 w=requests.get(f"https://en.wikipedia.org/api/rest_v1/page/summary/{urllib.parse.quote(title.replace(' ','_'))}", headers=headers, timeout=10)
                 if w.status_code==200:
                     d=w.json()
-                    if d.get("title"): found_wiki=d
+                    if d.get("title") and _is_exact_match(q, d.get("title","")): found_wiki=d
     except Exception: pass
     # 3. Agar Crawler se mila to wahi use karo
     if found_oc or found_wiki:
@@ -66,10 +79,11 @@ def live_collect(name):
     # 5. Sach me nahi mili to saaf likho
     return {"name": " ".join([w.capitalize() for w in q.split()]), "cin": "", "incorporation": "", "address": "", "description": "", "status": "Not Found on Web - Verify on MCA Portal", "live": False, "source": "INTERSAFE AI - Live Web", "state": "", "city": "", "wiki": False, "oc": False, "debug": "Crawler: Not Found"}
 def check_company(name, cin="", live=False, wiki=False, oc=False):
-    # 100% FIX: Active + Live mili = 100% - CIN na milne par 10% mat kaato, Verified Cache se CIN aa jayega
-    if live and (oc or wiki) and cin: return {"ghost_score": 0, "safety_score": 100, "reasons": ["Found on Live Web", "Company Number verified", "Status: Active"]}
-    if live and wiki: return {"ghost_score": 0, "safety_score": 100, "reasons": ["Found on Live Web", "Well-known company - Verified", "Status: Active"]}
-    if live and oc: return {"ghost_score": 0, "safety_score": 100, "reasons": ["Found on Live Web", "Verified on Company Registry", "Status: Active"]}
+    # STRICT: 100% sirf tab jab Registry + CIN + Exact Naam match ho - galat info pe 100% kabhi nahi
+    if live and oc and cin: return {"ghost_score": 0, "safety_score": 100, "reasons": ["Found on Live Web", "Company Number verified", "Status: Active"]}
+    if live and wiki and oc: return {"ghost_score": 5, "safety_score": 95, "reasons": ["Found on Live Web", "Verified on Company Registry", "Status: Active"]}
+    if live and wiki: return {"ghost_score": 30, "safety_score": 70, "reasons": ["Found on Web - Name matched", "CIN not verified", "Please verify CIN on MCA Portal"]}
+    if live and oc: return {"ghost_score": 20, "safety_score": 80, "reasons": ["Found on Live Web", "CIN not fully verified", "Please verify CIN on MCA Portal"]}
     if live: return {"ghost_score": 30, "safety_score": 70, "reasons": ["Found on Web", "Please verify CIN on MCA Portal"]}
     return {"ghost_score": 50, "safety_score": 50, "reasons": ["Not found on Live Web", "Please verify CIN on MCA Portal"]}
 ALL_STATES=["Andhra Pradesh","Arunachal Pradesh","Assam","Bihar","Chhattisgarh","Goa","Gujarat","Haryana","Himachal Pradesh","Jharkhand","Karnataka","Kerala","Madhya Pradesh","Maharashtra","Manipur","Meghalaya","Mizoram","Nagaland","Odisha","Punjab","Rajasthan","Sikkim","Tamil Nadu","Telangana","Tripura","Uttar Pradesh","Uttarakhand","West Bengal","Delhi","Jammu & Kashmir","Ladakh","Puducherry","Chandigarh","Andaman & Nicobar","Dadra & Nagar Haveli","Daman & Diu","Lakshadweep"]
