@@ -245,3 +245,4 @@ if file:
     st.download_button("Download Results", result_df.to_csv(index=False), "results.csv")
 
 st.divider()
+st.caption("Disclaimer: INTERSAFE public data ke aadhar par verification karta hai. Final decision lene se pehle MCA portal pe CIN verify karein. | Made for Internship Project - INTERSAFE Team")
