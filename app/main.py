@@ -3,7 +3,7 @@ import requests, urllib.parse, re
 
 st.set_page_config(page_title="INTERSAFE - Ghost Company Detector", layout="wide")
 st.title("🛡️ INTERSAFE - Ghost Company Detector")
-st.caption("Verify any Indian company before you trust it | Data Source: MCA, OpenCorporates, 【entity-Wikipedia¦canonical_name=Wikipedia】 & INTERSAFE Verified Database")
+st.caption("Verify any Indian company before you trust it|
 
 # ---------- VERIFIED DATABASE ----------
 VERIFIED_DB = {
@@ -85,7 +85,7 @@ CITIES = ["-- Select City --","Mumbai","Pune","Bengaluru","New Delhi","Noida","G
 COMPANY_TYPES = ["-- Select Type --","Private Limited","Public Limited","LLP","Partnership","Sole Proprietorship","One Person Company"]
 
 st.subheader("1️⃣ Company Details")
-search_text = st.text_input("🔍 Company Name likho (e.g. 【entity-Bajaj Finance¦canonical_name=bajaj finance】, 【entity-Ola¦canonical_name=Ola】, 【entity-Swiggy¦canonical_name=Swiggy】, 【entity-Nykaa¦canonical_name=Nykaa】...)", placeholder="Koi bhi company ka naam likho...")
+search_text = st.text_input("🔍 Company Name")
 suggestions = search_companies(search_text) if search_text else []
 if suggestions:
     selected = st.selectbox("👇 Matching Company Select Karo:", ["-- Apni Company Select Karo --"] + suggestions)
