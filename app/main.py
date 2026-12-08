@@ -1,4 +1,7 @@
 import streamlit as st
+import streamlit as st
+import sys, os
+sys.path.append(os.path.dirname(__file__))
 from crawler import web_crawl_company, search_companies, VERIFIED_DB
 
 st.set_page_config(page_title="INTERSAFE - Ghost Company Detector", layout="wide")
