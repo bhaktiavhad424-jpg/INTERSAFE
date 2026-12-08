@@ -5,14 +5,14 @@ st.set_page_config(page_title="INTERSAFE - Ghost Company Detector", layout="wide
 st.title("🛡️ INTERSAFE - Ghost Company Detector")
 st.write("Verify any Indian company before you trust it")
 
-# ---------- DATABASE ----------
+# ---------- DATABASE - SIRF FAST KE LIYE, VERIFY KE LIYE NAHI ----------
 VERIFIED_DB = {
-    " 【entity-ola¦canonical_name=Ola】": {"cin": "U63040KA2010PLC162259", "status": "Active", "state": "Karnataka", "city": "Bengaluru", "type": "Private Limited", "location": "Regent Insignia, Outer Ring Road, Bengaluru", "incorporation_date": "03-12-2010", "official_link": "https://www.olacabs.com", "email": "support@olacabs.com"},
-    " 【entity-swiggy¦canonical_name=Swiggy】": {"cin": "U74110KA2013PLC173123", "status": "Active", "state": "Karnataka", "city": "Bengaluru", "type": "Private Limited", "location": "Embassy Tech Village, Outer Ring Road, Bengaluru", "incorporation_date": "26-12-2013", "official_link": "https://www.swiggy.com", "email": "support@ 【entity-swiggy¦canonical_name=Swiggy】.in"},
-    " 【entity-nykaa¦canonical_name=Nykaa】": {"cin": "L52609MH2012PLC230136", "status": "Active", "state": "Maharashtra", "city": "Mumbai", "type": "Public Limited", "location": "104, Vasan Udyog Bhavan, Sunmill Compound, Lower Parel, Mumbai", "incorporation_date": "24-04-2012", "official_link": "https://www.nykaa.com", "email": "support@ 【entity-nykaa¦canonical_name=Nykaa】.com"},
-    " 【entity-dream11¦canonical_name=Dream11】": {"cin": "U72900MH2008PTC185213", "status": "Active", "state": "Maharashtra", "city": "Mumbai", "type": "Private Limited", "location": "One BKC, Bandra Kurla Complex, Mumbai", "incorporation_date": "04-11-2008", "official_link": "https://www.dream11.com", "email": "support@ 【entity-dream11¦canonical_name=Dream11】.com"},
-    " 【entity-phonepe¦canonical_name=PhonePe】": {"cin": "U74999KA2012PTC064704", "status": "Active", "state": "Karnataka", "city": "Bengaluru", "type": "Private Limited", "location": "Embassy Tech Village, Bengaluru", "incorporation_date": "10-12-2012", "official_link": "https://www.phonepe.com", "email": "support@ 【entity-phonepe¦canonical_name=PhonePe】.com"},
-    " 【entity-bajaj finance¦canonical_name=Bajaj Finance】": {"cin": "L65910MH1987PLC043904", "status": "Active", "state": "Maharashtra", "city": "Pune", "type": "Public Limited", "location": "Akurdi Road, Akurdi, Pune - 411035", "incorporation_date": "25-03-1987", "official_link": "https://www.bajajfinserv.in", "email": "wecare@bajajfinserv.in"},
+    " 【entity-ola¦canonical_name=ola】": {"cin": "U63040KA2010PLC162259", "status": "Active", "state": "Karnataka", "city": "Bengaluru", "type": "Private Limited", "location": "Regent Insignia, Outer Ring Road, Bengaluru", "incorporation_date": "03-12-2010", "official_link": "https://www.olacabs.com", "email": "support@olacabs.com"},
+    " 【entity-swiggy¦canonical_name=swiggy】": {"cin": "U74110KA2013PLC173123", "status": "Active", "state": "Karnataka", "city": "Bengaluru", "type": "Private Limited", "location": "Embassy Tech Village, Outer Ring Road, Bengaluru", "incorporation_date": "26-12-2013", "official_link": "https://www.swiggy.com", "email": "support@ 【entity-swiggy¦canonical_name=swiggy】.in"},
+    " 【entity-nykaa¦canonical_name=nykaa】": {"cin": "L52609MH2012PLC230136", "status": "Active", "state": "Maharashtra", "city": "Mumbai", "type": "Public Limited", "location": "104, Vasan Udyog Bhavan, Sunmill Compound, Lower Parel, Mumbai", "incorporation_date": "24-04-2012", "official_link": "https://www.nykaa.com", "email": "support@ 【entity-nykaa¦canonical_name=nykaa】.com"},
+    " 【entity-dream11¦canonical_name=dream11】": {"cin": "U72900MH2008PTC185213", "status": "Active", "state": "Maharashtra", "city": "Mumbai", "type": "Private Limited", "location": "One BKC, Bandra Kurla Complex, Mumbai", "incorporation_date": "04-11-2008", "official_link": "https://www.dream11.com", "email": "support@ 【entity-dream11¦canonical_name=dream11】.com"},
+    " 【entity-phonepe¦canonical_name=phonepe】": {"cin": "U74999KA2012PTC064704", "status": "Active", "state": "Karnataka", "city": "Bengaluru", "type": "Private Limited", "location": "Embassy Tech Village, Bengaluru", "incorporation_date": "10-12-2012", "official_link": "https://www.phonepe.com", "email": "support@ 【entity-phonepe¦canonical_name=phonepe】.com"},
+    " 【entity-bajaj finance¦canonical_name=bajaj finance】": {"cin": "L65910MH1987PLC043904", "status": "Active", "state": "Maharashtra", "city": "Pune", "type": "Public Limited", "location": "Akurdi Road, Akurdi, Pune - 411035", "incorporation_date": "25-03-1987", "official_link": "https://www.bajajfinserv.in", "email": "wecare@bajajfinserv.in"},
     " 【entity-infosys¦canonical_name=Infosys】": {"cin": "L85110KA1981PLC013115", "status": "Active", "state": "Karnataka", "city": "Bengaluru", "type": "Public Limited", "location": "Electronics City, Hosur Road, Bengaluru - 560100", "incorporation_date": "07-07-1981", "official_link": "https://www.infosys.com", "email": "askus@ 【entity-infosys¦canonical_name=Infosys】.com"},
     " 【entity-hdfc bank¦canonical_name=HDFC Bank】": {"cin": "L65920MH1994PLC080618", "status": "Active", "state": "Maharashtra", "city": "Mumbai", "type": "Public Limited", "location": " 【entity-HDFC Bank¦canonical_name=HDFC Bank】 House, Senapati Bapat Marg, Lower Parel, Mumbai - 400013", "incorporation_date": "30-08-1994", "official_link": "https://www.hdfcbank.com", "email": "support@hdfcbank.com"},
     "tcs": {"cin": "L22210MH1995PLC084781", "status": "Active", "state": "Maharashtra", "city": "Mumbai", "type": "Public Limited", "location": "TCS House, Raveline Street, Fort, Mumbai - 400001", "incorporation_date": "19-01-1995", "official_link": "https://www.tcs.com", "email": "info@tcs.com"},
@@ -68,12 +68,11 @@ def web_crawl_company(name):
             date_m = re.search(r"Founded.*?(\d{1,2}\s\w+\s\d{4}|\d{4})", summary)
             founded = date_m.group(1) if date_m else ""
             official = f"https://en.wikipedia.org/wiki/{urllib.parse.quote(title.replace(' ', '_'))}"
-            return {"cin": "MCA Portal Pe Verify Karein", "status": "Found on Internet - Verify CIN", "state": "", "city": city, "type": "Private Limited", "location": summary[:250] + "..." if summary else "", "incorporation_date": founded, "official_link": official, "email": "", "source": "Internet - 【entity-Wikipedia¦canonical_name=Wikipedia】"}
+            return {"cin": "MCA Portal Pe Verify Karein", "status": "Found on Internet - Verify CIN", "state": "", "city": city, "type": "Private Limited", "location": summary[:250] + "..." if summary else "", "incorporation_date": founded, "official_link": official, "email": "", "source": "Internet - Wikipedia"}
     except:
         pass
     return {"cin": "MCA Portal Pe Verify Karein", "status": "Found on Internet - Verify CIN", "state": "", "city": "", "type": "", "location": "", "incorporation_date": "", "official_link": f"https://www.google.com/search?q={urllib.parse.quote(name_clean)}+official+website", "email": "", "source": "Internet - Web Search"}
 
-# ---------- SESSION STATE - PROPER KEY SETUP ----------
 if "company" not in st.session_state:
     st.session_state.company = {"name": "", "cin": "", "status": "", "state": "", "city": "", "type": "", "location": "", "incorporation_date": "", "official_link": "", "email": "", "source": ""}
 
@@ -87,7 +86,6 @@ if "k_cin" not in st.session_state:
     st.session_state.k_state = "-- Select State --"
     st.session_state.k_city = "-- Select City --"
 
-# ---------- 1. COMPANY DETAILS ----------
 st.subheader("1. Company Details")
 search_text = st.text_input("Company Name", placeholder="Company Name likho...")
 suggestions = search_companies(search_text) if search_text else []
@@ -103,7 +101,6 @@ if st.button("Auto-Fill Details", use_container_width=True):
         with st.spinner("Database + Internet se dhoond rahe hai..."):
             data = web_crawl_company(search_text)
             st.session_state.company.update({"name": search_text.title(), **data})
-            # YAHI ASLI FIX HAI - Widget ke key me bhi value daalo
             st.session_state.k_name = search_text.title()
             st.session_state.k_cin = data["cin"]
             st.session_state.k_location = data["location"]
@@ -115,7 +112,6 @@ if st.button("Auto-Fill Details", use_container_width=True):
         st.success(f"Details Auto-Filled | Source: {data['source']}")
         st.rerun()
 
-# ---------- FORM - AB KEY SE CHALEGA, ISLIYE UPDATE HOGA ----------
 c = st.session_state.company
 col1, col2 = st.columns(2)
 with col1:
@@ -129,19 +125,40 @@ with col2:
     st.text_input("Location / Registered Address", key="k_location")
     st.text_input("Incorporation Date", key="k_date")
 
-# ---------- 2. VERIFICATION RESULT ----------
+# ---------- 2. VERIFICATION - SAHI PROOF BASED LOGIC ----------
 if c["name"]:
     st.divider()
     st.subheader("2. Verification Result")
-    if c["status"] == "Active":
+    cin_pattern = r"[LU]\d{5}[A-Z]{2}\d{4}[A-Z]{3}\d{6}"
+    cin_valid = bool(re.match(cin_pattern, c["cin"] or ""))
+    proofs = 0
+    proof_list = []
+    if cin_valid:
+        proofs += 1
+        proof_list.append("CIN Valid Hai")
+    if c["official_link"]:
+        proofs += 1
+        proof_list.append("Official Website Mila")
+    if c["location"]:
+        proofs += 1
+        proof_list.append("Registered Address Mila")
+    if c["incorporation_date"]:
+        proofs += 1
+        proof_list.append("Incorporation Date Mila")
+    if c["city"] and c["state"]:
+        proofs += 1
+        proof_list.append("City / State Mila")
+
+    if proofs >= 4:
         safe, risk, verdict = 92, 8, "VERIFIED & SAFE"
-        reason = "Company MCA records me Active hai, CIN valid hai aur registered address verified hai."
-    elif "Found on Internet" in c["status"]:
+        reason = f"Company {proofs} jagah se verify ho gayi hai: {', '.join(proof_list)}. Ye company genuine lag rahi hai."
+    elif proofs >= 2:
         safe, risk, verdict = 65, 35, "LIKELY GENUINE - VERIFY CIN ON MCA"
-        reason = "Company internet pe mili hai, official details mil gayi hai. Final confirmation ke liye MCA portal pe CIN check karein."
+        reason = f"Company {proofs} jagah se mili hai: {', '.join(proof_list)}. Final confirmation ke liye MCA portal pe CIN check karein."
     else:
         safe, risk, verdict = 25, 75, "HIGH RISK - VERIFY MANUALLY"
-        reason = "Company ka data nahi mila. Payment / Offer Letter se pehle MCA portal pe verify karein."
+        reason = "Company ka koi solid proof internet pe nahi mila. Payment / Offer Letter se pehle MCA portal pe CIN verify karein."
+
     m1, m2, m3 = st.columns(3)
     m1.metric("Safe Score", f"{safe}%")
     m2.metric("Risk Score", f"{risk}%")
@@ -149,6 +166,7 @@ if c["name"]:
     st.progress(safe / 100)
     st.success(f"Overall Safety Score: {safe}%")
     st.info(f"{verdict} - {reason}")
+    st.write(f"Proofs Found: {proofs} / 5 - {', '.join(proof_list) if proof_list else 'Koi proof nahi mila'}")
 
     st.subheader("3. Official Links")
     tab1, tab2, tab3, tab4 = st.tabs(["Official Links", "Feedback", "INTERSAFE Kahan Se Mila?", "Company Reference Kahan Mila?"])
