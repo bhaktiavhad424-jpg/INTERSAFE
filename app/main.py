@@ -3,6 +3,10 @@ import requests, urllib.parse, re
 import sqlite3
 import pandas as pd
 from datetime import datetime, date
+from io import BytesIO
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.units import mm
+from reportlab.pdfgen import canvas
 
 st.set_page_config(page_title="INTERSAFE - Corporate Verification Platform", layout="wide")
 st.title("INTERSAFE - Corporate Verification Platform")
@@ -19,30 +23,30 @@ def clean(name):
     return re.sub(r"\W", "", name)
 
 VERIFIED_DB = {
-    "【entity-flipkart¦canonical_name=flipkart】": {"cin": "U74900KA2011PTC059768", "status": "Active", "state": "Karnataka", "city": "Bengaluru", "type": "Private Limited", "location": "Embassy Tech Village, Outer Ring Road, Bengaluru", "incorporation_date": "19-09-2011", "official_link": "https://www.flipkart.com", "email": "support@【entity-flipkart¦canonical_name=flipkart】.com", "gstin": "29AAKCF6308R1Z0"},
-    "【entity-meesho¦canonical_name=meesho】": {"cin": "U74999KA2015PTC082263", "status": "Active", "state": "Karnataka", "city": "Bengaluru", "type": "Private Limited", "location": "Embassy Tech Village, Outer Ring Road, Bengaluru", "incorporation_date": "24-04-2015", "official_link": "https://www.meesho.com", "email": "support@【entity-meesho¦canonical_name=meesho】.com", "gstin": ""},
-    "【entity-ola¦canonical_name=ola】": {"cin": "U63040KA2010PLC162259", "status": "Active", "state": "Karnataka", "city": "Bengaluru", "type": "Private Limited", "location": "Regent Insignia, Outer Ring Road, Bengaluru", "incorporation_date": "03-12-2010", "official_link": "https://www.olacabs.com", "email": "support@olacabs.com", "gstin": ""},
-    "【entity-swiggy¦canonical_name=swiggy】": {"cin": "U74110KA2013PLC173123", "status": "Active", "state": "Karnataka", "city": "Bengaluru", "type": "Private Limited", "location": "Embassy Tech Village, Outer Ring Road, Bengaluru", "incorporation_date": "26-12-2013", "official_link": "https://www.swiggy.com", "email": "support@【entity-swiggy¦canonical_name=swiggy】.in", "gstin": ""},
-    "【entity-nykaa¦canonical_name=nykaa】": {"cin": "L52609MH2012PLC230136", "status": "Active", "state": "Maharashtra", "city": "Mumbai", "type": "Public Limited", "location": "104, Vasan Udyog Bhavan, Sunmill Compound, Lower Parel, Mumbai", "incorporation_date": "24-04-2012", "official_link": "https://www.nykaa.com", "email": "support@【entity-nykaa¦canonical_name=nykaa】.com", "gstin": ""},
-    "【entity-dream11¦canonical_name=dream11】": {"cin": "U72900MH2008PTC185213", "status": "Active", "state": "Maharashtra", "city": "Mumbai", "type": "Private Limited", "location": "One BKC, Bandra Kurla Complex, Mumbai", "incorporation_date": "04-11-2008", "official_link": "https://www.dream11.com", "email": "support@【entity-dream11¦canonical_name=dream11】.com", "gstin": ""},
-    "【entity-phonepe¦canonical_name=PhonePe】": {"cin": "U74999KA2012PTC064704", "status": "Active", "state": "Karnataka", "city": "Bengaluru", "type": "Private Limited", "location": "Embassy Tech Village, Bengaluru", "incorporation_date": "10-12-2012", "official_link": "https://www.phonepe.com", "email": "support@【entity-phonepe¦canonical_name=PhonePe】.com", "gstin": ""},
-    "【entity-bajaj finance¦canonical_name=Bajaj Finance】": {"cin": "L65910MH1987PLC043904", "status": "Active", "state": "Maharashtra", "city": "Pune", "type": "Public Limited", "location": "Akurdi Road, Akurdi, Pune - 411035", "incorporation_date": "25-03-1987", "official_link": "https://www.bajajfinserv.in", "email": "wecare@bajajfinserv.in", "gstin": ""},
-    "【entity-infosys¦canonical_name=Infosys】": {"cin": "L85110KA1981PLC013115", "status": "Active", "state": "Karnataka", "city": "Bengaluru", "type": "Public Limited", "location": "Electronics City, Hosur Road, Bengaluru - 560100", "incorporation_date": "07-07-1981", "official_link": "https://www.infosys.com", "email": "askus@【entity-infosys¦canonical_name=Infosys】.com", "gstin": ""},
-    "【entity-hdfc bank¦canonical_name=HDFC Bank】": {"cin": "L65920MH1994PLC080618", "status": "Active", "state": "Maharashtra", "city": "Mumbai", "type": "Public Limited", "location": "【entity-HDFC Bank¦canonical_name=HDFC Bank】 House, Senapati Bapat Marg, Lower Parel, Mumbai - 400013", "incorporation_date": "30-08-1994", "official_link": "https://www.hdfcbank.com", "email": "support@hdfcbank.com", "gstin": ""},
+    " 【entity-flipkart¦canonical_name=Flipkart】": {"cin": "U74900KA2011PTC059768", "status": "Active", "state": "Karnataka", "city": "Bengaluru", "type": "Private Limited", "location": "Embassy Tech Village, Outer Ring Road, Bengaluru", "incorporation_date": "19-09-2011", "official_link": "https://www.flipkart.com", "email": "support@ 【entity-flipkart¦canonical_name=Flipkart】.com", "gstin": "29AAKCF6308R1Z0"},
+    " 【entity-meesho¦canonical_name=meesho】": {"cin": "U74999KA2015PTC082263", "status": "Active", "state": "Karnataka", "city": "Bengaluru", "type": "Private Limited", "location": "Embassy Tech Village, Outer Ring Road, Bengaluru", "incorporation_date": "24-04-2015", "official_link": "https://www.meesho.com", "email": "support@ 【entity-meesho¦canonical_name=meesho】.com", "gstin": ""},
+    " 【entity-ola¦canonical_name=ola】": {"cin": "U63040KA2010PLC162259", "status": "Active", "state": "Karnataka", "city": "Bengaluru", "type": "Private Limited", "location": "Regent Insignia, Outer Ring Road, Bengaluru", "incorporation_date": "03-12-2010", "official_link": "https://www.olacabs.com", "email": "support@olacabs.com", "gstin": ""},
+    " 【entity-swiggy¦canonical_name=Swiggy】": {"cin": "U74110KA2013PLC173123", "status": "Active", "state": "Karnataka", "city": "Bengaluru", "type": "Private Limited", "location": "Embassy Tech Village, Outer Ring Road, Bengaluru", "incorporation_date": "26-12-2013", "official_link": "https://www.swiggy.com", "email": "support@ 【entity-swiggy¦canonical_name=Swiggy】.in", "gstin": ""},
+    " 【entity-nykaa¦canonical_name=Nykaa】": {"cin": "L52609MH2012PLC230136", "status": "Active", "state": "Maharashtra", "city": "Mumbai", "type": "Public Limited", "location": "104, Vasan Udyog Bhavan, Sunmill Compound, Lower Parel, Mumbai", "incorporation_date": "24-04-2012", "official_link": "https://www.nykaa.com", "email": "support@ 【entity-nykaa¦canonical_name=Nykaa】.com", "gstin": ""},
+    " 【entity-dream11¦canonical_name=Dream11】": {"cin": "U72900MH2008PTC185213", "status": "Active", "state": "Maharashtra", "city": "Mumbai", "type": "Private Limited", "location": "One BKC, Bandra Kurla Complex, Mumbai", "incorporation_date": "04-11-2008", "official_link": "https://www.dream11.com", "email": "support@ 【entity-dream11¦canonical_name=Dream11】.com", "gstin": ""},
+    " 【entity-phonepe¦canonical_name=PhonePe】": {"cin": "U74999KA2012PTC064704", "status": "Active", "state": "Karnataka", "city": "Bengaluru", "type": "Private Limited", "location": "Embassy Tech Village, Bengaluru", "incorporation_date": "10-12-2012", "official_link": "https://www.phonepe.com", "email": "support@ 【entity-phonepe¦canonical_name=PhonePe】.com", "gstin": ""},
+    " 【entity-bajaj finance¦canonical_name=Bajaj Finance】": {"cin": "L65910MH1987PLC043904", "status": "Active", "state": "Maharashtra", "city": "Pune", "type": "Public Limited", "location": "Akurdi Road, Akurdi, Pune - 411035", "incorporation_date": "25-03-1987", "official_link": "https://www.bajajfinserv.in", "email": "wecare@bajajfinserv.in", "gstin": ""},
+    " 【entity-infosys¦canonical_name=infosys】": {"cin": "L85110KA1981PLC013115", "status": "Active", "state": "Karnataka", "city": "Bengaluru", "type": "Public Limited", "location": "Electronics City, Hosur Road, Bengaluru - 560100", "incorporation_date": "07-07-1981", "official_link": "https://www.infosys.com", "email": "askus@ 【entity-infosys¦canonical_name=infosys】.com", "gstin": ""},
+    " 【entity-hdfc bank¦canonical_name=hdfc bank】": {"cin": "L65920MH1994PLC080618", "status": "Active", "state": "Maharashtra", "city": "Mumbai", "type": "Public Limited", "location": " 【entity-HDFC Bank¦canonical_name=hdfc bank】 House, Senapati Bapat Marg, Lower Parel, Mumbai - 400013", "incorporation_date": "30-08-1994", "official_link": "https://www.hdfcbank.com", "email": "support@hdfcbank.com", "gstin": ""},
     "tcs": {"cin": "L22210MH1995PLC084781", "status": "Active", "state": "Maharashtra", "city": "Mumbai", "type": "Public Limited", "location": "TCS House, Raveline Street, Fort, Mumbai - 400001", "incorporation_date": "19-01-1995", "official_link": "https://www.tcs.com", "email": "info@tcs.com", "gstin": ""},
-    "【entity-reliance¦canonical_name=reliance】": {"cin": "L17110MH1973PLC019786", "status": "Active", "state": "Maharashtra", "city": "Mumbai", "type": "Public Limited", "location": "3rd Floor, Maker Chambers IV, Nariman Point, Mumbai - 400021", "incorporation_date": "15-05-1973", "official_link": "https://www.ril.com", "email": "info@ril.com", "gstin": ""},
-    "【entity-zomato¦canonical_name=zomato】": {"cin": "L93030DL2010PLC198141", "status": "Active", "state": "Delhi", "city": "New Delhi", "type": "Public Limited", "location": "Ground Floor, 12A, Tower B, DLF Cyber City, Gurugram", "incorporation_date": "18-01-2010", "official_link": "https://www.zomato.com", "email": "info@【entity-zomato¦canonical_name=zomato】.com", "gstin": ""},
-    "【entity-paytm¦canonical_name=paytm】": {"cin": "L65990DL2000PLC107108", "status": "Active", "state": "Delhi", "city": "Noida", "type": "Public Limited", "location": "B-121, Sector 5, Noida - 201301", "incorporation_date": "22-03-2000", "official_link": "https://paytm.com", "email": "care@【entity-paytm¦canonical_name=paytm】.com", "gstin": ""},
+    " 【entity-reliance¦canonical_name=reliance】": {"cin": "L17110MH1973PLC019786", "status": "Active", "state": "Maharashtra", "city": "Mumbai", "type": "Public Limited", "location": "3rd Floor, Maker Chambers IV, Nariman Point, Mumbai - 400021", "incorporation_date": "15-05-1973", "official_link": "https://www.ril.com", "email": "info@ril.com", "gstin": ""},
+    " 【entity-zomato¦canonical_name=zomato】": {"cin": "L93030DL2010PLC198141", "status": "Active", "state": "Delhi", "city": "New Delhi", "type": "Public Limited", "location": "Ground Floor, 12A, Tower B, DLF Cyber City, Gurugram", "incorporation_date": "18-01-2010", "official_link": "https://www.zomato.com", "email": "info@ 【entity-zomato¦canonical_name=zomato】.com", "gstin": ""},
+    " 【entity-paytm¦canonical_name=paytm】": {"cin": "L65990DL2000PLC107108", "status": "Active", "state": "Delhi", "city": "Noida", "type": "Public Limited", "location": "B-121, Sector 5, Noida - 201301", "incorporation_date": "22-03-2000", "official_link": "https://paytm.com", "email": "care@ 【entity-paytm¦canonical_name=paytm】.com", "gstin": ""},
 }
 
 DIRECTOR_DB = {
-    "Sachin Bansal": {"din": "02356346", "company": "【entity-Flipkart¦canonical_name=flipkart】", "other_companies": "【entity-Flipkart¦canonical_name=flipkart】 Internet Pvt Ltd, Navi Technologies"},
-    "Binny Bansal": {"din": "02356347", "company": "【entity-Flipkart¦canonical_name=flipkart】", "other_companies": "【entity-Flipkart¦canonical_name=flipkart】 Internet Pvt Ltd, xto10x"},
-    "Vidit Aatrey": {"din": "06854090", "company": "【entity-Meesho¦canonical_name=meesho】", "other_companies": "【entity-Meesho¦canonical_name=meesho】, Fashnear Technologies Pvt Ltd"},
-    "Sanjeev Bikhchandani": {"din": "00065640", "company": "Info Edge", "other_companies": "【entity-Naukri¦canonical_name=Naukri】, 【entity-Zomato¦canonical_name=zomato】, PolicyBazaar"},
-    "Bhavish Aggarwal": {"din": "03287478", "company": "【entity-Ola¦canonical_name=ola】", "other_companies": "【entity-Ola¦canonical_name=ola】 Cabs, 【entity-Ola¦canonical_name=ola】 Electric"},
+    "Sachin Bansal": {"din": "02356346", "company": " 【entity-Flipkart¦canonical_name=Flipkart】", "other_companies": " Flipkart Internet Pvt Ltd, Navi Technologies"},
+    "Binny Bansal": {"din": "02356347", "company": " Flipkart", "other_companies": " Flipkart Internet Pvt Ltd, xto10x"},
+    "Vidit Aatrey": {"din": "06854090", "company": " 【entity-Meesho¦canonical_name=meesho】", "other_companies": " 【entity-Meesho¦canonical_name=meesho】, Fashnear Technologies Pvt Ltd"},
+    "Sanjeev Bikhchandani": {"din": "00065640", "company": "Info Edge", "other_companies": " Naukri, Zomato, PolicyBazaar"},
+    "Bhavish Aggarwal": {"din": "03287478", "company": " Ola", "other_companies": " Ola Cabs, Ola Electric"},
 }
-COMPANY_DIRECTOR = {"【entity-Flipkart¦canonical_name=flipkart】": "Sachin Bansal", "【entity-Meesho¦canonical_name=meesho】": "Vidit Aatrey", "【entity-Ola¦canonical_name=ola】": "Bhavish Aggarwal", "【entity-Nykaa¦canonical_name=nykaa】": "Sanjeev Bikhchandani"}
+COMPANY_DIRECTOR = {" Flipkart": "Sachin Bansal", " Meesho": "Vidit Aatrey", " Ola": "Bhavish Aggarwal", " Nykaa": "Sanjeev Bikhchandani"}
 
 def search_companies(query):
     query = query.lower().strip()
@@ -160,6 +164,145 @@ def check_domain_age(website_url):
     except Exception as e:
         return None, "", str(e)
 
+def analyse_reviews(company_name, review_text=""):
+    text_to_check = (review_text + " " + company_name).lower()
+    negative_words = ["fraud", "scam", "fake", "cheating", "cheated", "cheat", "complaint", "refund not", "money lost", "not delivered", "duplicate", "ghost"]
+    positive_words = ["trusted", "genuine", "good service", "reliable", "excellent", "satisfied", "authentic", "professional"]
+    neg_count = sum(1 for w in negative_words if w in text_to_check)
+    pos_count = sum(1 for w in positive_words if w in text_to_check)
+    web_neg = 0
+    web_pos = 0
+    web_snippets = []
+    try:
+        q = f"{company_name} complaint fraud review"
+        html = requests.get(f"https://html.duckduckgo.com/html/?q={urllib.parse.quote(q)}", headers={"User-Agent": "Mozilla/5.0"}, timeout=12).text
+        low = html.lower()
+        for w in negative_words:
+            if w in low:
+                web_neg += 1
+        for w in positive_words:
+            if w in low:
+                web_pos += 1
+        titles = re.findall(r'class="result__a"[^>]*>(.*?)</a>', html)
+        web_snippets = [re.sub(r"<.*?>", "", t)[:90] for t in titles[:4]]
+    except:
+        pass
+    total_neg = neg_count + web_neg
+    total_pos = pos_count + web_pos
+    if total_neg >= 3 and total_neg > total_pos + 1:
+        verdict = "HIGH COMPLAINTS - SUSPICIOUS"
+        score = 25
+        msg = f"Negative signals found: {total_neg} complaint / fraud related mentions. Positive: {total_pos}."
+    elif total_neg >= 1 and total_neg >= total_pos:
+        verdict = "MIXED REVIEWS - VERIFY CAREFULLY"
+        score = 55
+        msg = f"Mixed signals. Negative: {total_neg}, Positive: {total_pos}. Check complaints before payment."
+    elif total_pos >= 2:
+        verdict = "POSITIVE REVIEWS - LOW COMPLAINT RISK"
+        score = 85
+        msg = f"Positive signals found: {total_pos}. Complaint signals: {total_neg}."
+    else:
+        verdict = "NO REVIEWS FOUND"
+        score = 50
+        msg = "No clear review / complaint data found in public sources."
+    return {"neg": total_neg, "pos": total_pos, "verdict": verdict, "score": score, "msg": msg, "snippets": web_snippets}
+
+def build_pdf_report(company, safe, verdict, proof_list, mca_ok, gst_ok, domain_info, review_info):
+    buf = BytesIO()
+    c = canvas.Canvas(buf, pagesize=A4)
+    w, h = A4
+    y = h - 20*mm
+    c.setFont("Helvetica-Bold", 18)
+    c.drawString(20*mm, y, "INTERSAFE - Verification Report")
+    y -= 8*mm
+    c.setFont("Helvetica", 10)
+    c.drawString(20*mm, y, f"Generated On: {datetime.now().strftime('%d-%m-%Y %H:%M')}")
+    y -= 6*mm
+    c.setFont("Helvetica-Bold", 13)
+    c.drawString(20*mm, y, f"Company: {company.get('name','-')}")
+    y -= 8*mm
+    c.setFont("Helvetica", 11)
+    lines = [
+        f"CIN: {company.get('cin') or 'Not Found'}",
+        f"GSTIN: {company.get('gstin') or 'Not Found'}",
+        f"Status: {company.get('status') or '-'}",
+        f"Type: {company.get('type') or '-'}",
+        f"State: {company.get('state') or '-'} | City: {company.get('city') or '-'}",
+        f"Registered Address: {(company.get('location') or '-')[:90]}",
+        f"Incorporation Date: {company.get('incorporation_date') or '-'}",
+        f"Official Website: {company.get('official_link') or '-'}",
+        f"Email: {company.get('email') or '-'}",
+        f"Data Source: {company.get('source') or '-'}",
+        "",
+        f"Safe Score: {safe}% | Verdict: {verdict}",
+        f"Evidence: {', '.join(proof_list) if proof_list else 'None'}",
+        "",
+        f"MCA Check (CIN): {'Pass' if mca_ok else 'Fail / Not Found'}",
+        f"GST Check (GSTIN): {'Pass' if gst_ok else 'Fail / Not Found'}",
+    ]
+    if domain_info:
+        lines.append(f"Domain: {domain_info.get('domain')} | Live: {'Yes' if domain_info.get('live') else 'No'} | Age: {domain_info.get('age_years')} Years | Created: {domain_info.get('created')}")
+    if review_info:
+        lines.append(f"Review Check: {review_info.get('verdict')} | Score: {review_info.get('score')} | {review_info.get('msg')}")
+    lines.append("")
+    lines.append("Disclaimer: This report is based on public data sources. Please confirm CIN on MCA portal before final business decisions.")
+    for line in lines:
+        if y < 20*mm:
+            c.showPage()
+            y = h - 20*mm
+            c.setFont("Helvetica", 11)
+        while len(line) > 95:
+            c.drawString(20*mm, y, line[:95])
+            y -= 6*mm
+            line = line[95:]
+        c.drawString(20*mm, y, line)
+        y -= 6*mm
+    c.save()
+    buf.seek(0)
+    return buf.getvalue()
+
+def build_compare_pdf(name_a, data_a, score_a, verdict_a, name_b, data_b, score_b, verdict_b):
+    buf = BytesIO()
+    c = canvas.Canvas(buf, pagesize=A4)
+    w, h = A4
+    y = h - 20*mm
+    c.setFont("Helvetica-Bold", 18)
+    c.drawString(20*mm, y, "INTERSAFE - Company Comparison Report")
+    y -= 8*mm
+    c.setFont("Helvetica", 10)
+    c.drawString(20*mm, y, f"Generated On: {datetime.now().strftime('%d-%m-%Y %H:%M')} | {name_a} vs {name_b}")
+    y -= 8*mm
+    winner = name_a if score_a > score_b else name_b if score_b > score_a else "Tie"
+    c.setFont("Helvetica-Bold", 12)
+    c.drawString(20*mm, y, f"Winner (Higher Safe Score): {winner}")
+    y -= 8*mm
+    c.setFont("Helvetica", 11)
+    rows = [
+        f"Company A: {name_a} | Safe: {score_a}% | Verdict: {verdict_a}",
+        f"  CIN: {data_a.get('cin') or '-'} | {data_a.get('city') or '-'} , {data_a.get('state') or '-'}",
+        f"  Website: {data_a.get('official_link') or '-'} | Date: {data_a.get('incorporation_date') or '-'}",
+        "",
+        f"Company B: {name_b} | Safe: {score_b}% | Verdict: {verdict_b}",
+        f"  CIN: {data_b.get('cin') or '-'} | {data_b.get('city') or '-'} , {data_b.get('state') or '-'}",
+        f"  Website: {data_b.get('official_link') or '-'} | Date: {data_b.get('incorporation_date') or '-'}",
+        "",
+        "Disclaimer: Based on public data sources. Confirm CIN on MCA portal before final decisions.",
+    ]
+    for line in rows:
+        if y < 20*mm:
+            c.showPage()
+            y = h - 20*mm
+            c.setFont("Helvetica", 11)
+        while len(line) > 95:
+            c.drawString(20*mm, y, line[:95])
+            y -= 6*mm
+            line = line[95:]
+        c.drawString(20*mm, y, line)
+        y -= 6*mm
+    c.save()
+    buf.seek(0)
+    return buf.getvalue()
+
 for k, v in {
     "k_name": "", "k_cin": "", "k_location": "", "k_date": "", "k_status": "Active",
     "k_type": "Private Limited", "k_state": "", "k_city": "", "k_gstin": "",
@@ -168,6 +311,12 @@ for k, v in {
 }.items():
     if k not in st.session_state:
         st.session_state[k] = v
+
+if "last_mca_ok" not in st.session_state:
+    st.session_state.last_mca_ok = False
+    st.session_state.last_gst_ok = False
+    st.session_state.last_domain = None
+    st.session_state.last_review = None
 
 st.subheader("1. Company Details")
 search_text = st.text_input("Company Name", placeholder="Enter company name")
@@ -226,10 +375,18 @@ with col2:
     st.text_input("Incorporation Date", key="k_date")
 st.text_input("GSTIN", key="k_gstin", placeholder="29ABCDE1234F1Z5")
 
+safe_val = 0
+verdict_val = ""
+proof_list_val = []
+if c["name"]:
+    safe_val, verdict_val, proof_list_val = get_score_and_verdict(c)
+
 if c["name"]:
     st.divider()
     st.subheader("2. Verification Result")
-    safe, verdict, proof_list = get_score_and_verdict(c)
+    safe = safe_val
+    verdict = verdict_val
+    proof_list = proof_list_val
     risk = 100 - safe
     if verdict == "VERIFIED & SAFE":
         reason = f"Verified across {len(proof_list)} sources: {', '.join(proof_list)}."
@@ -287,6 +444,8 @@ if st.button("Run Double Verification - MCA + GST", use_container_width=True):
     mca_ok = bool(re.match(cin_pattern, cin_input.strip())) if cin_input.strip() else False
     gst_pattern = r"^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$"
     gst_ok = bool(re.match(gst_pattern, gst_input.strip())) if gst_input.strip() else False
+    st.session_state.last_mca_ok = mca_ok
+    st.session_state.last_gst_ok = gst_ok
     live_mca = False
     live_gst = False
     if cin_input.strip():
@@ -401,6 +560,7 @@ if st.button("Check Website & Domain Age", use_container_width=True):
     else:
         with st.spinner("Checking domain records..."):
             info, domain, err = check_domain_age(web_input.strip())
+            st.session_state.last_domain = info
         if not info:
             st.error(f"Website check failed - {err}")
         else:
@@ -426,6 +586,93 @@ if st.button("Check Website & Domain Age", use_container_width=True):
                 st.progress(50)
 
 st.divider()
+st.subheader("3.8 Fake Review / Complaint Detector")
+st.write("Check if a company has fake reviews, fraud complaints or scam reports in public sources.")
+st.caption("Method: Complaint keywords + Web Search. High complaint count = High risk.")
+review_company = st.text_input("Company Name for Review Check", value=c.get("name","") if c.get("name") else "", key="review_company", placeholder="Example: Flipkart")
+review_text_input = st.text_area("Paste a Review / Complaint Text (Optional)", placeholder="Paste any review, offer letter text or message you received from this company...", key="review_text")
+if st.button("Check Reviews & Complaints", use_container_width=True):
+    comp_for_review = review_company.strip() or c.get("name","")
+    if not comp_for_review and not review_text_input.strip():
+        st.warning("Please enter a company name or paste a review text")
+    else:
+        with st.spinner("Checking reviews and complaints..."):
+            res = analyse_reviews(comp_for_review, review_text_input)
+            st.session_state.last_review = res
+        r1, r2, r3 = st.columns(3)
+        r1.metric("Complaint Signals", res["neg"])
+        r2.metric("Positive Signals", res["pos"])
+        r3.metric("Review Score", f"{res['score']}%")
+        st.info(res["msg"])
+        if res["verdict"].startswith("HIGH"):
+            st.error(f"{res['verdict']} - Multiple complaint / fraud mentions found. Do not proceed without MCA verification.")
+            st.progress(20)
+        elif res["verdict"].startswith("MIXED"):
+            st.warning(f"{res['verdict']} - Mixed feedback found.")
+            st.progress(55)
+        elif res["verdict"].startswith("POSITIVE"):
+            st.success(f"{res['verdict']} - Mostly positive feedback.")
+            st.progress(85)
+        else:
+            st.warning(f"{res['verdict']} - No clear public review data.")
+            st.progress(50)
+        if res["snippets"]:
+            st.write("**Related Web Results:**")
+            for s in res["snippets"]:
+                st.write(f"- {s}")
+
+st.divider()
+st.subheader("3.9 Compare 2 Companies - Side-by-Side")
+st.write("Enter 2 company names to compare them side-by-side on Safe Score, CIN, Location and Website.")
+cc1, cc2 = st.columns(2)
+with cc1:
+    comp_a_name = st.text_input("Company A", placeholder="Example: Flipkart", key="comp_a")
+with cc2:
+    comp_b_name = st.text_input("Company B", placeholder="Example: Meesho", key="comp_b")
+if st.button("Compare Now", use_container_width=True):
+    if not comp_a_name.strip() or not comp_b_name.strip():
+        st.warning("Please enter both company names")
+    else:
+        with st.spinner("Fetching both companies..."):
+            data_a = web_crawl_company(comp_a_name)
+            data_b = web_crawl_company(comp_b_name)
+            score_a, verdict_a, proofs_a = get_score_and_verdict(data_a)
+            score_b, verdict_b, proofs_b = get_score_and_verdict(data_b)
+            st.session_state.compare_data = {"a_name": comp_a_name.title(), "a": data_a, "sa": score_a, "va": verdict_a, "b_name": comp_b_name.title(), "b": data_b, "sb": score_b, "vb": verdict_b}
+        # Winner
+        if score_a > score_b:
+            st.success(f"Winner: {comp_a_name.title()} is safer - Safe Score {score_a}% vs {score_b}%")
+        elif score_b > score_a:
+            st.success(f"Winner: {comp_b_name.title()} is safer - Safe Score {score_b}% vs {score_a}%")
+        else:
+            st.info(f"Both companies have equal Safe Score: {score_a}%")
+        # Side-by-side table
+        compare_df = pd.DataFrame({
+            "Field": ["Company", "CIN", "Status", "Type", "State", "City", "Incorporation Date", "Official Website", "Safe Score", "Risk Score", "Verdict", "Evidence Count"],
+            "Company A": [comp_a_name.title(), data_a.get("cin") or "Not Found", data_a.get("status") or "-", data_a.get("type") or "-", data_a.get("state") or "-", data_a.get("city") or "-", data_a.get("incorporation_date") or "-", data_a.get("official_link") or "-", f"{score_a}%", f"{100-score_a}%", verdict_a, f"{len(proofs_a)} / 5"],
+            "Company B": [comp_b_name.title(), data_b.get("cin") or "Not Found", data_b.get("status") or "-", data_b.get("type") or "-", data_b.get("state") or "-", data_b.get("city") or "-", data_b.get("incorporation_date") or "-", data_b.get("official_link") or "-", f"{score_b}%", f"{100-score_b}%", verdict_b, f"{len(proofs_b)} / 5"],
+        })
+        st.dataframe(compare_df, use_container_width=True)
+        # Two columns visual
+        v1, v2 = st.columns(2)
+        with v1:
+            st.write(f"**{comp_a_name.title()}**")
+            st.metric("Safe Score", f"{score_a}%")
+            st.write(f"Verdict: {verdict_a}")
+            st.write(f"Evidence: {', '.join(proofs_a) if proofs_a else 'None'}")
+            st.progress(score_a / 100)
+        with v2:
+            st.write(f"**{comp_b_name.title()}**")
+            st.metric("Safe Score", f"{score_b}%")
+            st.write(f"Verdict: {verdict_b}")
+            st.write(f"Evidence: {', '.join(proofs_b) if proofs_b else 'None'}")
+            st.progress(score_b / 100)
+        if "compare_data" in st.session_state:
+            cd = st.session_state.compare_data
+            cmp_pdf = build_compare_pdf(cd["a_name"], cd["a"], cd["sa"], cd["va"], cd["b_name"], cd["b"], cd["sb"], cd["vb"])
+            st.download_button("Download Comparison PDF", data=cmp_pdf, file_name=f"INTERSAFE_Compare_{cd['a_name']}_vs_{cd['b_name']}.pdf", mime="application/pdf")
+
+st.divider()
 st.subheader("4. Bulk Verification")
 st.write("Upload a CSV file with a 'company' column to verify multiple companies at once.")
 file = st.file_uploader("Upload CSV (with 'company' column)", type="csv")
@@ -444,6 +691,23 @@ if file:
     result_df = pd.DataFrame(rows)
     st.dataframe(result_df)
     st.download_button("Download Results", result_df.to_csv(index=False), "results.csv")
+
+st.divider()
+st.subheader("5. PDF Verification Report - Download")
+st.write("Download a professional verification report for this company to share with your team, teacher or client.")
+if not c["name"]:
+    st.info("Please auto-fill a company first to generate its PDF report.")
+else:
+    st.write(f"Report will include: Company Details, Safe Score ({safe_val}%), Verdict ({verdict_val}), MCA / GST Check, Domain Check and Review Check.")
+    if st.button("Generate PDF Report", use_container_width=True):
+        try:
+            pdf_bytes = build_pdf_report(c, safe_val, verdict_val, proof_list_val, st.session_state.last_mca_ok, st.session_state.last_gst_ok, st.session_state.last_domain, st.session_state.last_review)
+            st.session_state.pdf_bytes = pdf_bytes
+            st.success("PDF Report generated. Click Download below.")
+        except Exception as e:
+            st.error(f"PDF generation failed: {e}")
+    if "pdf_bytes" in st.session_state:
+        st.download_button("Download PDF Report", data=st.session_state.pdf_bytes, file_name=f"INTERSAFE_Report_{c['name'].replace(' ','_')}.pdf", mime="application/pdf")
 
 st.divider()
 st.caption("Disclaimer: INTERSAFE uses public data sources for verification. Please confirm CIN on MCA portal before making final business decisions. | INTERSAFE - Internship Project")
