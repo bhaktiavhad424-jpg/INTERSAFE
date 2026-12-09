@@ -1,5 +1,5 @@
 import streamlit as st
-from detector import check_company
+from Detector import check_company
 
 st.set_page_config(
     page_title="INTERSAFE",
@@ -7,7 +7,6 @@ st.set_page_config(
     layout="wide",
     initial_sidebar_state="expanded"
 )
-
 # CUSTOM CSS
 st.markdown("""
 <style>
