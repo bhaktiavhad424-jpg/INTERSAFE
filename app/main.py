@@ -17,84 +17,125 @@ st.markdown("""
     .metric-card { background: #0F172A; border: 1px solid #1E293B; border-radius: 14px; padding: 18px; text-align: center; }
     .metric-card h3 { font-size: 14px; color: #94A3B8; margin: 0; text-transform: uppercase; }
     .metric-card h2 { font-size: 32px; margin: 8px 0 0 0; }
-    .green { color: #22C55E; } .yellow { color: #EAB308; } .red { color: #EF4444; } .blue { color: #38BDF8; }
+    .green { color: #22C55E; } .yellow { color: #EAB308; } .red { color: #EF4444; } .blue { color: #38BDF8; } .orange { color: #F97316; }
     .stButton > button { background: linear-gradient(90deg, #0284C7, #1D4ED8); color: white !important; border: none; border-radius: 10px; padding: 10px 22px; font-weight: 700; width: 100%; }
-    .stTextInput > div > div > input { background: #020617 !important; color: white !important; border: 1px solid #334155 !important; border-radius: 10px !important; }
+    .stTextInput > div > div > input, .stSelectbox > div > div > div { background: #020617 !important; color: white !important; border: 1px solid #334155 !important; border-radius: 10px !important; }
     .info-box { background: #082F49; border: 1px solid #38BDF8; padding: 14px; border-radius: 12px; }
     .success-box { background: #052E16; border: 1px solid #22C55E; padding: 14px; border-radius: 12px; }
     .error-box { background: #450A0A; border: 1px solid #EF4444; padding: 14px; border-radius: 12px; }
     .warn-box { background: #451A03; border: 1px solid #EAB308; padding: 14px; border-radius: 12px; }
     .detail-box { background: #0F172A; border: 1px solid #334155; padding: 16px; border-radius: 12px; }
+    .score-big { font-size: 52px; font-weight: 800; text-align: center; margin: 0; }
 </style>
 """, unsafe_allow_html=True)
 
 if "history" not in st.session_state:
     st.session_state.history = []
+if "last_verified" not in st.session_state:
+    st.session_state.last_verified = None
 
 def get_counts():
     h = st.session_state.history
     return len(h), len([x for x in h if x["Status"]=="Genuine"]), len([x for x in h if x["Status"]=="Suspicious"]), len([x for x in h if x["Status"]=="High Risk"])
 
-# ---------- STEP 3: LIVE VERIFICATION FUNCTION ----------
+# ---------- STEP 3 FUNCTION - SAME ----------
 def live_verify_company(company_name, cin_input):
-    """
-    1. Pehle tumhare purane crawler ko try karega (agar file hai)
-    2. Nahi mila to Open Web Search se try karega
-    3. Kuch na mile to fake data NAHI banayega
-    """
-    # A. Tumhara existing crawler try karo
     try:
         from live_collector import live_collect
         result = live_collect(company_name)
         if result and isinstance(result, dict) and result.get("company_name"):
+            result["evidence_found"] = True
             return result, "Live Crawler"
-    except Exception:
-        pass
+    except Exception: pass
     try:
         from app.live_collector import live_collect
         result = live_collect(company_name)
         if result and isinstance(result, dict) and result.get("company_name"):
+            result["evidence_found"] = True
             return result, "Live Crawler"
-    except Exception:
-        pass
-
-    # B. Fallback: ZaubaCorp / MCA public page check via web search API (free, no key)
-    # Hum yaha sirf existence check karte hai, fake details nahi banate
+    except Exception: pass
     try:
         q = f"{company_name} company CIN MCA India"
         url = f"https://duckduckgo.com/html/?q={requests.utils.quote(q)}"
-        headers = {"User-Agent": "Mozilla/5.0"}
-        r = requests.get(url, headers=headers, timeout=10)
-        text = r.text.lower()
-        # Agar company ka naam + cin / zaubacorp / mca jaisa word mila to likely exists
-        found = company_name.lower().split()[0] in text
+        r = requests.get(url, headers={"User-Agent": "Mozilla/5.0"}, timeout=10)
+        found = company_name.lower().split()[0] in r.text.lower()
         if found:
-            return {
-                "company_name": company_name,
-                "cin": cin_input if cin_input else "Not Provided - MCA Portal par check karein",
-                "status": "Active - Web par listing mili",
-                "address": "Full address ke liye MCA / ZaubaCorp link neeche dekhein",
-                "state": "Web result se confirm karein",
-                "company_type": "Web listing se mili",
-                "roc": "ROC details MCA portal par",
-                "source": "Live Web Search",
-                "evidence_found": True
-            }, "Live Web Search"
-    except Exception as e:
-        pass
+            return {"company_name": company_name, "cin": cin_input if cin_input else "Not Provided", "status": "Active - Web par listing mili", "address": "Full address MCA / ZaubaCorp par check karein", "state": "Web result se confirm karein", "company_type": "Web listing se mili", "roc": "ROC details MCA portal par", "source": "Live Web Search", "evidence_found": True}, "Live Web Search"
+    except Exception: pass
+    return {"company_name": company_name, "cin": cin_input if cin_input else "Not Provided", "status": "Not Verified", "address": "Not Found", "state": "Not Found", "company_type": "Not Found", "roc": "Not Found", "source": "No Evidence Found", "evidence_found": False}, "No Evidence"
 
-    # C. Kuch nahi mila - Fake mat banao
-    return {
-        "company_name": company_name,
-        "cin": cin_input if cin_input else "Not Provided",
-        "status": "Not Verified",
-        "address": "Not Found",
-        "state": "Not Found",
-        "company_type": "Not Found",
-        "roc": "Not Found",
-        "source": "No Evidence Found",
-        "evidence_found": False
-    }, "No Evidence"
+# ---------- STEP 4: EVIDENCE-BASED RISK SCORE ----------
+def calculate_risk_score(data, cin_input, company_name):
+    """
+    Total 100 points = Risk.
+    Har factor ke points ka reason saaf dikhayenge.
+    Sirf 1 factor se ghost declare NAHI karenge.
+    """
+    score = 0
+    reasons = []
+
+    # 1. CIN Format - 20 points
+    if not cin_input.strip():
+        score += 15
+        reasons.append({"Factor": "CIN Missing", "Points": 15, "Detail": "CIN nahi diya, isliye MCA se pakka verify nahi ho paya"})
+    elif not re.match(r"^[A-Z][0-9]{5}[A-Z]{2}[0-9]{4}[A-Z]{3}[0-9]{6}$", cin_input.strip().upper()):
+        score += 20
+        reasons.append({"Factor": "CIN Invalid Format", "Points": 20, "Detail": "CIN 21 characters ka nahi hai, galat ya fake ho sakta hai"})
+    else:
+        reasons.append({"Factor": "CIN Valid Format", "Points": 0, "Detail": "CIN ka format sahi hai"})
+
+    # 2. Live Evidence - 30 points (sabse bada)
+    if not data.get("evidence_found"):
+        score += 30
+        reasons.append({"Factor": "No Live Evidence", "Points": 30, "Detail": "Web par company ki reliable listing nahi mili"})
+    else:
+        reasons.append({"Factor": "Live Evidence Found", "Points": 0, "Detail": f"Source: {data.get('source')}"})
+
+    # 3. Company Status - 20 points
+    status = str(data.get("status", "")).lower()
+    if "not verified" in status:
+        score += 20
+        reasons.append({"Factor": "Status Not Verified", "Points": 20, "Detail": "Company Active hai ya nahi, confirm nahi hua"})
+    elif "active" in status:
+        reasons.append({"Factor": "Status Active", "Points": 0, "Detail": "Company Active dikh rahi hai"})
+    else:
+        score += 10
+        reasons.append({"Factor": "Status Unclear", "Points": 10, "Detail": f"Status: {data.get('status')}"})
+
+    # 4. Address - 15 points
+    if data.get("address") in ["Not Found", None, ""]:
+        score += 15
+        reasons.append({"Factor": "Address Not Found", "Points": 15, "Detail": "Registered address nahi mila - akele isse ghost nahi bolenge"})
+    else:
+        reasons.append({"Factor": "Address Found", "Points": 0, "Detail": "Address ki entry mili"})
+
+    # 5. Company Name Pattern - 10 points (suspicious pattern)
+    # Bahut chhota naam, sirf random letters, ya numbers zyada hona
+    if len(company_name.strip()) < 4 or re.match(r"^[a-z]{1,3}$", company_name.strip().lower()) or "asdf" in company_name.lower() or "test" in company_name.lower() or "xyz" in company_name.lower():
+        score += 10
+        reasons.append({"Factor": "Suspicious Name Pattern", "Points": 10, "Detail": "Naam test / random jaisa lag raha hai"})
+    else:
+        reasons.append({"Factor": "Name Pattern Normal", "Points": 0, "Detail": "Naam normal company jaisa hai"})
+
+    # 6. Company Type / ROC Missing - 5 points
+    if data.get("company_type") in ["Not Found", None] or data.get("roc") in ["Not Found", None]:
+        score += 5
+        reasons.append({"Factor": "ROC / Type Missing", "Points": 5, "Detail": "ROC ya Company Type ki detail nahi mili"})
+    else:
+        reasons.append({"Factor": "ROC / Type Found", "Points": 0, "Detail": "ROC detail mili"})
+
+    score = min(score, 100)
+
+    if score <= 30:
+        label, color, status_final = "Low Risk - Genuine Lag Rahi Hai", "green", "Genuine"
+    elif score <= 60:
+        label, color, status_final = "Medium Risk - Dhyan Se Check Karo", "yellow", "Suspicious"
+    elif score <= 80:
+        label, color, status_final = "High Risk - Suspicious", "orange", "High Risk"
+    else:
+        label, color, status_final = "Critical Risk - Possible Ghost Company", "red", "High Risk"
+
+    return score, label, color, status_final, reasons
 
 with st.sidebar:
     st.markdown("## 🛡 INTERSAFE")
@@ -106,6 +147,7 @@ with st.sidebar:
     st.caption("Version: Pro 2.0 | Secure Mode ON")
     if st.button("🗑 Clear History"):
         st.session_state.history = []
+        st.session_state.last_verified = None
         st.rerun()
 
 st.markdown("""<div class="top-header"><h1>🛡 INTERSAFE</h1><p>Corporate Verification & Ghost Company Detection Platform | Trusted • Verified • Secure</p></div>""", unsafe_allow_html=True)
@@ -136,64 +178,54 @@ if menu == "🏠 Dashboard":
 
 elif menu == "🔍 Company Search":
     st.subheader("🔍 Company Search & Verification")
-    company = st.text_input("Company Name *", placeholder="Example: Google, 【entity-HDFC Bank¦canonical_name=HDFC Bank】, Reliance Industries...")
+    company = st.text_input("Company Name *", placeholder="Example: 【entity-HDFC Bank¦canonical_name=HDFC Bank】, Reliance Industries...")
     cin = st.text_input("CIN Number (Optional)", placeholder="Example: U65990MH1994PLC080618")
-    st.caption("Tip: CIN daalogi to verification zyada accurate hogi. Google jaisi badi company ka poora naam likho - jaise 'Google LLC' ya 'Google India Pvt Ltd'")
-
     if st.button("Verify Company →"):
         if not company.strip():
             st.markdown('<div class="error-box">❌ Pehle Company Name likho.</div>', unsafe_allow_html=True)
         else:
-            with st.spinner("🔍 Live verification ho rahi hai... 5-10 sec lagega..."):
+            with st.spinner("🔍 Live verification ho rahi hai..."):
                 data, source_used = live_verify_company(company.strip(), cin.strip())
-
+                score, label, color, status_final, reasons = calculate_risk_score(data, cin.strip(), company.strip())
+            st.session_state.last_verified = {"company": company.strip(), "cin": cin.strip(), "data": data, "score": score, "label": label, "color": color, "status": status_final, "reasons": reasons}
             st.markdown("### 📋 Company Details")
-            # CIN format check
-            cin_valid = True
-            if cin.strip() and not re.match(r"^[A-Z][0-9]{5}[A-Z]{2}[0-9]{4}[A-Z]{3}[0-9]{6}$", cin.strip().upper()):
-                st.markdown('<div class="warn-box">⚠️ CIN ka format sahi nahi lag raha. Sahi CIN 21 characters ka hota hai. Example: U65990MH1994PLC080618</div>', unsafe_allow_html=True)
-                cin_valid = False
-
-            st.markdown(f"""<div class="detail-box">
-            <b>Company Name:</b> {data.get('company_name')}<br>
-            <b>CIN:</b> {data.get('cin')}<br>
-            <b>Company Status:</b> {data.get('status')}<br>
-            <b>Registered Address:</b> {data.get('address')}<br>
-            <b>State:</b> {data.get('state')}<br>
-            <b>Company Type:</b> {data.get('company_type')}<br>
-            <b>ROC Information:</b> {data.get('roc')}<br>
-            <b>Source:</b> {data.get('source', source_used)}
-            </div>""", unsafe_allow_html=True)
-
-            st.markdown("<br>", unsafe_allow_html=True)
-            if data.get("evidence_found"):
-                st.markdown('<div class="success-box">✅ <b>Verified:</b> Web par company ki listing mili hai. STEP 4 me iska Risk Score evidence ke saath banega.</div>', unsafe_allow_html=True)
-                final_status = "Genuine"
-                risk_text = "15 - Low Risk"
-            else:
-                st.markdown('<div class="error-box">❌ <b>Not Verified:</b> Live web par is naam se reliable company listing nahi mili. Iska matlab ye nahi ki company 100% fake hai, par evidence nahi mila. CIN daal ke dobara try karo.</div>', unsafe_allow_html=True)
-                final_status = "Suspicious"
-                risk_text = "65 - High Risk (No Evidence)"
-
-            # Official links - hamesha sahi links
+            st.markdown(f"""<div class="detail-box"><b>Company Name:</b> {data.get('company_name')}<br><b>CIN:</b> {data.get('cin')}<br><b>Status:</b> {data.get('status')}<br><b>Address:</b> {data.get('address')}<br><b>State:</b> {data.get('state')}<br><b>Type:</b> {data.get('company_type')}<br><b>ROC:</b> {data.get('roc')}<br><b>Source:</b> {data.get('source')}</div>""", unsafe_allow_html=True)
+            st.markdown(f"""<div class="detail-box" style="margin-top:12px;"><p class="score-big {color}">{score} / 100</p><p style="text-align:center;"><b>{label}</b></p></div>""", unsafe_allow_html=True)
+            st.markdown("### 🔍 Risk Breakdown - Score Kyo Aaya?")
+            st.dataframe(pd.DataFrame(reasons), use_container_width=True, hide_index=True)
             search_q = requests.utils.quote(company.strip())
-            st.markdown("### 🔗 Official Links se khud check karo")
-            st.markdown(f"- [MCA Portal par search karo](https://www.mca.gov.in/content/mca/global/en/mca/master-data.html)")
+            st.markdown("### 🔗 Official Links")
+            st.markdown(f"- [MCA Portal](https://www.mca.gov.in/content/mca/global/en/mca/master-data.html)")
             st.markdown(f"- [ZaubaCorp par {company.strip()}](https://www.zaubacorp.com/companysearchresults/{search_q})")
-            st.markdown(f"- [Google par search karo](https://www.google.com/search?q={search_q}+company+CIN+India)")
-
-            # History me save - ab asli status se
-            st.session_state.history.append({
-                "Company": company.strip(),
-                "CIN": cin.strip() if cin.strip() else "Not Provided",
-                "Status": final_status,
-                "Risk Score": risk_text,
-                "Date": datetime.now().strftime("%d-%m-%Y %H:%M")
-            })
+            st.session_state.history.append({"Company": company.strip(), "CIN": cin.strip() if cin.strip() else "Not Provided", "Status": status_final, "Risk Score": f"{score} - {label}", "Date": datetime.now().strftime("%d-%m-%Y %H:%M")})
 
 elif menu == "⚠️ Ghost Detection":
-    st.subheader("⚠️ Ghost Company Detection")
-    st.markdown('<div class="info-box">STEP 4 me yaha Risk Score 0-100 + Evidence-based reasons aayenge.<br><b>0-30 Low | 31-60 Medium | 61-80 High | 81-100 Critical</b></div>', unsafe_allow_html=True)
+    st.subheader("⚠️ Ghost Company Detection - Evidence Based")
+    st.markdown('<div class="info-box">Ghost ka matlab: Company kagaz par hai, par asli me exist nahi karti. Hum 6 factors se score banate hai, sirf 1 factor se ghost nahi bolte.</div>', unsafe_allow_html=True)
+    st.markdown("<br>", unsafe_allow_html=True)
+    # Agar pehle search kiya hai to uska result dikhao, nahi to naya check
+    if st.session_state.last_verified:
+        lv = st.session_state.last_verified
+        st.write(f"**Last Checked Company:** {lv['company']}")
+        st.markdown(f"""<div class="detail-box"><p class="score-big {lv['color']}">{lv['score']} / 100</p><p style="text-align:center;"><b>{lv['label']}</b></p></div>""", unsafe_allow_html=True)
+        st.markdown("### 🔍 Risk Breakdown")
+        st.dataframe(pd.DataFrame(lv["reasons"]), use_container_width=True, hide_index=True)
+        st.markdown("### 📊 Risk Scale")
+        st.markdown("| Score | Result |\n|---|---|\n| 0-30 | Low Risk |\n| 31-60 | Medium Risk |\n| 61-80 | High Risk |\n| 81-100 | Critical Risk |")
+    else:
+        st.info("Pehle Company Search me koi company verify karo, uska Risk Score yaha aayega.")
+        st.markdown("### 📊 Risk Scale")
+        st.markdown("| Score | Result |\n|---|---|\n| 0-30 | Low Risk |\n| 31-60 | Medium Risk |\n| 61-80 | High Risk |\n| 81-100 | Critical Risk |")
+    st.markdown("<br>", unsafe_allow_html=True)
+    st.markdown("### 🧪 Quick Test - Fake Company Check")
+    test_name = st.text_input("Test ke liye company naam likho", placeholder="Example: asdfghjkl xyz")
+    if st.button("Test Ghost Detection"):
+        if test_name.strip():
+            fake_data = {"company_name": test_name, "status": "Not Verified", "address": "Not Found", "company_type": "Not Found", "roc": "Not Found", "source": "No Evidence Found", "evidence_found": False}
+            s, lab, col, stt, rs = calculate_risk_score(fake_data, "", test_name.strip())
+            st.markdown(f"**{test_name}** ka score: **{s} / 100 - {lab}**")
+            st.dataframe(pd.DataFrame(rs), use_container_width=True, hide_index=True)
+
 elif menu == "📄 Reports":
     st.subheader("📄 Download Reports")
     st.markdown('<div class="info-box">STEP 8 me yaha PDF + CSV download button aayega.</div>', unsafe_allow_html=True)
