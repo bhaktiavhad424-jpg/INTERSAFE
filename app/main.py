@@ -1,239 +1,341 @@
-
 import streamlit as st
-import streamlit.components.v1 as components
+from detector import check_company
 
 st.set_page_config(
-    page_title="GhostGuard AI",
+    page_title="INTERSAFE",
     page_icon="🛡️",
-    layout="wide"
+    layout="wide",
+    initial_sidebar_state="expanded"
 )
 
-# ---------------- THEME ----------------
-
-if "theme" not in st.session_state:
-    st.session_state.theme = "Dark"
-
-with st.sidebar:
-    st.title("🛡️ GhostGuard AI")
-    st.caption("Internship Safety Platform")
-
-    st.session_state.theme = st.radio(
-        "Choose Theme",
-        ["Dark", "Light"],
-        horizontal=True,
-        index=0 if st.session_state.theme == "Dark" else 1
-    )
-
-    st.divider()
-    page = st.radio(
-        "NAVIGATION",
-        ["Home", "Company Checker", "Dashboard", "About"]
-    )
-
-dark = st.session_state.theme == "Dark"
-
-# ---------------- CSS ----------------
-
-bg = "#0b1020" if dark else "#f1f4ff"
-panel = "rgba(255,255,255,0.08)" if dark else "rgba(255,255,255,0.65)"
-text = "#f8f9ff" if dark else "#20243a"
-muted = "#a8b0c8" if dark else "#69718a"
-border = "rgba(255,255,255,0.15)" if dark else "rgba(100,110,180,0.15)"
-
-st.markdown(f"""
+# CUSTOM CSS
+st.markdown("""
 <style>
-.stApp {{
-    background:
-    radial-gradient(circle at 10% 10%, #7661d455, transparent 35%),
-    radial-gradient(circle at 90% 80%, #358de944, transparent 35%),
-    {bg};
-    color: {text};
-}}
 
-[data-testid="stSidebar"] {{
-    background: {panel};
-    backdrop-filter: blur(20px);
-    border-right: 1px solid {border};
-}}
-
-h1, h2, h3, p, label, span {{
-    color: {text};
-}}
-
-.glass {{
-    background: {panel};
-    backdrop-filter: blur(20px);
-    border: 1px solid {border};
-    border-radius: 22px;
-    padding: 26px;
-    margin-bottom: 20px;
-    box-shadow: 0 8px 35px rgba(0,0,0,0.12);
-}}
-
-.hero-title {{
-    font-size: 54px;
-    font-weight: 800;
-    line-height: 1.15;
-    background: linear-gradient(90deg,#a78bfa,#60a5fa);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-}}
-
-.small-text {{
-    color: {muted};
-    font-size: 15px;
-}}
-
-.stButton > button {{
-    border: 0;
-    border-radius: 12px;
-    background: linear-gradient(90deg,#8065ee,#4b8df5);
+.stApp {
+    background-color: #0B1120;
     color: white;
-    font-weight: 700;
-    padding: 12px 22px;
-    width: 100%;
-}}
+}
 
-.stTextInput input, .stTextArea textarea {{
+[data-testid="stSidebar"] {
+    background-color: #111827;
+}
+
+[data-testid="stSidebar"] * {
+    color: white !important;
+}
+
+.main-title {
+    font-size: 36px;
+    font-weight: bold;
+    color: #00BFA6;
+}
+
+.subtitle {
+    color: #94A3B8;
+    font-size: 15px;
+}
+
+.card {
+    background-color: #172338;
+    padding: 22px;
     border-radius: 12px;
-}}
+    border: 1px solid #26364F;
+}
 
-div[data-testid="stMetric"] {{
-    background: {panel};
-    border: 1px solid {border};
-    padding: 20px;
-    border-radius: 18px;
-}}
+.card h3 {
+    color: #94A3B8;
+    font-size: 15px;
+}
+
+.card h1 {
+    color: #00BFA6;
+}
+
+.stButton > button {
+    background-color: #00BFA6;
+    color: white;
+    border-radius: 8px;
+    border: none;
+    font-weight: bold;
+}
+
 </style>
 """, unsafe_allow_html=True)
 
-# ---------------- HOME ----------------
 
-if page == "Home":
+# SIDEBAR
+with st.sidebar:
 
-    st.markdown(
-        '<div class="glass">'
-        '<div class="hero-title">Stop falling for<br>fake internships.</div>'
-        '<p class="small-text">Your intelligent internship safety companion. '
-        'Evaluate companies before investing your time.</p>'
-        '</div>',
-        unsafe_allow_html=True
+    st.markdown("# 🛡️ INTERSAFE")
+    st.caption("Smart Company Verification Platform")
+
+    st.divider()
+
+    page = st.radio(
+        "NAVIGATION",
+        [
+            "🏠 Dashboard",
+            "🔍 Company Verification",
+            "👻 Ghost Detection",
+            "💼 Job Opportunities",
+            "📄 Upload CV",
+            "📋 My Applications",
+            "👤 My Profile",
+            "⚙️ Settings"
+        ]
     )
 
-    c1, c2, c3 = st.columns(3)
+    st.divider()
 
-    with c1:
-        st.markdown(
-            '<div class="glass"><h2>🔍</h2>'
-            '<h3>Company Analysis</h3>'
-            '<p>Review company information.</p></div>',
-            unsafe_allow_html=True
-        )
+    st.caption("INTERSAFE v2.0")
 
-    with c2:
-        st.markdown(
-            '<div class="glass"><h2>🤖</h2>'
-            '<h3>Risk Detection</h3>'
-            '<p>Identify potential warning signs.</p></div>',
-            unsafe_allow_html=True
-        )
 
-    with c3:
-        st.markdown(
-            '<div class="glass"><h2>🛡️</h2>'
-            '<h3>Student Protection</h3>'
-            '<p>Make informed internship decisions.</p></div>',
-            unsafe_allow_html=True
-        )
+# HEADER
+st.markdown(
+    '<div class="main-title">INTERSAFE</div>',
+    unsafe_allow_html=True
+)
 
-    st.markdown("### Ready to check an internship?")
-    if st.button("Check a Company →"):
-        st.session_state.page = "Company Checker"
-        st.rerun()
-
-# ---------------- COMPANY CHECKER ----------------
-
-elif page == "Company Checker":
-
-    st.title("🔎 Company Risk Checker")
-    st.write("Enter the internship details to evaluate the opportunity.")
-
-    with st.form("company_form"):
-
-        company = st.text_input("Company Name")
-        instagram = st.text_input("Instagram Handle")
-        website = st.text_input("Company Website")
-        stipend = st.selectbox(
-            "Internship Stipend",
-            ["Paid", "Unpaid", "Performance Based", "Not Mentioned"]
-        )
-        hours = st.selectbox(
-            "Daily Working Hours",
-            ["2-4 Hours", "4-6 Hours", "6-8 Hours", "More than 8 Hours"]
-        )
-        fees = st.selectbox(
-            "Registration Fees",
-            ["No Fees", "Fees Required", "Not Mentioned"]
-        )
-        description = st.text_area("Job Description")
-
-        submitted = st.form_submit_button("Analyze Internship")
-
-    if submitted:
-
-        if not company.strip():
-            st.error("Please enter a company name.")
-
-        else:
-            st.session_state.last_company = company
-
-            # Demo only: replace with your actual Python detector.
-            st.warning(
-                "Demo interface only. Connect your existing detection "
-                "algorithm before displaying a real risk assessment."
-            )
-
-            st.info(
-                "Company details received. Your existing analysis "
-                "function should process these inputs here."
-            )
-
-# ---------------- DASHBOARD ----------------
-
-elif page == "Dashboard":
-
-    st.title("📊 Analytics Dashboard")
-    st.write("Your internship safety overview.")
-
-    c1, c2, c3 = st.columns(3)
-
-    c1.metric("Companies Checked", "0")
-    c2.metric("High Risk", "0")
-    c3.metric("Low Risk", "0")
-
-    st.markdown(
-        '<div class="glass"><h3>Recent Activity</h3>'
-        '<p class="small-text">Your company analysis history '
-        'will appear here after connecting the database.</p></div>',
-        unsafe_allow_html=True
-    )
-
-# ---------------- ABOUT ----------------
-
-elif page == "About":
-
-    st.title("About GhostGuard AI")
-
-    st.markdown("""
-    <div class="glass">
-    <h2>Protecting students from internship exploitation.</h2>
-    <p>GhostGuard AI is a student-focused project designed to
-    help evaluate internship opportunities and identify
-    potentially suspicious company practices.</p>
-    <h3>Our Mission</h3>
-    <p>Help students make safer and more informed career decisions.</p>
-    </div>
-    """, unsafe_allow_html=True)
+st.markdown(
+    '<div class="subtitle">AI-Based Ghost Company Detection & Job Platform</div>',
+    unsafe_allow_html=True
+)
 
 st.divider()
-st.caption("GhostGuard AI | Internship Safety & Awareness Platform")
+
+
+# DASHBOARD
+if page == "🏠 Dashboard":
+
+    st.subheader("Welcome to INTERSAFE 👋")
+
+    st.write("Your cybersecurity and career opportunity dashboard.")
+
+    c1, c2, c3, c4 = st.columns(4)
+
+    with c1:
+        st.metric("Companies Checked", "0")
+
+    with c2:
+        st.metric("Genuine Companies", "0")
+
+    with c3:
+        st.metric("Suspicious Companies", "0")
+
+    with c4:
+        st.metric("Job Opportunities", "0")
+
+    st.divider()
+
+    st.subheader("Quick Actions")
+
+    col1, col2 = st.columns(2)
+
+    with col1:
+        st.info("🔍 Verify a company")
+
+    with col2:
+        st.info("💼 Explore job opportunities")
+
+    st.success("INTERSAFE dashboard is ready.")
+
+
+# COMPANY VERIFICATION
+elif page == "🔍 Company Verification":
+
+    st.subheader("🔍 Company Verification")
+
+    name = st.text_input(
+        "Company Name or CIN",
+        placeholder="Enter company name or CIN"
+    )
+
+    if st.button("Verify Company"):
+
+        if not name.strip():
+            st.error("Please enter company details.")
+
+        else:
+            try:
+                result = check_company(name)
+
+                st.subheader("Verification Result")
+
+                st.write("Company:", result.get("company", name))
+
+                st.write("Status:", result.get("status"))
+
+                score = result.get(
+                    "ghost_score",
+                    result.get("score")
+                )
+
+                if score is not None:
+                    st.metric("Ghost Risk Score", score)
+                else:
+                    st.warning("Risk score is not available.")
+
+                for reason in result.get("reasons", []):
+                    st.write("•", reason)
+
+            except Exception as e:
+                st.error(f"Verification error: {e}")
+
+
+# GHOST DETECTION
+elif page == "👻 Ghost Detection":
+
+    st.subheader("👻 Ghost Company Detection")
+
+    st.write(
+        "Analyze company information to identify "
+        "potentially suspicious business patterns."
+    )
+
+    st.warning(
+        "Detection results are preliminary until "
+        "actual company records and evidence are verified."
+    )
+
+    company = st.text_input("Enter Company Name")
+
+    if st.button("Analyze Company"):
+
+        if company.strip():
+
+            try:
+                result = check_company(company)
+
+                st.json(result)
+
+            except Exception as e:
+                st.error(str(e))
+
+        else:
+            st.error("Enter a company name.")
+
+
+# JOB OPPORTUNITIES
+elif page == "💼 Job Opportunities":
+
+    st.subheader("💼 Job Opportunities")
+
+    st.write("Find internships and career opportunities.")
+
+    search = st.text_input(
+        "Search Jobs",
+        placeholder="Cybersecurity, Python, SOC Analyst..."
+    )
+
+    category = st.selectbox(
+        "Job Category",
+        [
+            "All Categories",
+            "Cybersecurity",
+            "Python Developer",
+            "Data Analyst",
+            "AI / ML",
+            "Web Developer"
+        ]
+    )
+
+    job_type = st.selectbox(
+        "Job Type",
+        [
+            "All",
+            "Internship",
+            "Full Time",
+            "Part Time",
+            "Remote"
+        ]
+    )
+
+    st.info(
+        "Job listings will appear here after connecting "
+        "a verified job database or job API."
+    )
+
+
+# CV UPLOAD
+elif page == "📄 Upload CV":
+
+    st.subheader("📄 Upload Your Resume")
+
+    st.write("Upload your resume for future job applications.")
+
+    uploaded_file = st.file_uploader(
+        "Choose your CV",
+        type=["pdf", "docx"]
+    )
+
+    if uploaded_file:
+
+        st.success(
+            f"Selected file: {uploaded_file.name}"
+        )
+
+        st.write(
+            "File size:",
+            round(uploaded_file.size / 1024, 2),
+            "KB"
+        )
+
+        st.warning(
+            "Permanent CV storage will be enabled "
+            "after database integration."
+        )
+
+
+# APPLICATIONS
+elif page == "📋 My Applications":
+
+    st.subheader("📋 My Job Applications")
+
+    st.info(
+        "Your applied jobs and application statuses "
+        "will appear here after database integration."
+    )
+
+
+# PROFILE
+elif page == "👤 My Profile":
+
+    st.subheader("👤 My Profile")
+
+    name = st.text_input("Full Name")
+
+    email = st.text_input("Email Address")
+
+    skills = st.text_area("Your Skills")
+
+    education = st.text_input("Education")
+
+    if st.button("Save Profile"):
+
+        st.warning(
+            "Profile database integration is pending."
+        )
+
+
+# SETTINGS
+elif page == "⚙️ Settings":
+
+    st.subheader("⚙️ Settings")
+
+    st.write("Application Settings")
+
+    st.selectbox(
+        "Theme",
+        ["Dark Cybersecurity Theme"]
+    )
+
+    st.info("More settings will be added later.")
+
+
+# FOOTER
+st.divider()
+
+st.caption(
+    "© 2026 INTERSAFE | AI-Based Company Verification Platform"
+)
