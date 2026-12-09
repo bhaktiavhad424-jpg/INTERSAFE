@@ -32,7 +32,7 @@ def clean_company_input(text):
     return text.strip()
 
 VERIFIED_DB = {
-    " 【entity-flipkart¦canonical_name=flipkart】": {"cin": "U74900KA2011PTC059768", "status": "Active", "state": "Karnataka", "city": "Bengaluru", "type": "Private Limited", "location": "Embassy Tech Village, Outer Ring Road, Bengaluru", "incorporation_date": "19-09-2011", "official_link": "https://www.flipkart.com", "email": "support@ 【entity-flipkart¦canonical_name=flipkart】.com", "gstin": "29AAKCF6308R1Z0"},
+    " flipkart": {"cin": "U74900KA2011PTC059768", "status": "Active", "state": "Karnataka", "city": "Bengaluru", "type": "Private Limited", "location": "Embassy Tech Village, Outer Ring Road, Bengaluru", "incorporation_date": "19-09-2011", "official_link": "https://www.flipkart.com", "email": "support@ 【entity-flipkart¦canonical_name=Flipkart】.com", "gstin": "29AAKCF6308R1Z0"},
     " 【entity-meesho¦canonical_name=meesho】": {"cin": "U74999KA2015PTC082263", "status": "Active", "state": "Karnataka", "city": "Bengaluru", "type": "Private Limited", "location": "Embassy Tech Village, Outer Ring Road, Bengaluru", "incorporation_date": "24-04-2015", "official_link": "https://www.meesho.com", "email": "support@ 【entity-meesho¦canonical_name=meesho】.com", "gstin": "29AAYCM2340B1Z8"},
     " 【entity-ola¦canonical_name=ola】": {"cin": "U63040KA2010PLC162259", "status": "Active", "state": "Karnataka", "city": "Bengaluru", "type": "Private Limited", "location": "Regent Insignia, Outer Ring Road, Bengaluru", "incorporation_date": "03-12-2010", "official_link": "https://www.olacabs.com", "email": "support@olacabs.com", "gstin": "29AABCO3517F1Z1"},
     " 【entity-swiggy¦canonical_name=Swiggy】": {"cin": "U74110KA2013PLC173123", "status": "Active", "state": "Karnataka", "city": "Bengaluru", "type": "Private Limited", "location": "Embassy Tech Village, Outer Ring Road, Bengaluru", "incorporation_date": "26-12-2013", "official_link": "https://www.swiggy.com", "email": "support@ 【entity-swiggy¦canonical_name=Swiggy】.in", "gstin": "29AADCB6029A1Z8"},
@@ -43,72 +43,101 @@ VERIFIED_DB = {
     " 【entity-infosys¦canonical_name=Infosys】": {"cin": "L85110KA1981PLC013115", "status": "Active", "state": "Karnataka", "city": "Bengaluru", "type": "Public Limited", "location": "Electronics City, Hosur Road, Bengaluru - 560100", "incorporation_date": "07-07-1981", "official_link": "https://www.infosys.com", "email": "askus@ 【entity-infosys¦canonical_name=Infosys】.com", "gstin": "29AAACI0361F1Z6"},
     " 【entity-hdfc bank¦canonical_name=HDFC Bank】": {"cin": "L65920MH1994PLC080618", "status": "Active", "state": "Maharashtra", "city": "Mumbai", "type": "Public Limited", "location": " 【entity-HDFC Bank¦canonical_name=HDFC Bank】 House, Senapati Bapat Marg, Lower Parel, Mumbai - 400013", "incorporation_date": "30-08-1994", "official_link": "https://www.hdfcbank.com", "email": "support@hdfcbank.com", "gstin": "27AAACH4849N1Z7"},
     "tcs": {"cin": "L22210MH1995PLC084781", "status": "Active", "state": "Maharashtra", "city": "Mumbai", "type": "Public Limited", "location": "TCS House, Raveline Street, Fort, Mumbai - 400001", "incorporation_date": "19-01-1995", "official_link": "https://www.tcs.com", "email": "info@tcs.com", "gstin": "27AAACT0626R1Z8"},
-    " 【entity-reliance¦canonical_name=reliance】": {"cin": "L17110MH1973PLC019786", "status": "Active", "state": "Maharashtra", "city": "Mumbai", "type": "Public Limited", "location": "3rd Floor, Maker Chambers IV, Nariman Point, Mumbai - 400021", "incorporation_date": "15-05-1973", "official_link": "https://www.ril.com", "email": "info@ril.com", "gstin": "27AAACI1192M1Z0"},
-    " 【entity-zomato¦canonical_name=zomato】": {"cin": "L93030DL2010PLC198141", "status": "Active", "state": "Delhi", "city": "New Delhi", "type": "Public Limited", "location": "Ground Floor, 12A, Tower B, DLF Cyber City, Gurugram", "incorporation_date": "18-01-2010", "official_link": "https://www.zomato.com", "email": "info@ 【entity-zomato¦canonical_name=zomato】.com", "gstin": "06AAECE2265H1Z1"},
+    " 【entity-reliance¦canonical_name=Reliance】": {"cin": "L17110MH1973PLC019786", "status": "Active", "state": "Maharashtra", "city": "Mumbai", "type": "Public Limited", "location": "3rd Floor, Maker Chambers IV, Nariman Point, Mumbai - 400021", "incorporation_date": "15-05-1973", "official_link": "https://www.ril.com", "email": "info@ril.com", "gstin": "27AAACI1192M1Z0"},
+    " 【entity-zomato¦canonical_name=Zomato】": {"cin": "L93030DL2010PLC198141", "status": "Active", "state": "Delhi", "city": "New Delhi", "type": "Public Limited", "location": "Ground Floor, 12A, Tower B, DLF Cyber City, Gurugram", "incorporation_date": "18-01-2010", "official_link": "https://www.zomato.com", "email": "info@ 【entity-zomato¦canonical_name=Zomato】.com", "gstin": "06AAECE2265H1Z1"},
     " 【entity-paytm¦canonical_name=Paytm】": {"cin": "L65990DL2000PLC107108", "status": "Active", "state": "Delhi", "city": "Noida", "type": "Public Limited", "location": "B-121, Sector 5, Noida - 201301", "incorporation_date": "22-03-2000", "official_link": "https://paytm.com", "email": "care@ 【entity-paytm¦canonical_name=Paytm】.com", "gstin": "09AAACO9554C1Z4"},
 }
 
 DIRECTOR_DB = {
-    "Sachin Bansal": {"din": "02356346", "company": " 【entity-Flipkart¦canonical_name=flipkart】", "other_companies": " 【entity-Flipkart¦canonical_name=flipkart】 Internet Pvt Ltd, Navi Technologies"},
-    "Binny Bansal": {"din": "02356347", "company": " 【entity-Flipkart¦canonical_name=flipkart】", "other_companies": " 【entity-Flipkart¦canonical_name=flipkart】 Internet Pvt Ltd, xto10x"},
-    "Vidit Aatrey": {"din": "06854090", "company": "Meesho", "other_companies": "Meesho, Fashnear Technologies Pvt Ltd"},
-    "Sanjeev Bikhchandani": {"din": "00065640", "company": "Info Edge", "other_companies": "【entity-Naukri¦canonical_name=Naukri】, 【entity-Zomato¦canonical_name=zomato】, PolicyBazaar"},
+    "Sachin Bansal": {"din": "02356346", "company": " 【entity-Flipkart¦canonical_name=Flipkart】", "other_companies": " 【entity-Flipkart¦canonical_name=Flipkart】 Internet Pvt Ltd, Navi Technologies"},
+    "Binny Bansal": {"din": "02356347", "company": " 【entity-Flipkart¦canonical_name=Flipkart】", "other_companies": " 【entity-Flipkart¦canonical_name=Flipkart】 Internet Pvt Ltd, xto10x"},
+    "Vidit Aatrey": {"din": "06854090", "company": "【entity-Meesho¦canonical_name=meesho】", "other_companies": "Meesho, Fashnear Technologies Pvt Ltd"},
+    "Sanjeev Bikhchandani": {"din": "00065640", "company": "Info Edge", "other_companies": "【entity-Naukri¦canonical_name=Naukri】, 【entity-Zomato¦canonical_name=Zomato】, PolicyBazaar"},
     "Bhavish Aggarwal": {"din": "03287478", "company": "【entity-Ola¦canonical_name=ola】", "other_companies": "【entity-Ola¦canonical_name=ola】 Cabs, 【entity-Ola¦canonical_name=ola】 Electric"},
     "Salil Parekh": {"din": "01876149", "company": "【entity-Infosys¦canonical_name=Infosys】", "other_companies": "【entity-Infosys¦canonical_name=Infosys】 Ltd"},
     "Nandan Nilekani": {"din": "00041076", "company": "【entity-Infosys¦canonical_name=Infosys】", "other_companies": "【entity-Infosys¦canonical_name=Infosys】 Ltd, UIDAI"},
     "Rajesh Jaisinghani": {"din": "00000100", "company": "TCS", "other_companies": "Tata Consultancy Services Ltd"},
-    "Deepinder Goyal": {"din": "02962682", "company": "【entity-Zomato¦canonical_name=zomato】", "other_companies": "【entity-Zomato¦canonical_name=zomato】 Ltd, Blinkit"},
+    "Deepinder Goyal": {"din": "02962682", "company": "【entity-Zomato¦canonical_name=Zomato】", "other_companies": "【entity-Zomato¦canonical_name=Zomato】 Ltd, Blinkit"},
     "Vijay Shekhar Sharma": {"din": "00414523", "company": "【entity-Paytm¦canonical_name=Paytm】", "other_companies": "【entity-Paytm¦canonical_name=Paytm】, One97 Communications Ltd"},
 }
-COMPANY_DIRECTOR = {"【entity-Flipkart¦canonical_name=flipkart】": "Sachin Bansal", "【entity-Meesho¦canonical_name=meesho】": "Vidit Aatrey", "【entity-Ola¦canonical_name=ola】": "Bhavish Aggarwal", "【entity-Nykaa¦canonical_name=Nykaa】": "Sanjeev Bikhchandani", "【entity-Infosys¦canonical_name=Infosys】": "Salil Parekh", "Tcs": "Rajesh Jaisinghani", "【entity-Zomato¦canonical_name=zomato】": "Deepinder Goyal", "【entity-Paytm¦canonical_name=Paytm】": "Vijay Shekhar Sharma", "【entity-Dream11¦canonical_name=dream11】": "Sanjeev Bikhchandani"}
+COMPANY_DIRECTOR = {"【entity-Flipkart¦canonical_name=Flipkart】": "Sachin Bansal", "【entity-Meesho¦canonical_name=meesho】": "Vidit Aatrey", "【entity-Ola¦canonical_name=ola】": "Bhavish Aggarwal", "【entity-Nykaa¦canonical_name=Nykaa】": "Sanjeev Bikhchandani", "【entity-Infosys¦canonical_name=Infosys】": "Salil Parekh", "Tcs": "Rajesh Jaisinghani", "【entity-Zomato¦canonical_name=Zomato】": "Deepinder Goyal", "【entity-Paytm¦canonical_name=Paytm】": "Vijay Shekhar Sharma", "【entity-Dream11¦canonical_name=dream11】": "Sanjeev Bikhchandani"}
 
+# ---------- NEW WEB CRAWLER - FIXED ----------
 def web_crawl_company(name):
     name_clean = clean_company_input(name).strip()
     key = name_clean.lower()
+    # 1. Pehle Database - sabse fast aur 100% sahi
     for k, v in VERIFIED_DB.items():
         if k in key or key in k:
             d = v.copy()
             d["source"] = "INTERSAFE Verified Database"
             return d
+    # 2. Nayi company ke liye - 【entity-Wikipedia¦canonical_name=Wikipedia】 + Web Search
     CITY_STATE = {"Bengaluru": "Karnataka", "Mumbai": "Maharashtra", "Pune": "Maharashtra", "New Delhi": "Delhi", "Delhi": "Delhi", "Noida": "Uttar Pradesh", "Gurugram": "Haryana", "Hyderabad": "Telangana", "Chennai": "Tamil Nadu", "Kolkata": "West Bengal", "Ahmedabad": "Gujarat", "Jaipur": "Rajasthan", "Indore": "Madhya Pradesh", "Lucknow": "Uttar Pradesh", "Kochi": "Kerala"}
     cin_found = ""
     city_found = ""
     state_found = ""
     loc_found = ""
     date_found = ""
+    official_link = ""
+    wiki_summary = ""
+    headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"}
+    # 【entity-Wikipedia¦canonical_name=Wikipedia】 se Headquarters + Founded
     try:
-        headers = {"User-Agent": "Mozilla/5.0"}
-        w = requests.get(f"https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch={urllib.parse.quote(name_clean)}+company&format=json", headers=headers, timeout=12).json()
+        w = requests.get(f"https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch={urllib.parse.quote(name_clean)}+company&format=json", headers=headers, timeout=10).json()
         if w.get("query", {}).get("search"):
             title = w["query"]["search"][0]["title"]
-            p = requests.get(f"https://en.wikipedia.org/w/api.php?action=query&prop=extracts&exintro=1&explaintext=1&titles={urllib.parse.quote(title)}&format=json", headers=headers, timeout=12).json()
+            p = requests.get(f"https://en.wikipedia.org/w/api.php?action=query&prop=extracts&exintro=1&explaintext=1&titles={urllib.parse.quote(title)}&format=json", headers=headers, timeout=10).json()
             pages = p.get("query", {}).get("pages", {})
-            summary = list(pages.values())[0].get("extract", "")
-            if "Headquarters" in summary:
-                hq = summary.split("Headquarters")[1].split(".")[0].strip()
+            wiki_summary = list(pages.values())[0].get("extract", "")
+            if "Headquarters" in wiki_summary:
+                hq = wiki_summary.split("Headquarters")[1].split(".")[0].strip()
                 loc_found = hq[:120]
                 for city, state in CITY_STATE.items():
                     if city in hq:
                         city_found = city
                         state_found = state
                         break
-            dm = re.search(r"Founded.*?(\d{1,2}\s\w+\s\d{4}|\d{4})", summary)
+            dm = re.search(r"Founded.*?(\d{1,2}\s\w+\s\d{4}|\d{4})", wiki_summary)
             if dm:
                 date_found = dm.group(1)
-            official = f"https://en.wikipedia.org/wiki/{urllib.parse.quote(title.replace(' ', '_'))}"
-        else:
-            official = f"https://www.google.com/search?q={urllib.parse.quote(name_clean)}+official+website"
-    except:
-        official = f"https://www.google.com/search?q={urllib.parse.quote(name_clean)}+official+website"
-    try:
-        headers = {"User-Agent": "Mozilla/5.0"}
-        ddg = requests.get(f"https://html.duckduckgo.com/html/?q={urllib.parse.quote(name_clean + ' CIN ZaubaCorp')}", headers=headers, timeout=12).text
-        m = re.search(r"[LU]\d{5}[A-Z]{2}\d{4}[A-Z]{3}\d{6}", ddg)
-        if m:
-            cin_found = m.group(0)
+            official_link = f"https://en.wikipedia.org/wiki/{urllib.parse.quote(title.replace(' ', '_'))}"
     except:
         pass
-    return {"cin": cin_found, "status": "Active" if cin_found else "Found on Internet", "state": state_found, "city": city_found, "type": "Private Limited", "location": loc_found, "incorporation_date": date_found, "official_link": official, "email": "", "gstin": "", "source": "Internet - 【entity-Wikipedia¦canonical_name=Wikipedia】 + Web Search"}
+    # CIN ke liye 2 jagah try karo - DuckDuckGo + Bing
+    cin_pattern = r"[LU]\d{5}[A-Z]{2}\d{4}[A-Z]{3}\d{6}"
+    for query_text in [f"{name_clean} CIN", f"{name_clean} ZaubaCorp CIN", f"{name_clean} company CIN number"]:
+        if cin_found:
+            break
+        try:
+            html = requests.get(f"https://html.duckduckgo.com/html/?q={urllib.parse.quote(query_text)}", headers=headers, timeout=10).text
+            m = re.search(cin_pattern, html)
+            if m:
+                cin_found = m.group(0)
+                break
+        except:
+            pass
+        try:
+            html2 = requests.get(f"https://cc.bingj.com/cache.cgi?q={urllib.parse.quote(query_text)}", headers=headers, timeout=8).text
+            m2 = re.search(cin_pattern, html2)
+            if m2:
+                cin_found = m2.group(0)
+                break
+        except:
+            pass
+    # Official website guess - company name se
+    if not official_link:
+        official_link = f"https://www.{name_clean.lower().replace(' ', '')}.com"
+    # Source saaf-saaf batao - kahan se mila
+    if cin_found and city_found:
+        source = "Internet - 【entity-Wikipedia¦canonical_name=Wikipedia】 + Web Search (CIN Found)"
+    elif cin_found:
+        source = "Internet - Web Search (CIN Found)"
+    elif city_found:
+        source = "Internet - 【entity-Wikipedia¦canonical_name=Wikipedia】 (CIN Not Found - Check on MCA)"
+    else:
+        source = "Internet - Limited Data (CIN Not Found - Check on MCA)"
+    return {"cin": cin_found, "status": "Active" if cin_found else "Found on Internet", "state": state_found, "city": city_found, "type": "Private Limited", "location": loc_found, "incorporation_date": date_found, "official_link": official_link, "email": "", "gstin": "", "source": source}
 
 def get_score_and_verdict(data):
     cin_pattern = r"[LU]\d{5}[A-Z]{2}\d{4}[A-Z]{3}\d{6}"
@@ -329,7 +358,6 @@ if "last_mca_ok" not in st.session_state:
     st.session_state.last_domain = None
     st.session_state.last_review = None
 
-# ---------- 1. COMPANY DETAILS - NO SELECT BOX ----------
 st.subheader("1. Company Details")
 search_text = st.text_input("Company Name", placeholder="Enter company name - Example: Infosys", key="main_company_input")
 search_text = clean_company_input(search_text)
@@ -338,7 +366,7 @@ if st.button("Auto-Fill Details", use_container_width=True):
     if not search_text.strip():
         st.warning("Please enter a company name")
     else:
-        with st.spinner("Fetching company details..."):
+        with st.spinner("Fetching company details from Database + Internet..."):
             data = web_crawl_company(search_text)
             comp_name = clean_company_input(search_text).title()
             st.session_state.company.update({"name": comp_name, **data})
@@ -365,6 +393,8 @@ if st.button("Auto-Fill Details", use_container_width=True):
                 st.session_state.dir_search = ""
                 st.session_state.dir_din = ""
         st.success(f"Details auto-filled | Source: {data['source']}")
+        if not data["cin"]:
+            st.warning("CIN not found in public search. Please enter CIN manually from MCA portal or ZaubaCorp.")
         st.rerun()
 
 c = st.session_state.company
