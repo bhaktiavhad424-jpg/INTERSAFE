@@ -1,5 +1,5 @@
 import streamlit as st
-from Detector import check_company
+from detector import check_company
 
 st.set_page_config(
     page_title="INTERSAFE",
