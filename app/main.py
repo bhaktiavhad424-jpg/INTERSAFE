@@ -3,7 +3,7 @@ from detector import check_company
 
 st.set_page_config(
     page_title="INTERSAFE",
-    page_icon="🛡️",
+    page_icon="🔐",
     layout="wide",
     initial_sidebar_state="expanded"
 )
