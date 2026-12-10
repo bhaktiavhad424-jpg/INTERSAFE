@@ -26,6 +26,13 @@ if "result" not in st.session_state:
 if "last_company" not in st.session_state:
     st.session_state.last_company = ""
 
+# Google / Apple click handle - link se aaya to dashboard kholo
+auth = st.query_params.get("auth", "")
+if auth in ["google", "apple"]:
+    st.query_params.clear()
+    st.session_state.page = "dashboard"
+    st.rerun()
+
 # ---------------- CSS ----------------
 st.markdown("""
 <style>
@@ -41,6 +48,8 @@ h1 a, h2 a, h3 a { display: none !important; }
     border-radius: 18px; padding: 25px; text-align: center; min-height: 170px;
 }
 .feature h3 { color: #38bdf8 !important; }
+
+/* Normal buttons - Blue gradient */
 div[data-testid="stButton"] { width: 100% !important; }
 div[data-testid="stButton"] > button {
     background: linear-gradient(90deg, #0284c7, #6366f1) !important;
@@ -51,6 +60,29 @@ div[data-testid="stButton"] > button {
 div[data-testid="stButton"] > button:hover { transform: scale(1.02); box-shadow: 0 0 18px #38bdf8; color: white !important; }
 div[data-testid="stButton"] > button p { color: white !important; }
 input:focus { border-color: #38bdf8 !important; box-shadow: 0 0 0 1px #38bdf8 !important; }
+
+/* GOOGLE BUTTON - Official jaisa White */
+.google-btn {
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    background: #ffffff; color: #3c4043 !important;
+    border: 1px solid #dadce0; border-radius: 10px;
+    padding: 13px 20px; width: 100%; text-decoration: none !important;
+    font-family: Arial, sans-serif; font-size: 15px; font-weight: 500;
+    margin-bottom: 12px; box-sizing: border-box;
+}
+.google-btn:hover { background: #f8f9fa; box-shadow: 0 1px 3px rgba(0,0,0,0.2); }
+
+/* APPLE BUTTON - Official jaisa Black */
+.apple-btn {
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    background: #000000; color: #ffffff !important;
+    border: 1px solid #000000; border-radius: 10px;
+    padding: 13px 20px; width: 100%; text-decoration: none !important;
+    font-family: Arial, sans-serif; font-size: 15px; font-weight: 500;
+    margin-bottom: 6px; box-sizing: border-box;
+}
+.apple-btn:hover { background: #1d1d1f; }
+
 .or-divider { display: flex; align-items: center; text-align: center; color: #94a3b8; margin: 18px 0; font-size: 13px; }
 .or-divider::before, .or-divider::after { content: ''; flex: 1; border-bottom: 1px solid #334155; }
 .or-divider::before { margin-right: 10px; }
@@ -62,7 +94,7 @@ input:focus { border-color: #38bdf8 !important; box-shadow: 0 0 0 1px #38bdf8 !i
 </style>
 """, unsafe_allow_html=True)
 
-# ---------------- WELCOME PAGE - CLEAN OFFICIAL ----------------
+# ---------------- WELCOME PAGE ----------------
 
 if st.session_state.page == "welcome":
     n1, n2 = st.columns([3, 1])
@@ -100,7 +132,7 @@ if st.session_state.page == "welcome":
     st.markdown("<br><br>", unsafe_allow_html=True)
     st.markdown("""<p style="text-align:center; color:#64748b; font-size:13px;">© 2026 INTERSAFE | Smart Corporate Verification</p>""", unsafe_allow_html=True)
 
-# ---------------- LOGIN PAGE ----------------
+# ---------------- LOGIN PAGE - PROFESSIONAL ----------------
 
 elif st.session_state.page == "login":
     st.markdown("""
@@ -117,12 +149,21 @@ elif st.session_state.page == "login":
             st.markdown("<h3 style='text-align:center;'>Sign in to your account</h3>", unsafe_allow_html=True)
             st.markdown("<p style='text-align:center; color:#94a3b8; font-size:14px;'>Welcome back! Please enter your details.</p>", unsafe_allow_html=True)
 
-            if st.button("G  Continue with Google", key="google_login", use_container_width=True):
-                st.session_state.page = "dashboard"
-                st.rerun()
-            if st.button("  Continue with 【entity-Apple¦canonical_name=Apple】", key="apple_login", use_container_width=True):
-                st.session_state.page = "dashboard"
-                st.rerun()
+            # GOOGLE - White + Colourful G
+            st.markdown("""
+            <a href="?auth=google" target="_self" class="google-btn">
+                <span style="font-size:20px; font-weight:800;"><span style="color:#4285F4;">G</span><span style="color:#EA4335;">o</span><span style="color:#FBBC05;">o</span><span style="color:#4285F4;">g</span><span style="color:#34A853;">l</span><span style="color:#EA4335;">e</span></span>
+                <span>Continue with Google</span>
+            </a>
+            """, unsafe_allow_html=True)
+
+            # APPLE - Black + White text, koi emoji nahi
+            st.markdown("""
+            <a href="?auth=apple" target="_self" class="apple-btn">
+                <span style="font-size:20px;">&#63743;</span>
+                <span>Continue with Apple</span>
+            </a>
+            """, unsafe_allow_html=True)
 
             st.markdown('<div class="or-divider">OR CONTINUE WITH EMAIL</div>', unsafe_allow_html=True)
 
