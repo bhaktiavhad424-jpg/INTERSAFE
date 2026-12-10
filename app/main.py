@@ -14,12 +14,7 @@ except Exception as e:
     st.error(f"Backend Error: {e}")
     st.stop()
 
-st.set_page_config(
-    page_title="INTERSAFE",
-    page_icon="🛡",
-    layout="wide",
-    initial_sidebar_state="expanded"
-)
+st.set_page_config(page_title="INTERSAFE", page_icon="🛡", layout="wide", initial_sidebar_state="expanded")
 
 DB = Path(__file__).resolve().parent / "intersafe.db"
 
@@ -99,51 +94,71 @@ h1 a, h2 a, h3 a { display: none !important; }
 .card { background: #151522; border: 1px solid #2a2a3d; border-radius: 14px; padding: 18px; }
 div[data-testid="stButton"] > button { border-radius: 10px !important; background: linear-gradient(90deg, #7c3aed, #6366f1) !important; color: white !important; border: 1px solid #4f46e5 !important; font-weight: 700 !important; }
 div[data-testid="stSidebar"] { background: #0d0d1a !important; border-right: 1px solid #23233a; }
-.google-btn { display: flex; align-items: center; justify-content: center; gap: 10px; background: #fff; color: #3c4043 !important; border-radius: 10px; padding: 12px; width: 100%; text-decoration: none !important; font-weight: 500; margin-bottom: 10px; }
-.ios-btn { display: flex; align-items: center; justify-content: center; gap: 10px; background: #000; color: #fff !important; border-radius: 10px; padding: 12px; width: 100%; text-decoration: none !important; font-weight: 500; }
+.login-wrap { max-width: 440px; margin: 0 auto; padding: 10px 10px 20px 10px; }
+.login-card { background: #151522; border: 1px solid #2a2a3d; border-radius: 16px; padding: 28px 28px 22px 28px; box-shadow: 0 20px 50px rgba(0,0,0,0.5); }
+.login-title { font-size: 32px; font-weight: 800; text-align: center; margin: 0; }
+.login-sub { color: #9ca3af; font-size: 14px; text-align: center; margin: 8px 0 22px 0; }
+.google-btn2 { display: flex; align-items: center; justify-content: center; gap: 10px; background: #ffffff; color: #3c4043 !important; border: 1px solid #dadce0; border-radius: 10px; padding: 12px; width: 100%; text-decoration: none !important; font-size: 14px; font-weight: 500; margin-bottom: 10px; box-sizing: border-box; }
+.apple-btn2 { display: flex; align-items: center; justify-content: center; gap: 10px; background: #000000; color: #ffffff !important; border: 1px solid #333333; border-radius: 10px; padding: 12px; width: 100%; text-decoration: none !important; font-size: 14px; font-weight: 500; margin-bottom: 6px; box-sizing: border-box; }
+.or-line { display: flex; align-items: center; text-align: center; color: #6b7280; margin: 18px 0; font-size: 11px; letter-spacing: 1px; }
+.or-line::before, .or-line::after { content: ''; flex: 1; border-bottom: 1px solid #2a2a3d; }
+.or-line::before { margin-right: 10px; }
+.or-line::after { margin-left: 10px; }
+.forgot-link { text-align: right; margin-top: -6px; margin-bottom: 14px; }
+.forgot-link a { color: #a78bfa; text-decoration: none; font-size: 13px; font-weight: 600; }
+.signup-line { text-align: center; color: #9ca3af; font-size: 13px; margin-top: 16px; }
+.signup-line a { color: #a78bfa; text-decoration: none; font-weight: 700; }
 </style>
 """, unsafe_allow_html=True)
 
 if not st.session_state.user:
-    st.markdown("<h1 style='text-align:center'>INTERSAFE</h1><p style='text-align:center;color:#9ca3b8'>Verify Before You Trust</p>", unsafe_allow_html=True)
-    t1, t2 = st.tabs(["Login", "Sign Up"])
-    with t1:
-        email = st.text_input("Email", key="l_email")
-        pw = st.text_input("Password", type="password", key="l_pw")
-        st.markdown("""<a href="?auth=google" class="google-btn">Continue with Google</a>""", unsafe_allow_html=True)
-        st.markdown("""<a href="?auth=apple" class="ios-btn">Continue with Apple</a>""", unsafe_allow_html=True)
-        if st.button("Sign In", use_container_width=True):
-            c = db()
-            row = c.execute("SELECT * FROM users WHERE email=? AND password_hash=?", (email.strip().lower(), hash_pw(pw))).fetchone()
-            c.close()
-            if row:
-                st.session_state.user = dict(row)
-                st.session_state.page = "Dashboard"
-                st.rerun()
-            else:
-                st.error("Invalid email or password. Pehle Sign Up karo.")
-        if st.button("Forgot password? Reset to demo123", key="forgot"):
-            c = db()
-            c.execute("UPDATE users SET password_hash=? WHERE email=?", (hash_pw("demo123"), email.strip().lower()))
-            c.commit()
-            c.close()
-            st.success("Agar account hai to password demo123 ho gaya hai.")
-    with t2:
-        name = st.text_input("Full Name", key="s_name")
-        email2 = st.text_input("Email", key="s_email")
-        pw2 = st.text_input("Password", type="password", key="s_pw")
-        if st.button("Create Account", use_container_width=True):
-            if not name or not email2 or not pw2:
-                st.warning("Sab fields bharo.")
-            else:
-                try:
-                    c = db()
-                    c.execute("INSERT INTO users (name,email,password_hash,created_at) VALUES (?,?,?,?)", (name, email2.strip().lower(), hash_pw(pw2), datetime.now().strftime("%Y-%m-%d %H:%M")))
-                    c.commit()
-                    c.close()
-                    st.success("Account ban gaya! Ab Login tab me login karo.")
-                except Exception:
-                    st.error("Ye email pehle se registered hai.")
+    st.markdown("""<div class="login-wrap"><div style="text-align:center; margin-bottom: 18px;"><div style="font-size:44px;">🛡</div><div class="login-title">INTERSAFE</div><div class="login-sub">Verify Before You Trust</div></div>""", unsafe_allow_html=True)
+    l1, l2, l3 = st.columns([1, 1.6, 1])
+    with l2:
+        st.markdown('<div class="login-card">', unsafe_allow_html=True)
+        st.markdown("<h3 style='text-align:center; margin:0; font-size:20px;'>Welcome back</h3>", unsafe_allow_html=True)
+        st.markdown("<p style='text-align:center; color:#9ca3af; font-size:13px; margin:6px 0 18px 0;'>Sign in to continue to INTERSAFE</p>", unsafe_allow_html=True)
+        t1, t2 = st.tabs(["Login", "Sign Up"])
+        with t1:
+            st.markdown("""<a href="?auth=google" class="google-btn2"><span style="font-size:18px; font-weight:800;"><span style="color:#4285F4;">G</span><span style="color:#EA4335;">o</span><span style="color:#FBBC05;">o</span><span style="color:#4285F4;">g</span><span style="color:#34A853;">l</span><span style="color:#EA4335;">e</span></span><span>Continue with Google</span></a>""", unsafe_allow_html=True)
+            st.markdown("""<a href="?auth=apple" class="apple-btn2"><span style="font-size:18px;">&#63743;</span><span>Continue with Apple</span></a>""", unsafe_allow_html=True)
+            st.markdown('<div class="or-line">OR CONTINUE WITH EMAIL</div>', unsafe_allow_html=True)
+            email = st.text_input("Email", placeholder="Enter your email", key="l_email")
+            pw = st.text_input("Password", type="password", placeholder="Enter your password", key="l_pw")
+            c1, c2 = st.columns([1, 1])
+            with c1:
+                st.checkbox("Remember me", key="remember_me")
+            with c2:
+                st.markdown('<div class="forgot-link"><a href="#">Forgot password?</a></div>', unsafe_allow_html=True)
+            if st.button("Sign In", use_container_width=True):
+                c = db()
+                row = c.execute("SELECT * FROM users WHERE email=? AND password_hash=?", (email.strip().lower(), hash_pw(pw))).fetchone()
+                c.close()
+                if row:
+                    st.session_state.user = dict(row)
+                    st.session_state.page = "Dashboard"
+                    st.rerun()
+                else:
+                    st.error("Invalid email or password.")
+            st.markdown('<div class="signup-line">Don\'t have an account? <a href="#">Sign up</a></div>', unsafe_allow_html=True)
+        with t2:
+            name = st.text_input("Full Name", placeholder="Enter your full name", key="s_name")
+            email2 = st.text_input("Email", placeholder="Enter your email", key="s_email")
+            pw2 = st.text_input("Password", type="password", placeholder="Create a password", key="s_pw")
+            if st.button("Create Account", use_container_width=True):
+                if not name or not email2 or not pw2:
+                    st.warning("Please fill all fields.")
+                else:
+                    try:
+                        c = db()
+                        c.execute("INSERT INTO users (name,email,password_hash,created_at) VALUES (?,?,?,?)", (name, email2.strip().lower(), hash_pw(pw2), datetime.now().strftime("%Y-%m-%d %H:%M")))
+                        c.commit()
+                        c.close()
+                        st.success("Account created! Please go to Login tab and sign in.")
+                    except Exception:
+                        st.error("This email is already registered.")
+        st.markdown('</div>', unsafe_allow_html=True)
+    st.markdown('</div>', unsafe_allow_html=True)
     st.stop()
 
 user = st.session_state.user
@@ -230,7 +245,7 @@ def verify_flow(company, website=""):
     st.session_state.result = res
     st.rerun()
     return True
-# ---------- PAGE 1 - DASHBOARD / VERIFICATION / HISTORY ----------
+
 if page == "Dashboard":
     hist = get_history()
     st.title("Dashboard")
@@ -284,14 +299,12 @@ elif page == "Verification History":
         st.session_state.result = None
         st.rerun()
 
-# ---------- PAGE 2 - JOBS / CV / BULK / FEEDBACK / PROFILE / SETTINGS ----------
-# NOTE: Yaha se naya IF chain shuru hai, isliye pehla IF hai, ELIF nahi. Yahi fix hai.
 if page in ["Job Opportunities", "Internship Opportunities"]:
     is_job = "Job" in page
     st.title(page)
     jobs = [
         {"Company": "Sample Tech Pvt Ltd", "Role": "Python Developer Intern" if not is_job else "Python Developer", "Skills": "Python, SQL, HTML", "Mode": "Remote", "Duration": "3 Months" if not is_job else "Full Time", "Location": "Remote", "Apply": "https://example.com/apply"},
-        {"Company": "Sample Design Studio", "Role": "UI Design Intern" if not is_job else "UI Designer", "Skills": "【entity-Figma¦canonical_name=Figma】, HTML, CSS", "Mode": "Hybrid", "Duration": "2 Months" if not is_job else "Full Time", "Location": "Mumbai", "Apply": "https://example.com/apply"},
+        {"Company": "Sample Design Studio", "Role": "UI Design Intern" if not is_job else "UI Designer", "Skills": "Figma, HTML, CSS", "Mode": "Hybrid", "Duration": "2 Months" if not is_job else "Full Time", "Location": "Mumbai", "Apply": "https://example.com/apply"},
         {"Company": "Sample Data Labs", "Role": "Data Analyst Intern" if not is_job else "Data Analyst", "Skills": "Python, SQL, Excel", "Mode": "On-site", "Duration": "6 Months" if not is_job else "Full Time", "Location": "Pune", "Apply": "https://example.com/apply"},
     ]
     st.caption("Sample listings - real listings ko baad me Supabase se replace karenge.")
