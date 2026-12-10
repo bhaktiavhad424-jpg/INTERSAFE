@@ -17,24 +17,9 @@ st.set_page_config(
     initial_sidebar_state="collapsed"
 )
 
-
-# ---------------- SESSION STATE ----------------
-
+# Session state
 if "page" not in st.session_state:
     st.session_state.page = "welcome"
-
-
-# ---------------- GOOGLE AUTHENTICATION ----------------
-
-is_logged_in = getattr(st.user, "is_logged_in", False)
-
-# Automatically open dashboard after successful Google login
-if is_logged_in:
-    st.session_state.page = "dashboard"
-
-# Prevent dashboard access without authentication
-elif st.session_state.page == "dashboard":
-    st.session_state.page = "login"
 
 
 # ---------------- CSS DESIGN ----------------
@@ -195,7 +180,6 @@ if st.session_state.page == "welcome":
         """, unsafe_allow_html=True)
 
     st.markdown("<br><br>", unsafe_allow_html=True)
-
     st.caption("© 2026 INTERSAFE | Smart Corporate Verification")
 
 
@@ -222,129 +206,109 @@ elif st.session_state.page == "login":
 
         st.subheader("Sign In")
 
-        st.write("Securely access INTERSAFE using your Google account.")
+        email = st.text_input(
+            "Email Address",
+            placeholder="Enter your email"
+        )
 
-        # REAL GOOGLE AUTHENTICATION
-        st.button(
-            "Continue with Google  G",
-            on_click=st.login,
-            use_container_width=True
+        password = st.text_input(
+            "Password",
+            type="password",
+            placeholder="Enter your password"
         )
 
         st.divider()
+
+        if st.button("Continue to Dashboard (Demo)"):
+            st.session_state.page = "dashboard"
+            st.rerun()
 
         if st.button("← Back to Welcome"):
             st.session_state.page = "welcome"
             st.rerun()
 
-        st.markdown(
-            '</div>',
-            unsafe_allow_html=True
-        )
-
-    st.caption("Secure authentication powered by Google.")
+        st.markdown('</div>', unsafe_allow_html=True)
 
 
 # ---------------- DASHBOARD ----------------
 
 elif st.session_state.page == "dashboard":
 
-    # Additional authentication protection
-    if not getattr(st.user, "is_logged_in", False):
+    st.title("🛡️ INTERSAFE Dashboard")
+    st.write("Corporate Verification & Ghost Company Detection")
 
-        st.session_state.page = "login"
-        st.warning("Please sign in with Google to access INTERSAFE.")
+    if st.button("← Logout"):
+        st.session_state.page = "welcome"
         st.rerun()
 
-    else:
+    st.divider()
 
-        st.title("🛡️ INTERSAFE Dashboard")
+    st.subheader("Company Verification")
 
-        st.write("Corporate Verification & Ghost Company Detection")
+    company = st.text_input(
+        "Enter Company Name",
+        placeholder="Example: HDFC Bank, Infosys, Google"
+    )
 
-        # GOOGLE LOGOUT
-        if st.button("← Logout"):
+    if st.button("Verify Company"):
 
-            st.logout()
+        if not company.strip():
+            st.warning("Please enter a company name.")
 
-        st.divider()
+        else:
+            with st.spinner("Analyzing company information..."):
 
-        st.subheader("Company Verification")
+                try:
+                    result = check_company(company.strip())
 
-        company = st.text_input(
-            "Enter Company Name",
-            placeholder="Example: HDFC Bank, Infosys, Google"
-        )
+                    st.subheader("Verification Results")
 
-        if st.button("Verify Company"):
+                    c1, c2, c3 = st.columns(3)
 
-            if not company.strip():
+                    c1.metric(
+                        "Safety Score",
+                        f"{result.get('safety_score', 0)}%"
+                    )
 
-                st.warning("Please enter a company name.")
+                    c2.metric(
+                        "Ghost Risk Score",
+                        f"{result.get('ghost_score', 0)}%"
+                    )
 
-            else:
+                    c3.metric(
+                        "Status",
+                        result.get("status", "Not Available")
+                    )
 
-                with st.spinner("Analyzing company information..."):
+                    st.divider()
 
-                    try:
+                    st.write(
+                        "**Company:**",
+                        result.get("company", company)
+                    )
 
-                        result = check_company(company.strip())
+                    st.write(
+                        "**Assessment Type:**",
+                        result.get("assessment_type", "Not Available")
+                    )
 
-                        st.subheader("Verification Results")
+                    st.subheader("Verification Reasons")
 
-                        c1, c2, c3 = st.columns(3)
+                    reasons = result.get("reasons", [])
 
-                        c1.metric(
-                            "Safety Score",
-                            f"{result.get('safety_score', 0)}%"
+                    if reasons:
+                        for reason in reasons:
+                            st.write("•", reason)
+                    else:
+                        st.info("No additional reasons available.")
+
+                    st.info(
+                        result.get(
+                            "disclaimer",
+                            "This result is an indicative screening assessment."
                         )
+                    )
 
-                        c2.metric(
-                            "Ghost Risk Score",
-                            f"{result.get('ghost_score', 0)}%"
-                        )
-
-                        c3.metric(
-                            "Status",
-                            result.get("status", "Not Available")
-                        )
-
-                        st.divider()
-
-                        st.write(
-                            "**Company:**",
-                            result.get("company", company)
-                        )
-
-                        st.write(
-                            "**Assessment Type:**",
-                            result.get(
-                                "assessment_type",
-                                "Not Available"
-                            )
-                        )
-
-                        st.subheader("Verification Reasons")
-
-                        reasons = result.get("reasons", [])
-
-                        if reasons:
-
-                            for reason in reasons:
-                                st.write("•", reason)
-
-                        else:
-
-                            st.info("No additional reasons available.")
-
-                        st.info(
-                            result.get(
-                                "disclaimer",
-                                "This result is an indicative screening assessment."
-                            )
-                        )
-
-                    except Exception as e:
-
-                        st.error("Verification could not be completed.")
-                        st.error(str(e))
+                except Exception as e:
+                    st.error("Verification could not be completed.")
+                    st.error(str(e))
