@@ -21,7 +21,6 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
-# ---------- DATABASE ----------
 DB = Path(__file__).resolve().parent / "intersafe.db"
 
 def db():
@@ -46,7 +45,6 @@ def norm(name):
     return re.sub(r'[^a-z0-9]', '', name.lower().strip())
 
 def verdict_from(score, ghost, flags):
-    # High Risk ke liye min 2 red flags zaroori - False Positive Protection
     if len(flags) >= 2 and ghost >= 50:
         return "High Risk"
     if ghost >= 30 or len(flags) == 1:
@@ -78,6 +76,7 @@ def analyze(company, website=""):
     verdict = verdict_from(score, ghost, flags)
     intern_link = f"{website.rstrip('/')}/careers" if website else ""
     return {"company": company, "website": website, "score": score, "ghost": ghost, "status": r.get("status", ""), "verdict": verdict, "flags": flags, "reasons": reasons, "intern_link": intern_link}
+
 if "user" not in st.session_state:
     st.session_state.user = None
 if "page" not in st.session_state:
@@ -105,7 +104,6 @@ div[data-testid="stSidebar"] { background: #0d0d1a !important; border-right: 1px
 </style>
 """, unsafe_allow_html=True)
 
-# ---------- LOGIN / SIGNUP ----------
 if not st.session_state.user:
     st.markdown("<h1 style='text-align:center'>INTERSAFE</h1><p style='text-align:center;color:#9ca3b8'>Verify Before You Trust</p>", unsafe_allow_html=True)
     t1, t2 = st.tabs(["Login", "Sign Up"])
@@ -113,7 +111,7 @@ if not st.session_state.user:
         email = st.text_input("Email", key="l_email")
         pw = st.text_input("Password", type="password", key="l_pw")
         st.markdown("""<a href="?auth=google" class="google-btn">Continue with Google</a>""", unsafe_allow_html=True)
-        st.markdown("""<a href="?auth=【entity-apple¦canonical_name=Apple】" class="ios-btn">Continue with 【entity-Apple¦canonical_name=Apple】</a>""", unsafe_allow_html=True)
+        st.markdown("""<a href="?auth=apple" class="ios-btn">Continue with Apple</a>""", unsafe_allow_html=True)
         if st.button("Sign In", use_container_width=True):
             c = db()
             row = c.execute("SELECT * FROM users WHERE email=? AND password_hash=?", (email.strip().lower(), hash_pw(pw))).fetchone()
@@ -150,7 +148,7 @@ if not st.session_state.user:
 
 user = st.session_state.user
 user_email = user.get("email", "")
-# ---------- SIDEBAR ----------
+
 with st.sidebar:
     st.markdown(f"### INTERSAFE\n**{user.get('name','User')}**\n{user.get('email','')}")
     st.markdown("---")
@@ -232,8 +230,7 @@ def verify_flow(company, website=""):
     st.session_state.result = res
     st.rerun()
     return True
-
-# ---------- DASHBOARD ----------
+# ---------- PAGE 1 - DASHBOARD / VERIFICATION / HISTORY ----------
 if page == "Dashboard":
     hist = get_history()
     st.title("Dashboard")
@@ -286,12 +283,15 @@ elif page == "Verification History":
         c.close()
         st.session_state.result = None
         st.rerun()
-        elif page in ["Job Opportunities", "Internship Opportunities"]:
+
+# ---------- PAGE 2 - JOBS / CV / BULK / FEEDBACK / PROFILE / SETTINGS ----------
+# NOTE: Yaha se naya IF chain shuru hai, isliye pehla IF hai, ELIF nahi. Yahi fix hai.
+if page in ["Job Opportunities", "Internship Opportunities"]:
     is_job = "Job" in page
     st.title(page)
     jobs = [
         {"Company": "Sample Tech Pvt Ltd", "Role": "Python Developer Intern" if not is_job else "Python Developer", "Skills": "Python, SQL, HTML", "Mode": "Remote", "Duration": "3 Months" if not is_job else "Full Time", "Location": "Remote", "Apply": "https://example.com/apply"},
-        {"Company": "Sample Design Studio", "Role": "UI Design Intern" if not is_job else "UI Designer", "Skills": "Figma, HTML, CSS", "Mode": "Hybrid", "Duration": "2 Months" if not is_job else "Full Time", "Location": "Mumbai", "Apply": "https://example.com/apply"},
+        {"Company": "Sample Design Studio", "Role": "UI Design Intern" if not is_job else "UI Designer", "Skills": "【entity-Figma¦canonical_name=Figma】, HTML, CSS", "Mode": "Hybrid", "Duration": "2 Months" if not is_job else "Full Time", "Location": "Mumbai", "Apply": "https://example.com/apply"},
         {"Company": "Sample Data Labs", "Role": "Data Analyst Intern" if not is_job else "Data Analyst", "Skills": "Python, SQL, Excel", "Mode": "On-site", "Duration": "6 Months" if not is_job else "Full Time", "Location": "Pune", "Apply": "https://example.com/apply"},
     ]
     st.caption("Sample listings - real listings ko baad me Supabase se replace karenge.")
@@ -402,4 +402,3 @@ elif page == "Settings":
         c.close()
         st.success("Password change ho gaya.")
     st.info("Google OAuth ko properly configure karne ke liye Google Cloud Console me Client ID banana hoga. Uske baad Supabase Auth se connect karenge. Abhi button demo mode me hai.")
-    
