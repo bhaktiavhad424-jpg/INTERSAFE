@@ -85,8 +85,6 @@ if "profile_skills" not in st.session_state:
     st.session_state.profile_skills = "Python, SQL, HTML"
 if "notif" not in st.session_state:
     st.session_state.notif = True
-if "dark" not in st.session_state:
-    st.session_state.dark = True
 
 st.markdown("""
 <style>
@@ -108,7 +106,14 @@ h1 a, h2 a, h3 a { display: none !important; }
 .badge-red { background: #7f1d1d; color: #fecaca; }
 .badge-blue { background: #1e3a8a; color: #bfdbfe; }
 div[data-testid="stButton"] > button { border-radius: 10px !important; background: linear-gradient(90deg, #7c3aed, #6366f1) !important; color: white !important; border: 1px solid #4f46e5 !important; font-weight: 700 !important; }
-div[data-testid="stSidebar"] { background: #0d0d1a !important; border-right: 1px solid #23233a; }
+div[data-testid="stSidebar"] { background: linear-gradient(180deg, #0b1226 0%, #0a0a1a 100%) !important; border-right: 1px solid #1e293b; padding-top: 10px; }
+div[data-testid="stSidebar"] button { background: transparent !important; border: none !important; color: #cbd5e1 !important; text-align: left !important; justify-content: flex-start !important; padding: 12px 16px !important; font-size: 15px !important; font-weight: 500 !important; border-radius: 12px !important; box-shadow: none !important; }
+div[data-testid="stSidebar"] button:hover { background: #1e293b !important; color: white !important; }
+.sidebar-logo { text-align: center; padding: 14px 0 6px 0; }
+.sidebar-logo-name { font-size: 20px; font-weight: 800; letter-spacing: 1px; color: white; }
+.sidebar-user { background: #151522; border: 1px solid #2a2a3d; border-radius: 12px; padding: 12px; margin: 12px 6px; }
+.sidebar-user-name { font-weight: 700; font-size: 14px; margin: 0; }
+.sidebar-user-email { color: #94a3b8; font-size: 12px; margin: 2px 0 0 0; word-break: break-all; }
 .login-wrap { max-width: 440px; margin: 0 auto; padding: 10px; }
 .login-card { background: #151522; border: 1px solid #2a2a3d; border-radius: 16px; padding: 28px; box-shadow: 0 20px 50px rgba(0,0,0,0.5); }
 .google-btn2 { display: flex; align-items: center; justify-content: center; gap: 10px; background: #fff; color: #3c4043 !important; border-radius: 10px; padding: 12px; width: 100%; text-decoration: none !important; font-weight: 500; margin-bottom: 10px; box-sizing: border-box; }
@@ -123,7 +128,6 @@ div[data-testid="stSidebar"] { background: #0d0d1a !important; border-right: 1px
 </style>
 """, unsafe_allow_html=True)
 
-# ---------- LOGIN - PROFESSIONAL CARD ----------
 if not st.session_state.user:
     st.markdown("""<div class="login-wrap"><div style="text-align:center; margin-bottom: 18px;"><div style="font-size:44px;">🛡</div><div style="font-size:32px; font-weight:800;">INTERSAFE</div><div style="color:#9ca3af; font-size:14px;">Verify Before You Trust</div></div>""", unsafe_allow_html=True)
     l1, l2, l3 = st.columns([1, 1.6, 1])
@@ -176,12 +180,30 @@ user = st.session_state.user
 user_email = user.get("email", "")
 
 with st.sidebar:
-    st.markdown(f"### INTERSAFE\n**{user.get('name','User')}**\n{user.get('email','')}")
-    st.markdown("---")
-    menu = st.radio("Menu", ["Dashboard", "Company Verification", "Verification History", "Job Opportunities", "Internship Opportunities", "CV Upload", "Bulk Verification", "Feedback", "My Profile", "Settings"], key="menu_radio")
-    st.session_state.page = menu
-    st.markdown("---")
-    if st.button("Logout", use_container_width=True):
+    st.markdown("""<div class="sidebar-logo"><div style="font-size:42px;">🛡</div><div class="sidebar-logo-name">INTERSAFE</div><div style="color:#94a3b8; font-size:12px;">Verify Before You Trust</div></div>""", unsafe_allow_html=True)
+    st.markdown(f"""<div class="sidebar-user"><p class="sidebar-user-name">👤 {user.get('name','User')}</p><p class="sidebar-user-email">{user.get('email','')}</p></div>""", unsafe_allow_html=True)
+    MENU = [
+        ("🏠", "Dashboard"),
+        ("🔍", "Company Verification"),
+        ("🕘", "Verification History"),
+        ("💼", "Job Opportunities"),
+        ("🎓", "Internship Opportunities"),
+        ("📄", "CV Upload"),
+        ("📦", "Bulk Verification"),
+        ("💬", "Feedback"),
+        ("👤", "My Profile"),
+        ("⚙️", "Settings"),
+    ]
+    for icon, label in MENU:
+        is_active = (st.session_state.page == label)
+        if is_active:
+            st.markdown(f"""<div style="background: linear-gradient(90deg, #3b82f6, #60a5fa); color: white; padding: 11px 16px; border-radius: 12px; font-weight: 700; font-size: 15px; margin: 2px 6px;">{icon} &nbsp; {label}</div>""", unsafe_allow_html=True)
+        else:
+            if st.button(f"{icon}  {label}", key=f"nav_{label}", use_container_width=True):
+                st.session_state.page = label
+                st.rerun()
+    st.markdown("<div style='height: 16px;'></div>", unsafe_allow_html=True)
+    if st.button("🚪  Logout", key="nav_logout", use_container_width=True):
         st.session_state.user = None
         st.session_state.result = None
         st.rerun()
@@ -267,7 +289,6 @@ def verify_flow(company, website=""):
     st.rerun()
     return True
 
-# ---------- DASHBOARD - PROFESSIONAL ----------
 if page == "Dashboard":
     hist = get_history()
     st.markdown(f"""<div class="card" style="background: linear-gradient(135deg, #1e1b4b, #0f172a);"><h2 style="margin:0;">Welcome back, {user.get('name','')}! 👋</h2><p style="color:#cbd5e1;">Verify Before You Trust — Aaj kis company ko verify karna hai?</p></div>""", unsafe_allow_html=True)
@@ -356,12 +377,10 @@ elif page == "Verification History":
     else:
         st.info("No history yet. Pehle ek company verify karo.")
 
-# ---------- JOBS / INTERNSHIPS - COURSES STYLE + REAL PLATFORMS ----------
 if page in ["Job Opportunities", "Internship Opportunities"]:
     is_job = "Job" in page
     st.title(page)
     st.caption("Verified companies ke opportunities. Pehle company verify karo, fir apply karo — safe raho.")
-    # Filters like Coursera / Internshala
     s1, s2, s3, s4 = st.columns([2, 1, 1, 1])
     with s1:
         q = st.text_input("Search", placeholder="Role, skill ya company search karo", key="job_search")
@@ -376,11 +395,11 @@ if page in ["Job Opportunities", "Internship Opportunities"]:
     st.divider()
     all_jobs = [
         {"Company": "TechLearn Pvt Ltd", "Role": "Python Developer Intern" if not is_job else "Python Developer", "Skills": "Python, SQL, HTML", "Mode": "Remote", "Duration": "3 Months" if not is_job else "Full Time", "Location": "Remote", "Salary": "₹10,000 / month" if not is_job else "₹4-6 LPA", "Rating": "4.8", "Provider": "Internshala", "Color": "#0ea5e9", "Apply": "https://example.com/apply"},
-        {"Company": "DesignHub Studio", "Role": "UI Design Intern" if not is_job else "UI Designer", "Skills": "Figma, HTML, CSS", "Mode": "Hybrid", "Duration": "2 Months" if not is_job else "Full Time", "Location": "Mumbai", "Salary": "₹8,000 / month" if not is_job else "₹3-5 LPA", "Rating": "4.7", "Provider": "【entity-Naukri¦canonical_name=Naukri】", "Color": "#f59e0b", "Apply": "https://example.com/apply"},
+        {"Company": "DesignHub Studio", "Role": "UI Design Intern" if not is_job else "UI Designer", "Skills": "Figma, HTML, CSS", "Mode": "Hybrid", "Duration": "2 Months" if not is_job else "Full Time", "Location": "Mumbai", "Salary": "₹8,000 / month" if not is_job else "₹3-5 LPA", "Rating": "4.7", "Provider": "Naukri", "Color": "#f59e0b", "Apply": "https://example.com/apply"},
         {"Company": "DataWise Labs", "Role": "Data Analyst Intern" if not is_job else "Data Analyst", "Skills": "Python, SQL, Excel", "Mode": "On-site", "Duration": "6 Months" if not is_job else "Full Time", "Location": "Pune", "Salary": "₹12,000 / month" if not is_job else "₹5-7 LPA", "Rating": "4.9", "Provider": "LinkedIn", "Color": "#2563eb", "Apply": "https://example.com/apply"},
         {"Company": "SkillUp Academy", "Role": "Digital Marketing Intern" if not is_job else "Digital Marketing Executive", "Skills": "SEO, Content, Analytics", "Mode": "Remote", "Duration": "2 Months" if not is_job else "Full Time", "Location": "Remote", "Salary": "₹7,000 / month" if not is_job else "₹3-4 LPA", "Rating": "4.6", "Provider": "Coursera", "Color": "#7c3aed", "Apply": "https://example.com/apply"},
         {"Company": "CloudNest", "Role": "HR Intern" if not is_job else "HR Executive", "Skills": "Communication, Excel", "Mode": "Hybrid", "Duration": "3 Months" if not is_job else "Full Time", "Location": "Bangalore", "Salary": "₹9,000 / month" if not is_job else "₹3-4 LPA", "Rating": "4.5", "Provider": "Internshala", "Color": "#10b981", "Apply": "https://example.com/apply"},
-        {"Company": "FinTrust", "Role": "Finance Intern" if not is_job else "Finance Analyst", "Skills": "Excel, Tally, GST", "Mode": "On-site", "Duration": "4 Months" if not is_job else "Full Time", "Location": "Delhi", "Salary": "₹11,000 / month" if not is_job else "₹4-6 LPA", "Rating": "4.7", "Provider": "Naukri", "Color": "#ec4899", "Apply": "https://example.com/apply"},
+        {"Company": "FinTrust", "Role": "Finance Intern" if not is_job else "Finance Analyst", "Skills": "Excel, 【entity-Tally¦canonical_name=Tally】, GST", "Mode": "On-site", "Duration": "4 Months" if not is_job else "Full Time", "Location": "Delhi", "Salary": "₹11,000 / month" if not is_job else "₹4-6 LPA", "Rating": "4.7", "Provider": "【entity-Naukri¦canonical_name=Naukri】", "Color": "#ec4899", "Apply": "https://example.com/apply"},
     ]
     filtered = all_jobs
     if q:
@@ -398,12 +417,12 @@ if page in ["Job Opportunities", "Internship Opportunities"]:
             st.markdown(f"""<div class="course-card"><div class="course-top" style="background:{j['Color']};">{j['Provider']} &nbsp;•&nbsp; ⭐ {j['Rating']}</div><div class="course-body"><h3 style="margin:0; font-size:17px;">{j['Role']}</h3><p style="color:#9ca3af; font-size:13px; margin:6px 0;">{j['Company']}</p><p style="font-size:12px;"><span class="badge badge-blue">{j['Mode']}</span> &nbsp; <span class="badge badge-blue">{j['Location']}</span></p><p style="font-size:13px;">Skills: {j['Skills']}</p><p style="font-size:13px;"><b>{j['Salary']}</b> &nbsp;•&nbsp; {j['Duration']}</p></div></div>""", unsafe_allow_html=True)
             b1, b2 = st.columns(2)
             with b1:
-                if st.button(f"Verify", key=f"vj_{j['Company']}_{j['Role']}"):
+                if st.button("Verify", key=f"vj_{j['Company']}_{j['Role']}"):
                     st.session_state.pending_company = j['Company']
                     st.session_state.page = "Company Verification"
                     st.rerun()
             with b2:
-                if st.button(f"Save", key=f"save_{j['Company']}_{j['Role']}"):
+                if st.button("Save", key=f"save_{j['Company']}_{j['Role']}"):
                     c = db()
                     c.execute("INSERT INTO saved (user_email,title,company,created_at) VALUES (?,?,?,?)", (user_email, j['Role'], j['Company'], datetime.now().strftime("%Y-%m-%d %H:%M")))
                     c.commit()
@@ -510,7 +529,6 @@ elif page == "Feedback":
 elif page == "My Profile":
     hist = get_history()
     st.title("My Profile")
-    # Profile Header Card - Local apps jaisa
     initial = user.get('name','U')[0].upper() if user.get('name') else "U"
     st.markdown(f"""<div class="card"><div style="display:flex; gap:18px; align-items:center;"><div class="profile-avatar">{initial}</div><div><h2 style="margin:0;">{user.get('name','')}</h2><p style="color:#9ca3af; margin:4px 0;">{user.get('email','')}</p><span class="badge badge-green">Verified Student</span> &nbsp; <span class="badge badge-blue">Member since {user.get('created_at','')}</span></div></div></div>""", unsafe_allow_html=True)
     st.divider()
@@ -520,7 +538,7 @@ elif page == "My Profile":
     with p2:
         st.markdown(f"""<div class="kpi"><p>SAFE COMPANIES</p><h2>{len([h for h in hist if 'Safe' in h['verdict']])}</h2></div>""", unsafe_allow_html=True)
     with p3:
-        st.markdown(f"""<div class="kpi"><p>SAVED JOBS</p><h2>{0}</h2></div>""", unsafe_allow_html=True)
+        st.markdown(f"""<div class="kpi"><p>SAVED JOBS</p><h2>0</h2></div>""", unsafe_allow_html=True)
     with p4:
         st.markdown(f"""<div class="kpi"><p>SKILLS</p><h2>{len([s for s in st.session_state.profile_skills.split(',') if s.strip()])}</h2></div>""", unsafe_allow_html=True)
     st.divider()
@@ -588,7 +606,7 @@ elif page == "Settings":
     st.selectbox("Theme", ["Dark", "Light"], index=0)
     st.divider()
     st.subheader("About & Help")
-    st.write("Version: 2.4.1 &nbsp;•&nbsp; Help Center &nbsp;•&nbsp; Privacy Policy &nbsp;•&nbsp; Terms &nbsp;•&nbsp; Contact Support")
+    st.write("Version: 2.4.1 • Help Center • Privacy Policy • Terms • Contact Support")
     st.info("Google login ko properly configure karne ke liye Google Cloud Console me Client ID banana hoga. Abhi button demo mode me hai.")
     st.divider()
     if st.button("Logout", key="settings_logout"):
