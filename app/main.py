@@ -40,6 +40,10 @@ st.markdown("""
 header { visibility: hidden; }
 .block-container { padding-top: 2rem; padding-bottom: 3rem; }
 h1, h2, h3, p, label { color: white !important; }
+
+/* Title ke bagal wala link icon hatane ke liye */
+h1 a, h2 a, h3 a { display: none !important; }
+
 .hero { text-align: center; padding: 40px 20px 20px 20px; }
 .hero h1 {
     font-size: 60px; font-weight: 800; letter-spacing: 3px;
@@ -48,15 +52,16 @@ h1, h2, h3, p, label { color: white !important; }
     -webkit-text-fill-color: transparent;
 }
 .hero p { font-size: 19px; color: #cbd5e1 !important; }
-.shield { font-size: 80px; display: block; text-align: center; }
+.shield { font-size: 80px; display: block; text-align: center; line-height: 1; }
+
 .feature {
     background: rgba(30, 58, 100, 0.45);
     border: 1px solid rgba(56, 189, 248, 0.3);
-    border-radius: 18px; padding: 25px; text-align: center; min-height: 190px;
+    border-radius: 18px; padding: 25px; text-align: center; min-height: 170px;
 }
 .feature h3 { color: #38bdf8 !important; }
 
-/* BUTTON FIX - YEHI ASLI FIX HAI */
+/* BUTTON FIX */
 div[data-testid="stButton"] { width: 100% !important; }
 div[data-testid="stButton"] > button {
     background: linear-gradient(90deg, #0284c7, #6366f1) !important;
@@ -83,17 +88,18 @@ hr { border-color: #334155; }
 
 if st.session_state.page == "welcome":
     st.markdown("""
-    <div class="hero">
-        <div class="shield">🛡</div>
-        <h1>INTERSAFE</h1>
-        <h2>Intelligent Corporate Security Platform</h2>
-        <p>Detect suspicious companies. Verify corporate authenticity. Make safer career and business decisions.</p>
+    <div style="text-align:center; padding: 30px 20px 10px 20px;">
+        <div style="font-size:90px; line-height:1;">🛡</div>
+        <h1 style="font-size:65px; font-weight:800; letter-spacing:3px; background: linear-gradient(90deg, #38bdf8, #818cf8, #c084fc); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin:10px 0;">INTERSAFE</h1>
+        <h2 style="color:white;">Intelligent Corporate Security Platform</h2>
+        <p style="font-size:19px; color:#cbd5e1;">Detect suspicious companies. Verify corporate authenticity. Make safer career and business decisions.</p>
     </div>
     """, unsafe_allow_html=True)
 
-    col1, col2, col3 = st.columns([1, 2, 1])
-    with col2:
-        if st.button("GET STARTED  →", key="get_started"):
+    # Button bilkul center me
+    b1, b2, b3 = st.columns([2, 1, 2])
+    with b2:
+        if st.button("GET STARTED  →", key="get_started", use_container_width=True):
             st.session_state.page = "login"
             st.rerun()
 
@@ -107,16 +113,16 @@ if st.session_state.page == "welcome":
         st.markdown("""<div class="feature"><h3>📊 Risk Assessment</h3><p>Understand company risk indicators and safety scores.</p></div>""", unsafe_allow_html=True)
 
     st.markdown("<br><br>", unsafe_allow_html=True)
-    st.caption("© 2026 INTERSAFE | Smart Corporate Verification")
+    st.markdown("""<p style="text-align:center; color:#94a3b8;">© 2026 INTERSAFE | Smart Corporate Verification</p>""", unsafe_allow_html=True)
 
 # ---------------- LOGIN PAGE ----------------
 
 elif st.session_state.page == "login":
     st.markdown("""
-    <div class="hero">
-        <div class="shield">🔐</div>
-        <h1>WELCOME BACK</h1>
-        <p>Sign in to continue to INTERSAFE</p>
+    <div style="text-align:center; padding: 30px 20px 10px 20px;">
+        <div style="font-size:80px; line-height:1;">🔐</div>
+        <h1 style="font-size:55px; font-weight:800; letter-spacing:2px; background: linear-gradient(90deg, #38bdf8, #818cf8, #c084fc); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin:10px 0;">WELCOME BACK</h1>
+        <p style="font-size:19px; color:#cbd5e1;">Sign in to continue to INTERSAFE</p>
     </div>
     """, unsafe_allow_html=True)
 
@@ -127,10 +133,10 @@ elif st.session_state.page == "login":
             email = st.text_input("Email Address", placeholder="Enter your email", key="login_email")
             password = st.text_input("Password", type="password", placeholder="Enter your password", key="login_pass")
             st.divider()
-            if st.button("Continue to Dashboard (Demo)", key="login_btn"):
+            if st.button("Continue to Dashboard (Demo)", key="login_btn", use_container_width=True):
                 st.session_state.page = "dashboard"
                 st.rerun()
-            if st.button("← Back to Welcome", key="back_btn"):
+            if st.button("← Back to Welcome", key="back_btn", use_container_width=True):
                 st.session_state.page = "welcome"
                 st.rerun()
 
@@ -140,17 +146,20 @@ elif st.session_state.page == "dashboard":
     st.title("🛡 INTERSAFE Dashboard")
     st.write("Corporate Verification & Ghost Company Detection")
 
-    if st.button("← Logout", key="logout_btn"):
-        st.session_state.page = "welcome"
-        st.session_state.result = None
-        st.rerun()
+    # Logout ko upar right me, chhota button
+    l1, l2 = st.columns([4, 1])
+    with l2:
+        if st.button("← Logout", key="logout_btn", use_container_width=True):
+            st.session_state.page = "welcome"
+            st.session_state.result = None
+            st.rerun()
 
     st.divider()
     st.subheader("Company Verification")
 
     company = st.text_input("Enter Company Name", placeholder="Example: 【entity-HDFC Bank¦canonical_name=HDFC Bank】, 【entity-Infosys¦canonical_name=Infosys】, Google", key="company_input")
 
-    if st.button("Verify Company", key="verify_btn"):
+    if st.button("Verify Company", key="verify_btn", use_container_width=True):
         if not company.strip():
             st.warning("Please enter a company name.")
         else:
