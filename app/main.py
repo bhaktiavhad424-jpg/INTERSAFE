@@ -40,34 +40,40 @@ st.markdown("""
 header { visibility: hidden; }
 .block-container { padding-top: 2rem; padding-bottom: 3rem; }
 h1, h2, h3, p, label { color: white !important; }
-.hero { text-align: center; padding: 65px 20px 45px 20px; }
+.hero { text-align: center; padding: 40px 20px 20px 20px; }
 .hero h1 {
-    font-size: 65px; font-weight: 800; letter-spacing: 3px;
+    font-size: 60px; font-weight: 800; letter-spacing: 3px;
     background: linear-gradient(90deg, #38bdf8, #818cf8, #c084fc);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
 }
 .hero p { font-size: 19px; color: #cbd5e1 !important; }
-.shield { font-size: 100px; animation: float 3s ease-in-out infinite; filter: drop-shadow(0 0 25px #38bdf8); }
-@keyframes float {
-    0%, 100% { transform: translateY(0px); }
-    50% { transform: translateY(-18px); }
-}
+.shield { font-size: 80px; display: block; text-align: center; }
 .feature {
     background: rgba(30, 58, 100, 0.45);
     border: 1px solid rgba(56, 189, 248, 0.3);
     border-radius: 18px; padding: 25px; text-align: center; min-height: 190px;
 }
 .feature h3 { color: #38bdf8 !important; }
-.stButton > button {
-    background: linear-gradient(90deg, #0284c7, #6366f1);
-    color: white; border: none; border-radius: 10px;
-    padding: 12px 20px; width: 100%; font-weight: bold;
+
+/* BUTTON FIX - YEHI ASLI FIX HAI */
+div[data-testid="stButton"] { width: 100% !important; }
+div[data-testid="stButton"] > button {
+    background: linear-gradient(90deg, #0284c7, #6366f1) !important;
+    color: white !important; border: none !important;
+    border-radius: 10px !important; padding: 14px 20px !important;
+    width: 100% !important; font-weight: bold !important;
 }
-.stButton > button:hover { transform: scale(1.03); box-shadow: 0 0 18px #38bdf8; color: white; }
-.login-card {
-    background: rgba(15, 35, 65, 0.8);
-    border: 1px solid #2563eb; border-radius: 20px; padding: 30px;
+div[data-testid="stButton"] > button:hover {
+    transform: scale(1.02);
+    box-shadow: 0 0 18px #38bdf8;
+    color: white !important;
+}
+
+/* INPUT FIX - RED BORDER HATANE KE LIYE */
+input:focus {
+    border-color: #38bdf8 !important;
+    box-shadow: 0 0 0 1px #38bdf8 !important;
 }
 hr { border-color: #334155; }
 </style>
@@ -142,7 +148,7 @@ elif st.session_state.page == "dashboard":
     st.divider()
     st.subheader("Company Verification")
 
-    company = st.text_input("Enter Company Name", placeholder="Example: HDFC Bank, 【entity-Infosys¦canonical_name=Infosys】, Google", key="company_input")
+    company = st.text_input("Enter Company Name", placeholder="Example: 【entity-HDFC Bank¦canonical_name=HDFC Bank】, 【entity-Infosys¦canonical_name=Infosys】, Google", key="company_input")
 
     if st.button("Verify Company", key="verify_btn"):
         if not company.strip():
