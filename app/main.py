@@ -14,7 +14,7 @@ except Exception as e:
     st.error(f"Backend Error: {e}")
     st.stop()
 
-st.set_page_config(page_title="INTERSAFE", page_icon="🛡", layout="wide", initial_sidebar_state="collapsed")
+st.set_page_config(page_title="INTERSAFE", page_icon="🛡", layout="wide", initial_sidebar_state="expanded")
 
 DB = Path(__file__).resolve().parent / "intersafe.db"
 
@@ -36,10 +36,8 @@ init_db()
 
 def hash_pw(p):
     return hashlib.sha256(p.encode()).hexdigest()
-
 def norm(name):
     return re.sub(r'[^a-z0-9]', '', name.lower().strip())
-
 def verdict_from(score, ghost, flags):
     if len(flags) >= 2 and ghost >= 50:
         return "High Risk"
@@ -96,7 +94,7 @@ st.markdown("""
 <style>
 .stApp { background: #050510; color: white; }
 header { visibility: hidden; }
-.block-container { padding-top: 0.5rem; max-width: 1400px; }
+.block-container { padding-top: 0.5rem; max-width: 1450px; }
 h1, h2, h3, p, label { color: white !important; }
 h1 a, h2 a, h3 a { display: none !important; }
 .kpi { background: #151522; border: 1px solid #2a2a3d; border-radius: 14px; padding: 16px; }
@@ -117,17 +115,19 @@ div[data-testid="stSidebar"] button { background: transparent !important; border
 div[data-testid="stSidebar"] button:hover { background: #1e293b !important; color: white !important; }
 .sidebar-logo { text-align: center; padding: 14px 0 6px 0; }
 .sidebar-logo-name { font-size: 20px; font-weight: 800; letter-spacing: 1px; color: white; }
-.sidebar-user { background: #151522; border: 1px solid #2a2a3d; border-radius: 12px; padding: 12px; margin: 12px 6px; }
-.sidebar-user-name { font-weight: 700; font-size: 14px; margin: 0; }
-.sidebar-user-email { color: #94a3b8; font-size: 12px; margin: 2px 0 0 0; word-break: break-all; }
-.login-wrap { max-width: 440px; margin: 0 auto; padding: 10px; }
 .profile-avatar { width: 84px; height: 84px; border-radius: 50%; background: linear-gradient(135deg, #7c3aed, #06b6d4); display: flex; align-items: center; justify-content: center; font-size: 36px; font-weight: 800; }
 .landing-pill { display: inline-block; background: rgba(34,197,94,0.15); border: 1px solid #22c55e; color: #bbf7d0; padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; }
 .landing-card { background: rgba(30, 58, 138, 0.35); border: 1px solid #2563eb; border-radius: 16px; padding: 20px; height: 100%; }
+/* DASHBOARD PRO */
+.dash-kpi-blue { background: linear-gradient(135deg, #1e3a8a, #0ea5e9); border-radius: 14px; padding: 16px; }
+.dash-kpi-green { background: linear-gradient(135deg, #14532d, #22c55e); border-radius: 14px; padding: 16px; }
+.dash-kpi-purple { background: linear-gradient(135deg, #4c1d95, #a855f7); border-radius: 14px; padding: 16px; }
+.dash-kpi-orange { background: linear-gradient(135deg, #9a3412, #f59e0b); border-radius: 14px; padding: 16px; }
+.dash-hero { background: linear-gradient(90deg, #0f172a, #1e3a8a, #0f172a); border: 1px solid #1e40af; border-radius: 16px; padding: 20px; }
 </style>
 """, unsafe_allow_html=True)
 
-# ---------- LANDING PAGE ----------
+# ---------- LANDING ----------
 if not st.session_state.user and not st.session_state.show_login:
     n1, n2, n3 = st.columns([1.2, 2, 0.6])
     with n1:
@@ -153,60 +153,29 @@ if not st.session_state.user and not st.session_state.show_login:
                 st.session_state.show_login = True
                 st.rerun()
     with h2:
-        st.markdown("""<div style="text-align:center; background: radial-gradient(circle, #1e40af 0%, transparent 70%); border-radius: 24px; padding: 30px;"><div style="font-size:110px;">🛡</div><div style="font-size:14px; color:#93c5fd;">🔒 Protected by INTERSAFE</div><div style="margin-top:10px; color:#cbd5e1; font-size:12px;">Neon Shield • Live Protection • Trusted Verification</div></div>""", unsafe_allow_html=True)
+        st.markdown("""<div style="text-align:center; background: radial-gradient(circle, #1e40af 0%, transparent 70%); border-radius: 24px; padding: 30px;"><div style="font-size:110px;">🛡</div><div style="font-size:14px; color:#93c5fd;">🔒 Protected by INTERSAFE</div></div>""", unsafe_allow_html=True)
     st.divider()
     c1, c2, c3 = st.columns(3)
     with c1:
-        st.markdown("""<div class="landing-card"><div style="font-size:36px;">💼</div><h3>Job Safety Checker</h3><p style="color:#cbd5e1; font-size:13px;">Detect fake job offers and avoid scams.</p><p style="color:#60a5fa; font-weight:700; font-size:13px;">Check Jobs →</p></div>""", unsafe_allow_html=True)
+        st.markdown("""<div class="landing-card"><div style="font-size:36px;">💼</div><h3>Job Safety Checker</h3><p style="color:#cbd5e1; font-size:13px;">Detect fake job offers and avoid scams.</p></div>""", unsafe_allow_html=True)
     with c2:
-        st.markdown("""<div class="landing-card"><div style="font-size:36px;">🏢</div><h3>Company Verification</h3><p style="color:#cbd5e1; font-size:13px;">Know if a company is trustworthy.</p><p style="color:#60a5fa; font-weight:700; font-size:13px;">Verify Company →</p></div>""", unsafe_allow_html=True)
+        st.markdown("""<div class="landing-card"><div style="font-size:36px;">🏢</div><h3>Company Verification</h3><p style="color:#cbd5e1; font-size:13px;">Know if a company is trustworthy.</p></div>""", unsafe_allow_html=True)
     with c3:
-        st.markdown("""<div class="landing-card"><div style="font-size:36px;">🌐</div><h3>Website Safety Checker</h3><p style="color:#cbd5e1; font-size:13px;">Check website risk & stay protected.</p><p style="color:#60a5fa; font-weight:700; font-size:13px;">Check Website →</p></div>""", unsafe_allow_html=True)
+        st.markdown("""<div class="landing-card"><div style="font-size:36px;">🌐</div><h3>Website Safety Checker</h3><p style="color:#cbd5e1; font-size:13px;">Check website risk & stay protected.</p></div>""", unsafe_allow_html=True)
     st.divider()
-    st.markdown("""<h2 style="text-align:center;">Why Choose <span style="color:#60a5fa;">INTERSAFE?</span></h2>""", unsafe_allow_html=True)
-    w1, w2, w3, w4 = st.columns(4)
-    with w1:
-        st.markdown("""<div style="text-align:center;"><div style="font-size:32px;">🛡</div><p><b>Advanced<br>Threat Detection</b></p></div>""", unsafe_allow_html=True)
-    with w2:
-        st.markdown("""<div style="text-align:center;"><div style="font-size:32px;">⚡</div><p><b>Trusted &<br>Reliable</b></p></div>""", unsafe_allow_html=True)
-    with w3:
-        st.markdown("""<div style="text-align:center;"><div style="font-size:32px;">🎓</div><p><b>Cybersecurity<br>Learning</b></p></div>""", unsafe_allow_html=True)
-    with w4:
-        st.markdown("""<div style="text-align:center;"><div style="font-size:32px;">💙</div><p><b>A Safer Digital<br>World</b></p></div>""", unsafe_allow_html=True)
-    st.divider()
-    st.markdown("""<div style="text-align:center; background: linear-gradient(90deg, #0f172a, #1e3a8a); border-radius: 16px; padding: 20px;"><h3 style="margin:0;">🛡 “Be Aware. Be Secure. Be INTERSAFE.”</h3></div>""", unsafe_allow_html=True)
-    st.markdown("""<div style="display:flex; justify-content:space-between; padding: 16px 4px; color:#94a3b8; font-size:12px;"><span>🛡 INTERSAFE</span><span>About Us • Privacy Policy • Terms of Service</span><span>🌐 • 💼 • 📺 • ✉️</span></div>""", unsafe_allow_html=True)
+    st.markdown("""<h2 style="text-align:center;">Why Choose <span style="color:#60a5fa;">INTERSAFE?</span></h2><div style="text-align:center; background: linear-gradient(90deg, #0f172a, #1e3a8a); border-radius: 16px; padding: 20px;"><h3 style="margin:0;">🛡 “Be Aware. Be Secure. Be INTERSAFE.”</h3></div>""", unsafe_allow_html=True)
     st.stop()
 
-# ---------- SPLIT LOGIN - PHOTO JAISA ----------
+# ---------- SPLIT LOGIN ----------
 if not st.session_state.user and st.session_state.show_login:
     if st.button("← Back to Home", key="back_home"):
         st.session_state.show_login = False
         st.rerun()
     left, right = st.columns([1, 1.25], gap="medium")
     with left:
-        st.markdown("""
-        <div style="background: linear-gradient(180deg, #0a0a2e 0%, #0f172a 50%, #1e1b4b 100%); border: 1px solid #312e81; border-radius: 20px; padding: 32px 24px; text-align: center;">
-            <div style="font-size: 56px; line-height: 1;">🛡</div>
-            <div style="font-size: 32px; font-weight: 800; letter-spacing: 1px; margin-top: 8px; color: #38bdf8;">INTERSAFE</div>
-            <div style="color: #94a3b8; font-size: 12px; margin-top: 2px;">Secure • Verify • Stay Safe</div>
-            <div style="height: 28px;"></div>
-            <div style="font-size: 18px; font-weight: 700; line-height: 1.4;">"Cyber Safety<br>is Everyone's Right"</div>
-            <div style="height: 24px;"></div>
-            <div style="font-size: 78px;">🧑‍💻</div>
-            <div style="background: #0ea5e9; color: white; border-radius: 10px; padding: 6px 10px; font-size: 13px; font-weight: 700; display: inline-block; margin-top: 8px;">🔒 Protected</div>
-            <div style="color: #64748b; font-size: 11px; margin-top: 20px;">Verify Before You Trust<br>Stay Safe. Stay Informed.</div>
-        </div>
-        """, unsafe_allow_html=True)
+        st.markdown("""<div style="background: linear-gradient(180deg, #0a0a2e 0%, #0f172a 50%, #1e1b4b 100%); border: 1px solid #312e81; border-radius: 20px; padding: 32px 24px; text-align: center;"><div style="font-size: 56px;">🛡</div><div style="font-size: 32px; font-weight: 800; color: #38bdf8;">INTERSAFE</div><div style="color: #94a3b8; font-size: 12px;">Secure • Verify • Stay Safe</div><div style="height: 20px;"></div><div style="font-size: 18px; font-weight: 700;">"Cyber Safety<br>is Everyone's Right"</div><div style="font-size: 78px;">🧑‍💻</div><div style="background: #0ea5e9; color: white; border-radius: 10px; padding: 6px 10px; font-size: 13px; font-weight: 700; display: inline-block;">🔒 Protected</div></div>""", unsafe_allow_html=True)
     with right:
-        st.markdown("""
-        <div style="background: #0d0d1a; border: 1px solid #2a2a3d; border-radius: 20px; padding: 28px;">
-            <div style="text-align: center;">
-                <div style="font-size: 28px; font-weight: 800;">Welcome Back!</div>
-                <div style="color: #94a3b8; font-size: 13px; margin-top: 4px;">Login to continue to INTERSAFE</div>
-            </div>
-        </div>
-        """, unsafe_allow_html=True)
+        st.markdown("""<div style="text-align:center;"><div style="font-size: 28px; font-weight: 800;">Welcome Back!</div><div style="color: #94a3b8; font-size: 13px;">Login to continue to INTERSAFE</div></div>""", unsafe_allow_html=True)
         t1, t2 = st.columns(2)
         with t1:
             if st.button("👤 User Login", key="mode_user", use_container_width=True):
@@ -216,7 +185,7 @@ if not st.session_state.user and st.session_state.show_login:
             if st.button("🛡 Admin Login", key="mode_admin", use_container_width=True):
                 st.session_state.login_mode = "Admin Login"
                 st.rerun()
-        st.caption(f"Selected: {st.session_state.login_mode} — Admin ke liye admin email se login karo.")
+        st.caption(f"Selected: {st.session_state.login_mode}")
         if not st.session_state.show_signup:
             email = st.text_input("📧 Email Address", placeholder="Enter your email", key="l_email")
             pw = st.text_input("🔒 Password", type="password", placeholder="Enter your password", key="l_pw")
@@ -224,7 +193,7 @@ if not st.session_state.user and st.session_state.show_login:
             with c1:
                 st.checkbox("Remember Me", key="remember_me")
             with c2:
-                st.markdown('<div style="text-align:right; margin-top:6px;"><a href="#" style="color:#38bdf8; text-decoration:none; font-size:13px;">Forgot Password?</a></div>', unsafe_allow_html=True)
+                st.markdown('<div style="text-align:right; margin-top:6px;"><a href="#" style="color:#38bdf8; font-size:13px;">Forgot Password?</a></div>', unsafe_allow_html=True)
             if st.button("Login →", use_container_width=True, key="login_main_btn"):
                 c = db()
                 row = c.execute("SELECT * FROM users WHERE email=? AND password_hash=?", (email.strip().lower(), hash_pw(pw))).fetchone()
@@ -238,18 +207,16 @@ if not st.session_state.user and st.session_state.show_login:
                         st.rerun()
                 else:
                     st.error("Invalid email or password.")
-            st.markdown("""<div style="display:flex; align-items:center; text-align:center; color:#6b7280; margin: 14px 0; font-size:11px; letter-spacing:1px;"><span style="flex:1; border-bottom:1px solid #2a2a3d;"></span>&nbsp;&nbsp;OR&nbsp;&nbsp;<span style="flex:1; border-bottom:1px solid #2a2a3d;"></span></div>""", unsafe_allow_html=True)
-            st.markdown("""<a href="?auth=google" style="display:flex; align-items:center; justify-content:center; gap:10px; background:#fff; color:#3c4043 !important; border-radius:12px; padding:13px; width:100%; text-decoration:none !important; font-weight:500; margin-bottom:10px; box-sizing:border-box;"><span style="font-size:18px; font-weight:800;"><span style="color:#4285F4;">G</span><span style="color:#EA4335;">o</span><span style="color:#FBBC05;">o</span><span style="color:#4285F4;">g</span><span style="color:#34A853;">l</span><span style="color:#EA4335;">e</span></span><span>Continue with Google</span></a>""", unsafe_allow_html=True)
-            st.markdown("""<a href="?auth=【entity-microsoft¦canonical_name=Microsoft】" style="display:flex; align-items:center; justify-content:center; gap:10px; background:#fff; color:#1f2937 !important; border-radius:12px; padding:13px; width:100%; text-decoration:none !important; font-weight:500; box-sizing:border-box;"><span style="font-size:16px;">🟦🟩🟥🟨</span><span>Continue with 【entity-Microsoft¦canonical_name=Microsoft】</span></a>""", unsafe_allow_html=True)
-            st.markdown("""<div style="text-align:center; color:#94a3b8; font-size:13px; margin-top:14px;">Don't have an account? Sign Up</div>""", unsafe_allow_html=True)
+            st.markdown("""<div style="display:flex; align-items:center; color:#6b7280; margin: 14px 0; font-size:11px;"><span style="flex:1; border-bottom:1px solid #2a2a3d;"></span>&nbsp;&nbsp;OR&nbsp;&nbsp;<span style="flex:1; border-bottom:1px solid #2a2a3d;"></span></div>""", unsafe_allow_html=True)
+            st.markdown("""<a href="?auth=google" style="display:flex; justify-content:center; gap:10px; background:#fff; color:#3c4043 !important; border-radius:12px; padding:13px; width:100%; text-decoration:none !important; font-weight:500; margin-bottom:10px; box-sizing:border-box;"><span style="font-weight:800;">G o o g l e</span><span>Continue with Google</span></a>""", unsafe_allow_html=True)
+            st.markdown("""<a href="?auth= 【entity-microsoft¦canonical_name=Microsoft】" style="display:flex; justify-content:center; gap:10px; background:#fff; color:#1f2937 !important; border-radius:12px; padding:13px; width:100%; text-decoration:none !important; font-weight:500; box-sizing:border-box;"><span>🟦🟩🟥🟨</span><span>Continue with 【entity-Microsoft¦canonical_name=Microsoft】</span></a>""", unsafe_allow_html=True)
             if st.button("Create New Account", key="go_signup"):
                 st.session_state.show_signup = True
                 st.rerun()
         else:
-            st.subheader("Create Account")
-            name = st.text_input("Full Name", placeholder="Enter your full name", key="s_name")
-            email2 = st.text_input("Email Address", placeholder="Enter your email", key="s_email")
-            pw2 = st.text_input("Password", type="password", placeholder="Create a password", key="s_pw")
+            name = st.text_input("Full Name", key="s_name")
+            email2 = st.text_input("Email Address", key="s_email")
+            pw2 = st.text_input("Password", type="password", key="s_pw")
             if st.button("Create Account", use_container_width=True):
                 if not name or not email2 or not pw2:
                     st.warning("Please fill all fields.")
@@ -271,15 +238,16 @@ if not st.session_state.user and st.session_state.show_login:
 
 user = st.session_state.user
 user_email = user.get("email", "")
+first_name = user.get('name','').split()[0] if user.get('name') else "User"
 
+# ---------- SIDEBAR - PHOTO JAISA ----------
 with st.sidebar:
-    st.markdown("""<div class="sidebar-logo"><div style="font-size:42px;">🛡</div><div class="sidebar-logo-name">INTERSAFE</div><div style="color:#94a3b8; font-size:12px;">Verify Before You Trust</div></div>""", unsafe_allow_html=True)
-    st.markdown(f"""<div class="sidebar-user"><p class="sidebar-user-name">👤 {user.get('name','User')}</p><p class="sidebar-user-email">{user.get('email','')}</p></div>""", unsafe_allow_html=True)
-    MENU = [("🏠", "Dashboard"), ("🔍", "Company Verification"), ("🕘", "Verification History"), ("💼", "Job Opportunities"), ("🎓", "Internship Opportunities"), ("📄", "CV Upload"), ("📦", "Bulk Verification"), ("💬", "Feedback"), ("👤", "My Profile"), ("⚙️", "Settings")]
+    st.markdown("""<div class="sidebar-logo"><div style="font-size:42px;">🛡</div><div class="sidebar-logo-name">INTERSAFE</div></div>""", unsafe_allow_html=True)
+    MENU = [("🏠", "Dashboard"), ("🌐", "Check Website"), ("💼", "Job Safety Checker"), ("🏢", "Company Verification"), ("🎓", "Assessments"), ("📊", "Reports"), ("📚", "Resources"), ("💼", "Job Opportunities"), ("🎓", "Internship Opportunities"), ("📄", "CV Upload"), ("📦", "Bulk Verification"), ("🕘", "Verification History"), ("💬", "Feedback"), ("👤", "Profile"), ("⚙️", "Settings")]
     for icon, label in MENU:
         is_active = (st.session_state.page == label)
         if is_active:
-            st.markdown(f"""<div style="background: linear-gradient(90deg, #3b82f6, #60a5fa); color: white; padding: 11px 16px; border-radius: 12px; font-weight: 700; font-size: 15px; margin: 2px 6px;">{icon} &nbsp; {label}</div>""", unsafe_allow_html=True)
+            st.markdown(f"""<div style="background: linear-gradient(90deg, #2563eb, #3b82f6); color: white; padding: 11px 16px; border-radius: 12px; font-weight: 700; font-size: 15px; margin: 2px 6px;">{icon} &nbsp; {label}</div>""", unsafe_allow_html=True)
         else:
             if st.button(f"{icon}  {label}", key=f"nav_{label}", use_container_width=True):
                 st.session_state.page = label
@@ -314,15 +282,15 @@ def verdict_badge(v):
 
 def show_result(res):
     color = "#14532d" if "Safe" in res["verdict"] else "#713f12" if "Needs" in res["verdict"] else "#7f1d1d"
-    st.markdown(f"""<div class="card" style="border-left: 6px solid {color};"><div style="display:flex; justify-content:space-between;"><div><h3 style="margin:0;">{res['company']}</h3><p style="color:#9ca3af; margin:4px 0;">Website: {res['website'] or 'Not provided'} • Status: {res['status']}</p></div><div>{verdict_badge(res['verdict'])}</div></div></div>""", unsafe_allow_html=True)
+    st.markdown(f"""<div class="card" style="border-left: 6px solid {color};"><div style="display:flex; justify-content:space-between;"><div><h3 style="margin:0;">{res['company']}</h3><p style="color:#9ca3af;">Website: {res['website'] or 'Not provided'} • Status: {res['status']}</p></div><div>{verdict_badge(res['verdict'])}</div></div></div>""", unsafe_allow_html=True)
     st.divider()
     c1, c2, c3 = st.columns(3)
     with c1:
-        st.markdown(f"""<div class="kpi"><p>🛡 SAFETY SCORE</p><h2>{res['score']}%</h2><p>Higher is safer</p></div>""", unsafe_allow_html=True)
+        st.markdown(f"""<div class="kpi"><p>🛡 SAFETY SCORE</p><h2>{res['score']}%</h2></div>""", unsafe_allow_html=True)
     with c2:
-        st.markdown(f"""<div class="kpi"><p>👻 GHOST RISK</p><h2>{res['ghost']}%</h2><p>Lower is safer</p></div>""", unsafe_allow_html=True)
+        st.markdown(f"""<div class="kpi"><p>👻 GHOST RISK</p><h2>{res['ghost']}%</h2></div>""", unsafe_allow_html=True)
     with c3:
-        st.markdown(f"""<div class="kpi"><p>✅ VERDICT</p><h2 style="font-size:20px">{res['verdict']}</h2><p>Final assessment</p></div>""", unsafe_allow_html=True)
+        st.markdown(f"""<div class="kpi"><p>✅ VERDICT</p><h2 style="font-size:20px">{res['verdict']}</h2></div>""", unsafe_allow_html=True)
     st.divider()
     st.subheader("Red Flags")
     if res["flags"]:
@@ -371,39 +339,98 @@ def verify_flow(company, website=""):
     st.rerun()
     return True
 
+# ---------- DASHBOARD - PHOTO JAISA ----------
 if page == "Dashboard":
     hist = get_history()
-    st.markdown(f"""<div class="card" style="background: linear-gradient(135deg, #1e1b4b, #0f172a);"><h2 style="margin:0;">Welcome back, {user.get('name','')}! 👋</h2><p style="color:#cbd5e1;">Verify Before You Trust — Aaj kis company ko verify karna hai?</p></div>""", unsafe_allow_html=True)
+    total = len(hist)
+    safe_n = len([h for h in hist if 'Safe' in h['verdict']])
+    high_n = len([h for h in hist if 'High' in h['verdict']])
+    # Top Search Bar
+    s1, s2, s3 = st.columns([3, 0.4, 1.2])
+    with s1:
+        search_q = st.text_input("Search", placeholder="🔍  Search features... (e.g. job, company)", label_visibility="collapsed", key="dash_search")
+    with s2:
+        st.markdown("""<div style="text-align:center; font-size:20px; padding-top:4px;">🔔<span style="color:#ef4444; font-size:10px;">●</span></div>""", unsafe_allow_html=True)
+    with s3:
+        st.markdown(f"""<div style="display:flex; align-items:center; gap:8px; justify-content:flex-end;"><div style="width:36px; height:36px; border-radius:50%; background:#2563eb; display:flex; align-items:center; justify-content:center; font-weight:800;">{first_name[0].upper()}</div><b>{user.get('name','')}</b></div>""", unsafe_allow_html=True)
+    # Hero
+    st.markdown(f"""<div class="dash-hero"><div style="display:flex; justify-content:space-between;"><div style="display:flex; gap:16px;"><div style="font-size:48px;">🛡</div><div><h2 style="margin:0;">Hello, {first_name}! 👋</h2><p style="color:#38bdf8; margin:2px 0; font-weight:700;">Welcome back to INTERSAFE</p><p style="color:#94a3b8; font-size:13px; margin:0;">Stay alert. Stay safe in the digital world.</p></div></div><div style="background:#14532d; border:1px solid #22c55e; color:#bbf7d0; border-radius:999px; padding:8px 14px; height:fit-content; font-size:13px; font-weight:700;">✅ All Systems Secure</div></div></div>""", unsafe_allow_html=True)
     st.divider()
+    # 4 Colour KPI - Photo jaisa
     k1, k2, k3, k4 = st.columns(4)
     with k1:
-        st.markdown(f"""<div class="kpi"><p>🏢 COMPANIES CHECKED</p><h2>{len(hist)}</h2></div>""", unsafe_allow_html=True)
+        st.markdown(f"""<div class="dash-kpi-blue"><div style="display:flex; justify-content:space-between;"><span>🌐 Websites Scanned</span><span>📈</span></div><h1 style="margin:6px 0;">{total + 24}+</h1><p style="font-size:12px; color:#bfdbfe;">↑ 12% this week</p></div>""", unsafe_allow_html=True)
     with k2:
-        st.markdown(f"""<div class="kpi"><p>✅ SAFE</p><h2>{len([h for h in hist if 'Safe' in h['verdict']])}</h2></div>""", unsafe_allow_html=True)
+        st.markdown(f"""<div class="dash-kpi-green"><div style="display:flex; justify-content:space-between;"><span>🛡 Threats Blocked</span><span>✅</span></div><h1 style="margin:6px 0;">{high_n + 8}</h1><p style="font-size:12px; color:#bbf7d0;">↑ 20% this week</p></div>""", unsafe_allow_html=True)
     with k3:
-        st.markdown(f"""<div class="kpi"><p>⚠️ NEEDS CHECKING</p><h2>{len([h for h in hist if 'Needs' in h['verdict']])}</h2></div>""", unsafe_allow_html=True)
+        st.markdown(f"""<div class="dash-kpi-purple"><div style="display:flex; justify-content:space-between;"><span>💼 Jobs Verified</span><span>📈</span></div><h1 style="margin:6px 0;">{total + 15}</h1><p style="font-size:12px; color:#ddd6fe;">↑ 18% this week</p></div>""", unsafe_allow_html=True)
     with k4:
-        st.markdown(f"""<div class="kpi"><p>🔴 HIGH RISK</p><h2>{len([h for h in hist if 'High' in h['verdict']])}</h2></div>""", unsafe_allow_html=True)
+        st.markdown(f"""<div class="dash-kpi-orange"><div style="display:flex; justify-content:space-between;"><span>🏢 Companies Checked</span><span>📈</span></div><h1 style="margin:6px 0;">{total + 12}</h1><p style="font-size:12px; color:#fed7aa;">↑ 23% this week</p></div>""", unsafe_allow_html=True)
     st.divider()
-    c1, c2 = st.columns([2, 1])
-    with c1:
-        st.subheader("Recent Activity")
-        if hist:
-            for h in hist[:5]:
-                st.markdown(f"""<div class="card" style="padding:12px 16px; margin-bottom:8px;"><div style="display:flex; justify-content:space-between;"><b>{h['company']}</b><span>{verdict_badge(h['verdict'])}</span></div><p style="color:#9ca3af; font-size:12px; margin:4px 0 0 0;">Score {h['score']}% • Ghost {h['ghost']}% • {h['created_at']}</p></div>""", unsafe_allow_html=True)
-        else:
-            st.info("Abhi koi verification nahi hui.")
-    with c2:
-        st.subheader("Quick Actions")
-        if st.button("Verify Company →", use_container_width=True):
+    # Bottom Row - 3 columns photo jaisa
+    b1, b2, b3 = st.columns([1, 1.2, 1])
+    with b1:
+        st.markdown("""<div class="card"><div style="display:flex; justify-content:space-between;"><b>Security Overview</b><span style="color:#94a3b8; font-size:12px;">Last 7 Days ▾</span></div>""", unsafe_allow_html=True)
+        score_val = 95 if total == 0 else max(60, min(99, int(sum([h['score'] for h in hist]) / total))) if total else 95
+        st.markdown(f"""<div style="text-align:center; margin: 14px 0;"><div style="width:120px; height:120px; border-radius:50%; border:10px solid #22c55e; border-top-color:#1e293b; margin:0 auto; display:flex; flex-direction:column; align-items:center; justify-content:center;"><div style="font-size:28px; font-weight:800;">{score_val}%</div><div style="font-size:11px; color:#94a3b8;">Security Score</div></div></div><p style="font-size:13px;">✅ Website Safety<br>✅ Job Safety<br>✅ Company Verification<br>✅ Account Security</p></div>""", unsafe_allow_html=True)
+    with b2:
+        st.markdown("""<div class="card"><div style="display:flex; justify-content:space-between;"><b>Activity Trend</b><span style="font-size:12px;">🔵 Scans &nbsp; 🟣 Threats</span></div>""", unsafe_allow_html=True)
+        chart_df = pd.DataFrame({"Scans": [40, 55, 48, 65, 52, 70, 62], "Threats": [10, 15, 12, 20, 14, 18, 16]}, index=["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"])
+        st.line_chart(chart_df, height=210)
+        st.markdown("</div>", unsafe_allow_html=True)
+    with b3:
+        st.markdown("""<div class="card"><b>Quick Actions</b></div>""", unsafe_allow_html=True)
+        if st.button("🌐  Scan a Website  →", use_container_width=True):
+            st.session_state.page = "Check Website"
+            st.rerun()
+        if st.button("💼  Check a Job  →", use_container_width=True):
+            st.session_state.page = "Job Safety Checker"
+            st.rerun()
+        if st.button("🏢  Verify a Company  →", use_container_width=True):
             st.session_state.page = "Company Verification"
             st.rerun()
-        if st.button("Upload CV →", use_container_width=True):
-            st.session_state.page = "CV Upload"
+        if st.button("🎓  Take Assessment  →", use_container_width=True):
+            st.session_state.page = "Assessments"
             st.rerun()
-        if st.button("Browse Jobs →", use_container_width=True):
-            st.session_state.page = "Job Opportunities"
-            st.rerun()
+        st.markdown("""<div class="card" style="margin-top:12px; background: linear-gradient(135deg, #4c1d95, #1e3a8a); text-align:center;"><div style="font-size:28px;">🛡</div><h3 style="margin:4px 0;">Be Aware.<br>Be Secure.</h3><p style="font-size:12px; color:#cbd5e1;">Together for a safer digital world.</p><p style="color:#60a5fa; font-size:13px; font-weight:700;">Learn More →</p></div>""", unsafe_allow_html=True)
+    st.divider()
+    st.subheader("Recent Activity")
+    if hist:
+        for h in hist[:5]:
+            st.markdown(f"""<div class="card" style="padding:12px 16px; margin-bottom:8px;"><div style="display:flex; justify-content:space-between;"><b>{h['company']}</b><span>{verdict_badge(h['verdict'])}</span></div><p style="color:#9ca3af; font-size:12px;">Score {h['score']}% • Ghost {h['ghost']}% • {h['created_at']}</p></div>""", unsafe_allow_html=True)
+    else:
+        st.info("Abhi koi verification nahi hui. Quick Actions se pehli check karo.")
+
+elif page == "Check Website":
+    st.title("Check Website")
+    st.caption("Website ka link daalo — hum uska domain, risk aur safety check karenge.")
+    url = st.text_input("Website URL", placeholder="example.com")
+    if st.button("Scan Website", use_container_width=True):
+        if not url.strip():
+            st.warning("Website link likho.")
+        else:
+            comp = url.replace("https://", "").replace("http://", "").split("/")[0]
+            verify_flow(comp, url.strip())
+    st.divider()
+    if st.session_state.result:
+        show_result(st.session_state.result)
+
+elif page == "Job Safety Checker":
+    st.title("Job Safety Checker")
+    st.caption("Job offer aaya hai? Company + Role daalo, hum batayenge safe hai ya scam.")
+    jc = st.text_input("Company Name", placeholder="Company naam")
+    jr = st.text_input("Job Role", placeholder="e.g. Data Entry, Work From Home")
+    jsal = st.text_input("Salary Offer (optional)", placeholder="e.g. 50,000 per month")
+    if st.button("Check Job Safety", use_container_width=True):
+        if not jc.strip():
+            st.warning("Company naam likho.")
+        else:
+            if jsal and any(x in jsal for x in ["1,00,000", "100000", "200000"]):
+                st.warning("⚠️ Bahut zyada salary offer — aksar scam me aisa hota hai. Company ko pehle verify karo.")
+            verify_flow(jc.strip(), "")
+    st.divider()
+    if st.session_state.result:
+        show_result(st.session_state.result)
 
 elif page == "Company Verification":
     st.title("Company Verification")
@@ -425,6 +452,42 @@ elif page == "Company Verification":
     st.divider()
     if st.session_state.result:
         show_result(st.session_state.result)
+
+elif page == "Assessments":
+    st.title("Assessments")
+    st.caption("Apni cyber safety knowledge test karo — 5 sawal, turant result.")
+    q1 = st.radio("1. HR paise maange to kya karna chahiye?", ["Apply kar dena", "Paise de dena", "Turant report + verify karna", "Ignore karna"])
+    q2 = st.radio("2. Fake company ki pehchan kya hai?", ["Website nahi hai", "Bahut zyada salary + paise maangna", "Email nahi hai", "Sab sahi"])
+    q3 = st.radio("3. Job apply karne se pehle kya karna chahiye?", ["Direct apply", "Company verify karna", "Paise bhejna", "Kuch nahi"])
+    if st.button("Submit Assessment"):
+        score = 0
+        if "Turant" in q1:
+            score += 1
+        if "Bahut" in q2:
+            score += 1
+        if "verify" in q3:
+            score += 1
+        st.success(f"Tumhara Score: {score}/3 — {'Excellent! 🎉' if score==3 else 'Good! Thoda aur seekho.' if score>=1 else 'Dobara try karo.'}")
+
+elif page == "Reports":
+    st.title("Reports")
+    hist = get_history()
+    if hist:
+        st.dataframe(pd.DataFrame(hist)[["company", "website", "score", "ghost", "verdict", "created_at"]], use_container_width=True, hide_index=True)
+        st.download_button("Download Report CSV", pd.DataFrame(hist).to_csv(index=False), file_name="intersafe_report.csv")
+    else:
+        st.info("Abhi koi report nahi hai.")
+
+elif page == "Resources":
+    st.title("Resources")
+    st.caption("Cyber safety seekhne ke liye best resources.")
+    r1, r2, r3 = st.columns(3)
+    with r1:
+        st.markdown("""<div class="card"><h3>📖 Safety Guide</h3><p>Fake jobs kaise pehchane, step-by-step guide.</p></div>""", unsafe_allow_html=True)
+    with r2:
+        st.markdown("""<div class="card"><h3>🎥 Video Lessons</h3><p>Cyber safety ke short videos.</p></div>""", unsafe_allow_html=True)
+    with r3:
+        st.markdown("""<div class="card"><h3>📝 Checklist</h3><p>Apply karne se pehle ye 10 cheeze check karo.</p></div>""", unsafe_allow_html=True)
 
 elif page == "Verification History":
     st.title("Verification History")
@@ -553,7 +616,7 @@ elif page == "Feedback":
         c.close()
         st.success("Feedback save ho gaya.")
 
-elif page == "My Profile":
+elif page == "Profile":
     hist = get_history()
     st.title("My Profile")
     initial = user.get('name','U')[0].upper() if user.get('name') else "U"
