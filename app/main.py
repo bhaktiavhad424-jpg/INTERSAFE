@@ -2,74 +2,315 @@
 import sys
 from pathlib import Path
 
+# Backend import - existing backend unchanged
 APP_DIR = Path(__file__).resolve().parent
+
 if str(APP_DIR) not in sys.path:
     sys.path.insert(0, str(APP_DIR))
 
 from detector import check_company
 
-st.set_page_config(page_title="INTERSAFE | Corporate Verification", page_icon="ðŸ›¡ï¸", layout="wide")
+st.set_page_config(
+    page_title="INTERSAFE | Smart Security",
+    page_icon="🛡️",
+    layout="wide",
+    initial_sidebar_state="collapsed"
+)
+
+# Session state
+if "page" not in st.session_state:
+    st.session_state.page = "welcome"
+
+
+# ---------------- CSS DESIGN ----------------
 
 st.markdown("""
 <style>
-.main {background-color: #F8FAFC;}
-h1 {color: #0F172A;}
-.stButton>button {background-color: #0F172A; color: white; width: 100%; border-radius: 8px; padding: 12px;}
+
+.stApp {
+    background: linear-gradient(135deg, #050816, #101d3a, #071326);
+    color: white;
+}
+
+header {
+    visibility: hidden;
+}
+
+.block-container {
+    padding-top: 2rem;
+    padding-bottom: 3rem;
+}
+
+h1, h2, h3, p, label {
+    color: white !important;
+}
+
+.hero {
+    text-align: center;
+    padding: 65px 20px 45px 20px;
+}
+
+.hero h1 {
+    font-size: 65px;
+    font-weight: 800;
+    letter-spacing: 3px;
+    background: linear-gradient(90deg, #38bdf8, #818cf8, #c084fc);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.hero p {
+    font-size: 19px;
+    color: #cbd5e1 !important;
+}
+
+.shield {
+    font-size: 100px;
+    animation: float 3s ease-in-out infinite;
+    filter: drop-shadow(0 0 25px #38bdf8);
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-18px); }
+}
+
+.feature {
+    background: rgba(30, 58, 100, 0.45);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    border-radius: 18px;
+    padding: 25px;
+    text-align: center;
+    min-height: 190px;
+    transition: 0.3s;
+}
+
+.feature:hover {
+    transform: translateY(-8px);
+    border-color: #38bdf8;
+    box-shadow: 0 0 25px rgba(56,189,248,0.3);
+}
+
+.feature h3 {
+    color: #38bdf8 !important;
+}
+
+.stButton > button {
+    background: linear-gradient(90deg, #0284c7, #6366f1);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 12px 20px;
+    width: 100%;
+    font-weight: bold;
+    transition: 0.3s;
+}
+
+.stButton > button:hover {
+    transform: scale(1.03);
+    box-shadow: 0 0 18px #38bdf8;
+    color: white;
+}
+
+.login-card {
+    background: rgba(15, 35, 65, 0.8);
+    border: 1px solid #2563eb;
+    border-radius: 20px;
+    padding: 30px;
+    text-align: center;
+}
+
+hr {
+    border-color: #334155;
+}
+
 </style>
 """, unsafe_allow_html=True)
 
-st.title("ðŸ›¡ï¸ INTERSAFE")
-st.subheader("Corporate Verification & Ghost Company Detection Platform")
-st.write("Verify company authenticity using CIN, MCA records and live web verification.")
 
-col1, col2 = st.columns([3,1])
-with col1:
-    company = st.text_input("Company Name", placeholder="Example: HDFC Bank, Google, Infosys")
-with col2:
-    st.write("")
-    st.write("")
-    search = st.button("Verify Company")
+# ---------------- WELCOME PAGE ----------------
 
-if search and company:
-    with st.spinner("Verifying company records..."):
-        result = check_company(company)
+if st.session_state.page == "welcome":
 
-    if result.get("found"):
-        color = "#16A34A" if result["safe_score"] >= 80 else "#D97706"
-        st.markdown(f"<h3 style='color:{color}'>{result['verdict']}</h3>", unsafe_allow_html=True)
-    else:
-        st.error(f"{result['verdict']}")
-        st.warning(result.get("message", ""))
+    st.markdown("""
+    <div class="hero">
+        <div class="shield">🛡️</div>
+        <h1>INTERSAFE</h1>
+        <h2>Intelligent Corporate Security Platform</h2>
+        <p>
+        Detect suspicious companies. Verify corporate authenticity.
+        Make safer career and business decisions.
+        </p>
+    </div>
+    """, unsafe_allow_html=True)
 
-    c1, c2, c3, c4 = st.columns(4)
-    c1.metric("Safe Score", f"{result['safe_score']}%")
-    c2.metric("Risk Score", f"{result['risk_score']}%")
-    c3.metric("Status", result['status'])
-    c4.metric("CIN", result['cin'])
+    col1, col2, col3 = st.columns([1, 2, 1])
 
-    tab1, tab2, tab3 = st.tabs(["Company Details", "Verification Checks", "Official Links"])
-    with tab1:
-        st.write(f"**Company:** {result['company_name']}")
-        st.write(f"**CIN:** {result['cin']}")
-        st.write(f"**Incorporation Date:** {result['incorporation_date']}")
-        st.write(f"**State:** {result['state']}")
-        st.write(f"**City:** {result['city']}")
-        st.write(f"**Sector:** {result['sector']}")
-    with tab2:
-        for chk in result['checks']:
-            st.write(f"âœ… {chk}")
-        st.write(f"**Source:** {result['source']}")
-    with tab3:
-        if result.get("website"):
-            st.link_button("Visit Official Website", result["website"])
-        st.link_button("Search on MCA Portal", "https://www.mca.gov.in/content/mca/global/en/home.html")
-        st.link_button("Search on Google", f"https://www.google.com/search?q={company} company CIN")
+    with col2:
+        if st.button("GET STARTED  →"):
+            st.session_state.page = "login"
+            st.rerun()
+
+    st.markdown("<br><br>", unsafe_allow_html=True)
+
+    f1, f2, f3 = st.columns(3)
+
+    with f1:
+        st.markdown("""
+        <div class="feature">
+        <h3>🔍 Threat Detection</h3>
+        <p>Identify suspicious companies and potential warning signs.</p>
+        </div>
+        """, unsafe_allow_html=True)
+
+    with f2:
+        st.markdown("""
+        <div class="feature">
+        <h3>🛡️ Company Verification</h3>
+        <p>Screen company information and corporate authenticity.</p>
+        </div>
+        """, unsafe_allow_html=True)
+
+    with f3:
+        st.markdown("""
+        <div class="feature">
+        <h3>📊 Risk Assessment</h3>
+        <p>Understand company risk indicators and safety scores.</p>
+        </div>
+        """, unsafe_allow_html=True)
+
+    st.markdown("<br><br>", unsafe_allow_html=True)
+    st.caption("© 2026 INTERSAFE | Smart Corporate Verification")
+
+
+# ---------------- LOGIN PAGE ----------------
+
+elif st.session_state.page == "login":
+
+    st.markdown("""
+    <div class="hero">
+        <div class="shield">🔐</div>
+        <h1>WELCOME BACK</h1>
+        <p>Sign in to continue to INTERSAFE</p>
+    </div>
+    """, unsafe_allow_html=True)
+
+    left, center, right = st.columns([1, 1.5, 1])
+
+    with center:
+
+        st.markdown('<div class="login-card">', unsafe_allow_html=True)
+
+        st.subheader("Sign In")
+
+        email = st.text_input(
+            "Email Address",
+            placeholder="Enter your email"
+        )
+
+        password = st.text_input(
+            "Password",
+            type="password",
+            placeholder="Enter your password"
+        )
+
+        if st.button("Continue with Google  G"):
+            st.warning(
+                "Google OAuth is not configured yet. "
+                "This button is currently a UI preview, not real authentication."
+            )
+
+        st.divider()
+
+        if st.button("Continue to Dashboard (Demo)"):
+            st.session_state.page = "dashboard"
+            st.rerun()
+
+        if st.button("← Back to Welcome"):
+            st.session_state.page = "welcome"
+            st.rerun()
+
+        st.markdown('</div>', unsafe_allow_html=True)
+
+    st.caption("Google authentication will be connected after OAuth setup.")
+
+
+# ---------------- DASHBOARD ----------------
+
+elif st.session_state.page == "dashboard":
+
+    st.title("🛡️ INTERSAFE Dashboard")
+    st.write("Corporate Verification & Ghost Company Detection")
+
+    if st.button("← Logout"):
+        st.session_state.page = "welcome"
+        st.rerun()
 
     st.divider()
-    st.write("**Feedback:** Was this result helpful? Share your experience to improve verification accuracy.")
-    st.text_area("Your Feedback", placeholder="Write your feedback here...")
-    if st.button("Submit Feedback"):
-        st.success("Thank you. Your feedback has been recorded.")
 
-elif search:
-    st.warning("Please enter a company name to verify.")
+    st.subheader("Company Verification")
+
+    company = st.text_input(
+        "Enter Company Name",
+        placeholder="Example: HDFC Bank, Infosys, Google"
+    )
+
+    if st.button("Verify Company"):
+
+        if not company.strip():
+            st.warning("Please enter a company name.")
+
+        else:
+            with st.spinner("Analyzing company information..."):
+
+                try:
+                    result = check_company(company.strip())
+
+                    st.subheader("Verification Results")
+
+                    c1, c2, c3 = st.columns(3)
+
+                    c1.metric(
+                        "Safety Score",
+                        f"{result.get('safety_score', 0)}%"
+                    )
+
+                    c2.metric(
+                        "Ghost Risk Score",
+                        f"{result.get('ghost_score', 0)}%"
+                    )
+
+                    c3.metric(
+                        "Status",
+                        result.get("status", "Not Available")
+                    )
+
+                    st.divider()
+
+                    st.write("**Company:**", result.get("company", company))
+
+                    st.write(
+                        "**Assessment Type:**",
+                        result.get("assessment_type", "Not Available")
+                    )
+
+                    st.subheader("Verification Reasons")
+
+                    reasons = result.get("reasons", [])
+
+                    if reasons:
+                        for reason in reasons:
+                            st.write("•", reason)
+                    else:
+                        st.info("No additional reasons available.")
+
+                    st.info(
+                        result.get(
+                            "disclaimer",
+                            "This result is an indicative screening assessment."
+                        )
+                    )
+
+                except Exception as e:
+                    st.error("Verification could not be completed.")
+                    st.error(str(e))
