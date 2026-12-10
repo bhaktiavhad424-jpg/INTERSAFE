@@ -87,6 +87,10 @@ if "notif" not in st.session_state:
     st.session_state.notif = True
 if "show_login" not in st.session_state:
     st.session_state.show_login = False
+if "login_mode" not in st.session_state:
+    st.session_state.login_mode = "User Login"
+if "show_signup" not in st.session_state:
+    st.session_state.show_signup = False
 
 st.markdown("""
 <style>
@@ -117,28 +121,14 @@ div[data-testid="stSidebar"] button:hover { background: #1e293b !important; colo
 .sidebar-user-name { font-weight: 700; font-size: 14px; margin: 0; }
 .sidebar-user-email { color: #94a3b8; font-size: 12px; margin: 2px 0 0 0; word-break: break-all; }
 .login-wrap { max-width: 440px; margin: 0 auto; padding: 10px; }
-.login-card { background: transparent; border: none; padding: 10px; }
-.google-btn2 { display: flex; align-items: center; justify-content: center; gap: 10px; background: #fff; color: #3c4043 !important; border-radius: 12px; padding: 14px; width: 100%; text-decoration: none !important; font-weight: 500; margin-bottom: 12px; box-sizing: border-box; }
-.apple-btn2 { display: flex; align-items: center; justify-content: center; gap: 10px; background: #000; color: #fff !important; border: 1px solid #222; border-radius: 12px; padding: 14px; width: 100%; text-decoration: none !important; font-weight: 500; margin-bottom: 6px; box-sizing: border-box; }
-.or-line { display: flex; align-items: center; text-align: center; color: #6b7280; margin: 20px 0; font-size: 11px; letter-spacing: 1px; }
-.or-line::before, .or-line::after { content: ''; flex: 1; border-bottom: 1px solid #2a2a3d; }
-.or-line::before { margin-right: 10px; }
-.or-line::after { margin-left: 10px; }
-.forgot-link { text-align: right; margin-top: -6px; margin-bottom: 14px; }
-.forgot-link a { color: #a78bfa; text-decoration: none; font-size: 13px; font-weight: 600; }
 .profile-avatar { width: 84px; height: 84px; border-radius: 50%; background: linear-gradient(135deg, #7c3aed, #06b6d4); display: flex; align-items: center; justify-content: center; font-size: 36px; font-weight: 800; }
-/* LANDING */
-.landing-hero { background: radial-gradient(circle at 70% 30%, #1e3a8a 0%, #0a0a1a 60%); border: 1px solid #1e3a8a; border-radius: 24px; padding: 36px 32px; }
-.landing-card { background: rgba(30, 58, 138, 0.35); border: 1px solid #2563eb; border-radius: 16px; padding: 20px; height: 100%; }
 .landing-pill { display: inline-block; background: rgba(34,197,94,0.15); border: 1px solid #22c55e; color: #bbf7d0; padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; }
-.nav-bar { display: flex; justify-content: space-between; align-items: center; padding: 10px 4px; }
-.nav-links { color: #cbd5e1; font-size: 14px; }
+.landing-card { background: rgba(30, 58, 138, 0.35); border: 1px solid #2563eb; border-radius: 16px; padding: 20px; height: 100%; }
 </style>
 """, unsafe_allow_html=True)
 
-# ---------- LANDING + LOGIN ----------
+# ---------- LANDING PAGE ----------
 if not st.session_state.user and not st.session_state.show_login:
-    # Top Nav
     n1, n2, n3 = st.columns([1.2, 2, 0.6])
     with n1:
         st.markdown("""<div style="display:flex; align-items:center; gap:8px;"><div style="font-size:28px;">🛡</div><b style="font-size:20px;">INTERSAFE</b></div>""", unsafe_allow_html=True)
@@ -149,7 +139,6 @@ if not st.session_state.user and not st.session_state.show_login:
             st.session_state.show_login = True
             st.rerun()
     st.divider()
-    # Hero - Dusri photo jaisa
     h1, h2 = st.columns([1.3, 1])
     with h1:
         st.markdown("""<span class="landing-pill">✅ Stay Safe. Stay Informed.</span>""", unsafe_allow_html=True)
@@ -166,7 +155,6 @@ if not st.session_state.user and not st.session_state.show_login:
     with h2:
         st.markdown("""<div style="text-align:center; background: radial-gradient(circle, #1e40af 0%, transparent 70%); border-radius: 24px; padding: 30px;"><div style="font-size:110px;">🛡</div><div style="font-size:14px; color:#93c5fd;">🔒 Protected by INTERSAFE</div><div style="margin-top:10px; color:#cbd5e1; font-size:12px;">Neon Shield • Live Protection • Trusted Verification</div></div>""", unsafe_allow_html=True)
     st.divider()
-    # 3 Cards
     c1, c2, c3 = st.columns(3)
     with c1:
         st.markdown("""<div class="landing-card"><div style="font-size:36px;">💼</div><h3>Job Safety Checker</h3><p style="color:#cbd5e1; font-size:13px;">Detect fake job offers and avoid scams.</p><p style="color:#60a5fa; font-weight:700; font-size:13px;">Check Jobs →</p></div>""", unsafe_allow_html=True)
@@ -187,43 +175,80 @@ if not st.session_state.user and not st.session_state.show_login:
         st.markdown("""<div style="text-align:center;"><div style="font-size:32px;">💙</div><p><b>A Safer Digital<br>World</b></p></div>""", unsafe_allow_html=True)
     st.divider()
     st.markdown("""<div style="text-align:center; background: linear-gradient(90deg, #0f172a, #1e3a8a); border-radius: 16px; padding: 20px;"><h3 style="margin:0;">🛡 “Be Aware. Be Secure. Be INTERSAFE.”</h3></div>""", unsafe_allow_html=True)
-    st.markdown("""<div style="display:flex; justify-content:space-between; padding: 16px 4px; color:#94a3b8; font-size:12px;"><span>🛡 INTERSAFE</span><span>About Us &nbsp;•&nbsp; Privacy Policy &nbsp;•&nbsp; Terms of Service</span><span>🌐 &nbsp; 💼 &nbsp; 📺 &nbsp; ✉️</span></div>""", unsafe_allow_html=True)
+    st.markdown("""<div style="display:flex; justify-content:space-between; padding: 16px 4px; color:#94a3b8; font-size:12px;"><span>🛡 INTERSAFE</span><span>About Us • Privacy Policy • Terms of Service</span><span>🌐 • 💼 • 📺 • ✉️</span></div>""", unsafe_allow_html=True)
     st.stop()
 
+# ---------- SPLIT LOGIN - PHOTO JAISA ----------
 if not st.session_state.user and st.session_state.show_login:
-    # LOGIN - Pehli photo jaisa
     if st.button("← Back to Home", key="back_home"):
         st.session_state.show_login = False
         st.rerun()
-    st.markdown("""<div class="login-wrap"><div style="text-align:center;"><div style="font-size:48px; font-weight:200;">🛡</div><div style="font-size:36px; font-weight:800; letter-spacing:1px; margin-top:6px;">INTERSAFE</div><div style="color:#94a3b8; font-size:14px; margin-top:6px;">Verify Before You Trust</div><div style="background:#1a1a2e; border-radius:999px; height:52px; margin: 22px 0 8px 0;"></div><div style="font-size:28px; font-weight:800; margin-top:18px;">Welcome back</div><div style="color:#cbd5e1; font-size:14px; margin-top:6px;">Sign in to continue to INTERSAFE</div></div></div>""", unsafe_allow_html=True)
-    l1, l2, l3 = st.columns([1, 1.6, 1])
-    with l2:
-        st.markdown('<div class="login-card">', unsafe_allow_html=True)
-        t1, t2 = st.tabs(["Login", "Sign Up"])
+    left, right = st.columns([1, 1.25], gap="medium")
+    with left:
+        st.markdown("""
+        <div style="background: linear-gradient(180deg, #0a0a2e 0%, #0f172a 50%, #1e1b4b 100%); border: 1px solid #312e81; border-radius: 20px; padding: 32px 24px; text-align: center;">
+            <div style="font-size: 56px; line-height: 1;">🛡</div>
+            <div style="font-size: 32px; font-weight: 800; letter-spacing: 1px; margin-top: 8px; color: #38bdf8;">INTERSAFE</div>
+            <div style="color: #94a3b8; font-size: 12px; margin-top: 2px;">Secure • Verify • Stay Safe</div>
+            <div style="height: 28px;"></div>
+            <div style="font-size: 18px; font-weight: 700; line-height: 1.4;">"Cyber Safety<br>is Everyone's Right"</div>
+            <div style="height: 24px;"></div>
+            <div style="font-size: 78px;">🧑‍💻</div>
+            <div style="background: #0ea5e9; color: white; border-radius: 10px; padding: 6px 10px; font-size: 13px; font-weight: 700; display: inline-block; margin-top: 8px;">🔒 Protected</div>
+            <div style="color: #64748b; font-size: 11px; margin-top: 20px;">Verify Before You Trust<br>Stay Safe. Stay Informed.</div>
+        </div>
+        """, unsafe_allow_html=True)
+    with right:
+        st.markdown("""
+        <div style="background: #0d0d1a; border: 1px solid #2a2a3d; border-radius: 20px; padding: 28px;">
+            <div style="text-align: center;">
+                <div style="font-size: 28px; font-weight: 800;">Welcome Back!</div>
+                <div style="color: #94a3b8; font-size: 13px; margin-top: 4px;">Login to continue to INTERSAFE</div>
+            </div>
+        </div>
+        """, unsafe_allow_html=True)
+        t1, t2 = st.columns(2)
         with t1:
-            st.markdown("""<a href="?auth=google" class="google-btn2"><span style="font-size:18px; font-weight:800;"><span style="color:#4285F4;">G</span><span style="color:#EA4335;">o</span><span style="color:#FBBC05;">o</span><span style="color:#4285F4;">g</span><span style="color:#34A853;">l</span><span style="color:#EA4335;">e</span></span><span>Continue with Google</span></a>""", unsafe_allow_html=True)
-            st.markdown("""<a href="?auth=apple" class="apple-btn2"><span style="font-size:18px;">&#63743;</span><span>Continue with Apple</span></a>""", unsafe_allow_html=True)
-            st.markdown('<div class="or-line">OR CONTINUE WITH EMAIL</div>', unsafe_allow_html=True)
-            email = st.text_input("Email", placeholder="Enter your email", key="l_email")
-            pw = st.text_input("Password", type="password", placeholder="Enter your password", key="l_pw")
+            if st.button("👤 User Login", key="mode_user", use_container_width=True):
+                st.session_state.login_mode = "User Login"
+                st.rerun()
+        with t2:
+            if st.button("🛡 Admin Login", key="mode_admin", use_container_width=True):
+                st.session_state.login_mode = "Admin Login"
+                st.rerun()
+        st.caption(f"Selected: {st.session_state.login_mode} — Admin ke liye admin email se login karo.")
+        if not st.session_state.show_signup:
+            email = st.text_input("📧 Email Address", placeholder="Enter your email", key="l_email")
+            pw = st.text_input("🔒 Password", type="password", placeholder="Enter your password", key="l_pw")
             c1, c2 = st.columns([1, 1])
             with c1:
-                st.checkbox("Remember me", key="remember_me")
+                st.checkbox("Remember Me", key="remember_me")
             with c2:
-                st.markdown('<div class="forgot-link"><a href="#">Forgot password?</a></div>', unsafe_allow_html=True)
-            if st.button("Sign In", use_container_width=True):
+                st.markdown('<div style="text-align:right; margin-top:6px;"><a href="#" style="color:#38bdf8; text-decoration:none; font-size:13px;">Forgot Password?</a></div>', unsafe_allow_html=True)
+            if st.button("Login →", use_container_width=True, key="login_main_btn"):
                 c = db()
                 row = c.execute("SELECT * FROM users WHERE email=? AND password_hash=?", (email.strip().lower(), hash_pw(pw))).fetchone()
                 c.close()
                 if row:
-                    st.session_state.user = dict(row)
-                    st.session_state.page = "Dashboard"
-                    st.rerun()
+                    if st.session_state.login_mode == "Admin Login" and "admin" not in email.lower():
+                        st.error("Admin Login ke liye admin email chahiye.")
+                    else:
+                        st.session_state.user = dict(row)
+                        st.session_state.page = "Dashboard"
+                        st.rerun()
                 else:
                     st.error("Invalid email or password.")
-        with t2:
+            st.markdown("""<div style="display:flex; align-items:center; text-align:center; color:#6b7280; margin: 14px 0; font-size:11px; letter-spacing:1px;"><span style="flex:1; border-bottom:1px solid #2a2a3d;"></span>&nbsp;&nbsp;OR&nbsp;&nbsp;<span style="flex:1; border-bottom:1px solid #2a2a3d;"></span></div>""", unsafe_allow_html=True)
+            st.markdown("""<a href="?auth=google" style="display:flex; align-items:center; justify-content:center; gap:10px; background:#fff; color:#3c4043 !important; border-radius:12px; padding:13px; width:100%; text-decoration:none !important; font-weight:500; margin-bottom:10px; box-sizing:border-box;"><span style="font-size:18px; font-weight:800;"><span style="color:#4285F4;">G</span><span style="color:#EA4335;">o</span><span style="color:#FBBC05;">o</span><span style="color:#4285F4;">g</span><span style="color:#34A853;">l</span><span style="color:#EA4335;">e</span></span><span>Continue with Google</span></a>""", unsafe_allow_html=True)
+            st.markdown("""<a href="?auth=【entity-microsoft¦canonical_name=Microsoft】" style="display:flex; align-items:center; justify-content:center; gap:10px; background:#fff; color:#1f2937 !important; border-radius:12px; padding:13px; width:100%; text-decoration:none !important; font-weight:500; box-sizing:border-box;"><span style="font-size:16px;">🟦🟩🟥🟨</span><span>Continue with 【entity-Microsoft¦canonical_name=Microsoft】</span></a>""", unsafe_allow_html=True)
+            st.markdown("""<div style="text-align:center; color:#94a3b8; font-size:13px; margin-top:14px;">Don't have an account? Sign Up</div>""", unsafe_allow_html=True)
+            if st.button("Create New Account", key="go_signup"):
+                st.session_state.show_signup = True
+                st.rerun()
+        else:
+            st.subheader("Create Account")
             name = st.text_input("Full Name", placeholder="Enter your full name", key="s_name")
-            email2 = st.text_input("Email", placeholder="Enter your email", key="s_email")
+            email2 = st.text_input("Email Address", placeholder="Enter your email", key="s_email")
             pw2 = st.text_input("Password", type="password", placeholder="Create a password", key="s_pw")
             if st.button("Create Account", use_container_width=True):
                 if not name or not email2 or not pw2:
@@ -234,11 +259,14 @@ if not st.session_state.user and st.session_state.show_login:
                         c.execute("INSERT INTO users (name,email,password_hash,created_at) VALUES (?,?,?,?)", (name, email2.strip().lower(), hash_pw(pw2), datetime.now().strftime("%Y-%m-%d %H:%M")))
                         c.commit()
                         c.close()
-                        st.success("Account created! Please go to Login tab and sign in.")
+                        st.success("Account created! Ab Login karo.")
+                        st.session_state.show_signup = False
+                        st.rerun()
                     except Exception:
                         st.error("This email is already registered.")
-        st.markdown('</div>', unsafe_allow_html=True)
-    st.markdown('</div>', unsafe_allow_html=True)
+            if st.button("← Back to Login", key="back_login"):
+                st.session_state.show_signup = False
+                st.rerun()
     st.stop()
 
 user = st.session_state.user
@@ -286,7 +314,7 @@ def verdict_badge(v):
 
 def show_result(res):
     color = "#14532d" if "Safe" in res["verdict"] else "#713f12" if "Needs" in res["verdict"] else "#7f1d1d"
-    st.markdown(f"""<div class="card" style="border-left: 6px solid {color};"><div style="display:flex; justify-content:space-between;"><div><h3 style="margin:0;">{res['company']}</h3><p style="color:#9ca3af; margin:4px 0;">Website: {res['website'] or 'Not provided'} &nbsp;•&nbsp; Status: {res['status']}</p></div><div>{verdict_badge(res['verdict'])}</div></div></div>""", unsafe_allow_html=True)
+    st.markdown(f"""<div class="card" style="border-left: 6px solid {color};"><div style="display:flex; justify-content:space-between;"><div><h3 style="margin:0;">{res['company']}</h3><p style="color:#9ca3af; margin:4px 0;">Website: {res['website'] or 'Not provided'} • Status: {res['status']}</p></div><div>{verdict_badge(res['verdict'])}</div></div></div>""", unsafe_allow_html=True)
     st.divider()
     c1, c2, c3 = st.columns(3)
     with c1:
