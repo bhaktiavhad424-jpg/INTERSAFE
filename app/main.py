@@ -1,5 +1,12 @@
 ﻿import streamlit as st
-from app.detector import check_company
+import sys
+from pathlib import Path
+
+APP_DIR = Path(__file__).resolve().parent
+if str(APP_DIR) not in sys.path:
+    sys.path.insert(0, str(APP_DIR))
+
+from detector import check_company
 
 st.set_page_config(page_title="INTERSAFE | Corporate Verification", page_icon="ðŸ›¡ï¸", layout="wide")
 
