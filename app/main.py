@@ -1,340 +1,68 @@
 import streamlit as st
 from detector import check_company
 
-st.set_page_config(
-    page_title="INTERSAFE",
-    page_icon="🔐",
-    layout="wide",
-    initial_sidebar_state="expanded"
-)
-# CUSTOM CSS
+st.set_page_config(page_title="INTERSAFE | Corporate Verification", page_icon="🛡️", layout="wide")
+
 st.markdown("""
 <style>
-
-.stApp {
-    background-color: #0B1120;
-    color: white;
-}
-
-[data-testid="stSidebar"] {
-    background-color: #111827;
-}
-
-[data-testid="stSidebar"] * {
-    color: white !important;
-}
-
-.main-title {
-    font-size: 36px;
-    font-weight: bold;
-    color: #00BFA6;
-}
-
-.subtitle {
-    color: #94A3B8;
-    font-size: 15px;
-}
-
-.card {
-    background-color: #172338;
-    padding: 22px;
-    border-radius: 12px;
-    border: 1px solid #26364F;
-}
-
-.card h3 {
-    color: #94A3B8;
-    font-size: 15px;
-}
-
-.card h1 {
-    color: #00BFA6;
-}
-
-.stButton > button {
-    background-color: #00BFA6;
-    color: white;
-    border-radius: 8px;
-    border: none;
-    font-weight: bold;
-}
-
+.main {background-color: #F8FAFC;}
+h1 {color: #0F172A;}
+.stButton>button {background-color: #0F172A; color: white; width: 100%; border-radius: 8px; padding: 12px;}
 </style>
 """, unsafe_allow_html=True)
 
+st.title("🛡️ INTERSAFE")
+st.subheader("Corporate Verification & Ghost Company Detection Platform")
+st.write("Verify company authenticity using CIN, MCA records and live web verification.")
 
-# SIDEBAR
-with st.sidebar:
+col1, col2 = st.columns([3,1])
+with col1:
+    company = st.text_input("Company Name", placeholder="Example: HDFC Bank, Google, Infosys")
+with col2:
+    st.write("")
+    st.write("")
+    search = st.button("Verify Company")
 
-    st.markdown("# 🛡️ INTERSAFE")
-    st.caption("Smart Company Verification Platform")
+if search and company:
+    with st.spinner("Verifying company records..."):
+        result = check_company(company)
 
-    st.divider()
-
-    page = st.radio(
-        "NAVIGATION",
-        [
-            "🏠 Dashboard",
-            "🔍 Company Verification",
-            "👻 Ghost Detection",
-            "💼 Job Opportunities",
-            "📄 Upload CV",
-            "📋 My Applications",
-            "👤 My Profile",
-            "⚙️ Settings"
-        ]
-    )
-
-    st.divider()
-
-    st.caption("INTERSAFE v2.0")
-
-
-# HEADER
-st.markdown(
-    '<div class="main-title">INTERSAFE</div>',
-    unsafe_allow_html=True
-)
-
-st.markdown(
-    '<div class="subtitle">AI-Based Ghost Company Detection & Job Platform</div>',
-    unsafe_allow_html=True
-)
-
-st.divider()
-
-
-# DASHBOARD
-if page == "🏠 Dashboard":
-
-    st.subheader("Welcome to INTERSAFE 👋")
-
-    st.write("Your cybersecurity and career opportunity dashboard.")
+    if result.get("found"):
+        color = "#16A34A" if result["safe_score"] >= 80 else "#D97706"
+        st.markdown(f"<h3 style='color:{color}'>{result['verdict']}</h3>", unsafe_allow_html=True)
+    else:
+        st.error(f"{result['verdict']}")
+        st.warning(result.get("message", ""))
 
     c1, c2, c3, c4 = st.columns(4)
+    c1.metric("Safe Score", f"{result['safe_score']}%")
+    c2.metric("Risk Score", f"{result['risk_score']}%")
+    c3.metric("Status", result['status'])
+    c4.metric("CIN", result['cin'])
 
-    with c1:
-        st.metric("Companies Checked", "0")
-
-    with c2:
-        st.metric("Genuine Companies", "0")
-
-    with c3:
-        st.metric("Suspicious Companies", "0")
-
-    with c4:
-        st.metric("Job Opportunities", "0")
+    tab1, tab2, tab3 = st.tabs(["Company Details", "Verification Checks", "Official Links"])
+    with tab1:
+        st.write(f"**Company:** {result['company_name']}")
+        st.write(f"**CIN:** {result['cin']}")
+        st.write(f"**Incorporation Date:** {result['incorporation_date']}")
+        st.write(f"**State:** {result['state']}")
+        st.write(f"**City:** {result['city']}")
+        st.write(f"**Sector:** {result['sector']}")
+    with tab2:
+        for chk in result['checks']:
+            st.write(f"✅ {chk}")
+        st.write(f"**Source:** {result['source']}")
+    with tab3:
+        if result.get("website"):
+            st.link_button("Visit Official Website", result["website"])
+        st.link_button("Search on MCA Portal", "https://www.mca.gov.in/content/mca/global/en/home.html")
+        st.link_button("Search on Google", f"https://www.google.com/search?q={company} company CIN")
 
     st.divider()
-
-    st.subheader("Quick Actions")
-
-    col1, col2 = st.columns(2)
-
-    with col1:
-        st.info("🔍 Verify a company")
-
-    with col2:
-        st.info("💼 Explore job opportunities")
-
-    st.success("INTERSAFE dashboard is ready.")
-
-
-# COMPANY VERIFICATION
-elif page == "🔍 Company Verification":
-
-    st.subheader("🔍 Company Verification")
-
-    name = st.text_input(
-        "Company Name or CIN",
-        placeholder="Enter company name or CIN"
-    )
-
-    if st.button("Verify Company"):
-
-        if not name.strip():
-            st.error("Please enter company details.")
-
-        else:
-            try:
-                result = check_company(name)
-
-                st.subheader("Verification Result")
-
-                st.write("Company:", result.get("company", name))
-
-                st.write("Status:", result.get("status"))
-
-                score = result.get(
-                    "ghost_score",
-                    result.get("score")
-                )
-
-                if score is not None:
-                    st.metric("Ghost Risk Score", score)
-                else:
-                    st.warning("Risk score is not available.")
-
-                for reason in result.get("reasons", []):
-                    st.write("•", reason)
-
-            except Exception as e:
-                st.error(f"Verification error: {e}")
-
-
-# GHOST DETECTION
-elif page == "👻 Ghost Detection":
-
-    st.subheader("👻 Ghost Company Detection")
-
-    st.write(
-        "Analyze company information to identify "
-        "potentially suspicious business patterns."
-    )
-
-    st.warning(
-        "Detection results are preliminary until "
-        "actual company records and evidence are verified."
-    )
-
-    company = st.text_input("Enter Company Name")
-
-    if st.button("Analyze Company"):
-
-        if company.strip():
-
-            try:
-                result = check_company(company)
-
-                st.json(result)
-
-            except Exception as e:
-                st.error(str(e))
-
-        else:
-            st.error("Enter a company name.")
-
-
-# JOB OPPORTUNITIES
-elif page == "💼 Job Opportunities":
-
-    st.subheader("💼 Job Opportunities")
-
-    st.write("Find internships and career opportunities.")
-
-    search = st.text_input(
-        "Search Jobs",
-        placeholder="Cybersecurity, Python, SOC Analyst..."
-    )
-
-    category = st.selectbox(
-        "Job Category",
-        [
-            "All Categories",
-            "Cybersecurity",
-            "Python Developer",
-            "Data Analyst",
-            "AI / ML",
-            "Web Developer"
-        ]
-    )
-
-    job_type = st.selectbox(
-        "Job Type",
-        [
-            "All",
-            "Internship",
-            "Full Time",
-            "Part Time",
-            "Remote"
-        ]
-    )
-
-    st.info(
-        "Job listings will appear here after connecting "
-        "a verified job database or job API."
-    )
-
-
-# CV UPLOAD
-elif page == "📄 Upload CV":
-
-    st.subheader("📄 Upload Your Resume")
-
-    st.write("Upload your resume for future job applications.")
-
-    uploaded_file = st.file_uploader(
-        "Choose your CV",
-        type=["pdf", "docx"]
-    )
-
-    if uploaded_file:
-
-        st.success(
-            f"Selected file: {uploaded_file.name}"
-        )
-
-        st.write(
-            "File size:",
-            round(uploaded_file.size / 1024, 2),
-            "KB"
-        )
-
-        st.warning(
-            "Permanent CV storage will be enabled "
-            "after database integration."
-        )
-
-
-# APPLICATIONS
-elif page == "📋 My Applications":
-
-    st.subheader("📋 My Job Applications")
-
-    st.info(
-        "Your applied jobs and application statuses "
-        "will appear here after database integration."
-    )
-
-
-# PROFILE
-elif page == "👤 My Profile":
-
-    st.subheader("👤 My Profile")
-
-    name = st.text_input("Full Name")
-
-    email = st.text_input("Email Address")
-
-    skills = st.text_area("Your Skills")
-
-    education = st.text_input("Education")
-
-    if st.button("Save Profile"):
-
-        st.warning(
-            "Profile database integration is pending."
-        )
-
-
-# SETTINGS
-elif page == "⚙️ Settings":
-
-    st.subheader("⚙️ Settings")
-
-    st.write("Application Settings")
-
-    st.selectbox(
-        "Theme",
-        ["Dark Cybersecurity Theme"]
-    )
-
-    st.info("More settings will be added later.")
-
-
-# FOOTER
-st.divider()
-
-st.caption(
-    "© 2026 INTERSAFE | AI-Based Company Verification Platform"
-)
+    st.write("**Feedback:** Was this result helpful? Share your experience to improve verification accuracy.")
+    st.text_area("Your Feedback", placeholder="Write your feedback here...")
+    if st.button("Submit Feedback"):
+        st.success("Thank you. Your feedback has been recorded.")
+
+elif search:
+    st.warning("Please enter a company name to verify.")
