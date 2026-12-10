@@ -1,7 +1,7 @@
-import streamlit as st
-from detector import check_company
+﻿import streamlit as st
+from app.detector import check_company
 
-st.set_page_config(page_title="INTERSAFE | Corporate Verification", page_icon="🛡️", layout="wide")
+st.set_page_config(page_title="INTERSAFE | Corporate Verification", page_icon="ðŸ›¡ï¸", layout="wide")
 
 st.markdown("""
 <style>
@@ -11,7 +11,7 @@ h1 {color: #0F172A;}
 </style>
 """, unsafe_allow_html=True)
 
-st.title("🛡️ INTERSAFE")
+st.title("ðŸ›¡ï¸ INTERSAFE")
 st.subheader("Corporate Verification & Ghost Company Detection Platform")
 st.write("Verify company authenticity using CIN, MCA records and live web verification.")
 
@@ -50,7 +50,7 @@ if search and company:
         st.write(f"**Sector:** {result['sector']}")
     with tab2:
         for chk in result['checks']:
-            st.write(f"✅ {chk}")
+            st.write(f"âœ… {chk}")
         st.write(f"**Source:** {result['source']}")
     with tab3:
         if result.get("website"):
