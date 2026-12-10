@@ -1,5 +1,5 @@
-import streamlit as st
-import pandas as pd
+﻿import streamlit as st
+import csv
 import os
 import re
 import time
@@ -26,59 +26,205 @@ except Exception:
 
 st.set_page_config(
     page_title="InterSafe",
-    page_icon="🛡️",
+    page_icon="shield",
     layout="wide",
     initial_sidebar_state="expanded"
 )
 
 st.markdown("""
 <style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+:root {
+    --bg: #080d1b;
+    --panel: #111a2e;
+    --panel2: #172641;
+    --border: #294365;
+    --cyan: #22d3ee;
+    --blue: #3b82f6;
+    --text: #eaf2ff;
+    --muted: #91a4c2;
+    --green: #22c55e;
+    --red: #ef4444;
+    --yellow: #f59e0b;
+}
+
 .stApp {
-    background: #0a0f1e;
-    color: #e6edf3;
+    background: radial-gradient(circle at top right,#172c4b 0%,#080d1b 55%);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
 }
-h1, h2, h3 {
-    color: #ffffff;
+
+[data-testid="stHeader"] {
+    background: transparent;
 }
-div[data-testid="stMetric"] {
-    background: #111a2e;
-    border: 1px solid #22304d;
-    border-radius: 14px;
-    padding: 14px;
+
+[data-testid="stSidebar"] {
+    background: linear-gradient(180deg,#101c32,#080d1b);
+    border-right: 1px solid var(--border);
 }
+
+[data-testid="stSidebar"] h1,
+[data-testid="stSidebar"] h2,
+[data-testid="stSidebar"] h3 {
+    color: var(--cyan) !important;
+}
+
+h1,h2,h3,h4 {
+    color: #f8fbff !important;
+    font-weight: 800 !important;
+    letter-spacing: -0.5px;
+}
+
+[data-testid="stMetric"] {
+    background: linear-gradient(145deg,#172641,#101a2d);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 20px;
+    box-shadow: 0 8px 24px rgba(0,0,0,.2);
+    transition: .25s ease;
+}
+
+[data-testid="stMetric"]:hover {
+    border-color: var(--cyan);
+    transform: translateY(-3px);
+    box-shadow: 0 8px 28px rgba(34,211,238,.12);
+}
+
+[data-testid="stMetricLabel"] {
+    color: var(--muted) !important;
+}
+
+[data-testid="stMetricValue"] {
+    color: var(--cyan) !important;
+    font-weight: 800;
+}
+
+.card {
+    background: linear-gradient(145deg,#172641,#101a2d);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 22px;
+    margin-bottom: 16px;
+    box-shadow: 0 8px 24px rgba(0,0,0,.2);
+}
+
 .badge {
     display: inline-block;
-    padding: 4px 10px;
-    border-radius: 20px;
+    padding: 7px 14px;
+    border-radius: 30px;
     font-size: 12px;
+    font-weight: 800;
+    letter-spacing: .5px;
+}
+
+.green {
+    background: #123d30;
+    color: #86efac;
+    border: 1px solid #166534;
+}
+
+.red {
+    background: #481d2a;
+    color: #fca5a5;
+    border: 1px solid #991b1b;
+}
+
+.yellow {
+    background: #493519;
+    color: #fde68a;
+    border: 1px solid #92400e;
+}
+
+.small {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.stButton > button {
+    border-radius: 11px;
+    border: 1px solid #31577c;
+    background: linear-gradient(135deg,#173b63,#164e75);
+    color: white;
+    font-weight: 700;
+    padding: 10px 18px;
+    transition: .2s ease;
+}
+
+.stButton > button:hover {
+    border-color: var(--cyan);
+    color: white;
+    box-shadow: 0 0 18px rgba(34,211,238,.22);
+}
+
+.stButton > button[kind="primary"] {
+    background: linear-gradient(135deg,#0891b2,#2563eb);
+    border: none;
+}
+
+.stTextInput input,
+.stTextArea textarea {
+    background: #111d32 !important;
+    color: white !important;
+    border-radius: 10px !important;
+    border-color: #304665 !important;
+}
+
+.stSelectbox div[data-baseweb="select"] {
+    background: #111d32 !important;
+    border-radius: 10px !important;
+}
+
+[data-baseweb="tab-list"] {
+    gap: 8px;
+    background: #101a2d;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 8px;
+}
+
+[data-baseweb="tab"] {
+    border-radius: 9px;
+    color: #a9bad3;
     font-weight: 700;
 }
-.green {
-    background: #14532d;
-    color: #bbf7d0;
+
+[data-baseweb="tab"][aria-selected="true"] {
+    background: #164e75;
+    color: white;
 }
-.red {
-    background: #7f1d1d;
-    color: #fecaca;
+
+[data-testid="stDataFrame"] {
+    border: 1px solid var(--border);
+    border-radius: 12px;
 }
-.yellow {
-    background: #713f12;
-    color: #fde68a;
+
+[data-testid="stAlert"] {
+    border-radius: 12px;
 }
-.card {
-    background: #111a2e;
-    border: 1px solid #22304d;
-    border-radius: 14px;
-    padding: 16px;
-    margin-bottom: 12px;
+
+hr {
+    border-color: var(--border);
 }
-.small {
-    color: #9fb0cc;
-    font-size: 13px;
+
+.stProgress > div > div > div {
+    background: linear-gradient(90deg,#06b6d4,#3b82f6);
+}
+
+footer {
+    visibility: hidden;
+}
+
+@media(max-width:768px) {
+    .block-container {
+        padding: 1rem;
+    }
+    h1 {
+        font-size: 1.8rem !important;
+    }
 }
 </style>
 """, unsafe_allow_html=True)
-
 
 # --------------------------------------------------
 # DATABASE CONNECTION
@@ -426,7 +572,7 @@ c1, c2 = st.columns([3, 1])
 
 with c1:
 
-    st.title("🛡️ InterSafe")
+    st.title(" InterSafe")
 
     st.caption(
         "Corporate Verification & Ghost Company Detection + Browser Protection"
@@ -450,7 +596,7 @@ with c2:
 
 with st.sidebar:
 
-    st.header("⚙️ Quick Controls")
+    st.header(" Quick Controls")
 
     for k in list(st.session_state["modules"].keys()):
 
@@ -501,7 +647,7 @@ with st.sidebar:
 
     st.divider()
 
-    if st.button("🔄 Refresh Live Data"):
+    if st.button(" Refresh Live Data"):
         st.rerun()
 
     st.caption(
@@ -515,14 +661,14 @@ with st.sidebar:
 # --------------------------------------------------
 
 tab1, tab2, tab3, tab4, tab5, tab6, tab7, tab8 = st.tabs([
-    "📊 Overview",
-    "🔍 Scanner",
-    "🏢 Company Verification",
-    "🛡️ Protection",
-    "🚨 Alerts",
-    "📜 History",
-    "🧩 Extensions",
-    "✅ Trusted Sites"
+    " Overview",
+    " Scanner",
+    " Company Verification",
+    " Protection",
+    " Alerts",
+    " History",
+    " Extensions",
+    " Trusted Sites"
 ])
 
 
@@ -557,28 +703,18 @@ with tab1:
         )
     )
 
-    st.markdown("### 📈 Recent Activity")
+    st.markdown("###  Recent Activity")
 
     if tele:
 
-        df = pd.DataFrame(tele)
-
-        for col in [
-            "event_type",
-            "url",
-            "severity",
-            "created_at"
-        ]:
-
-            if col not in df.columns:
-                df[col] = ""
-
-        st.dataframe(
-            df[
-                ["created_at", "event_type", "url", "severity"]
-            ].head(10),
-            use_container_width=True
-        )
+        recent_rows = [
+            {
+                col: item.get(col, "")
+                for col in ["created_at", "event_type", "url", "severity"]
+            }
+            for item in tele[-10:]
+        ]
+        st.json(recent_rows)
 
     else:
 
@@ -628,7 +764,7 @@ with tab1:
 
 with tab2:
 
-    st.subheader("🔍 Website / URL Scanner")
+    st.subheader(" Website / URL Scanner")
 
     url = st.text_input(
         "Website URL",
@@ -639,7 +775,7 @@ with tab2:
     ca, cb = st.columns(2)
 
     if ca.button(
-        "🚀 Scan Now",
+        " Scan Now",
         type="primary",
         use_container_width=True
     ):
@@ -681,7 +817,7 @@ with tab2:
             st.toast("Scan complete")
 
     if cb.button(
-        "🎲 Demo: Fake Site Test",
+        " Demo: Fake Site Test",
         use_container_width=True
     ):
 
@@ -715,7 +851,7 @@ with tab2:
         for reason in r["reasons"]:
             st.write(f"- {reason}")
 
-        if st.button("➕ Is site ko Trusted me add karo"):
+        if st.button("âž• Is site ko Trusted me add karo"):
 
             if not any(
                 t["site"] == r["domain"]
@@ -749,7 +885,7 @@ with tab2:
 
 with tab3:
 
-    st.subheader("🏢 Company Verification System")
+    st.subheader(" Company Verification System")
 
     st.write(
         "Verify company information and review available evidence."
@@ -768,7 +904,7 @@ with tab3:
     )
 
     if st.button(
-        "🔎 Verify Company",
+        " Verify Company",
         type="primary",
         use_container_width=True
     ):
@@ -813,13 +949,13 @@ with tab3:
 
     if result:
 
-        st.markdown("### 📋 Company Assessment")
+        st.markdown("###  Company Assessment")
 
         st.json(result)
 
     st.divider()
 
-    st.subheader("🕒 Recent Company Assessments")
+    st.subheader(" Recent Company Assessments")
 
     try:
 
@@ -827,11 +963,7 @@ with tab3:
 
         if assessments:
 
-            st.dataframe(
-                pd.DataFrame(assessments),
-                use_container_width=True,
-                hide_index=True
-            )
+            st.json(assessments)
 
         else:
 
@@ -854,7 +986,7 @@ with tab3:
 
 with tab4:
 
-    st.subheader("🛡️ Protection Modules")
+    st.subheader(" Protection Modules")
 
     for k, v in st.session_state["modules"].items():
 
@@ -862,7 +994,7 @@ with tab4:
 
         c1.write(f"**{k}**")
 
-        c2.write("🟢 ON" if v else "🔴 OFF")
+        c2.write(" ON" if v else " OFF")
 
     st.divider()
 
@@ -899,7 +1031,7 @@ with tab4:
 
 with tab5:
 
-    st.subheader("🚨 Live Alerts")
+    st.subheader(" Live Alerts")
 
     tele = load_telemetry(100)
 
@@ -964,32 +1096,31 @@ with tab5:
 
 with tab6:
 
-    st.subheader("📜 Scan History")
+    st.subheader(" Scan History")
 
     hist = load_history()
 
     if hist:
 
-        df = pd.DataFrame(hist)
-
-        st.dataframe(
-            df,
-            use_container_width=True,
-            hide_index=True
-        )
+        st.json(hist)
 
         buf = io.StringIO()
-
-        df.to_csv(buf, index=False)
+        if hist and all(isinstance(row, dict) for row in hist):
+            fields = list(dict.fromkeys(
+                key for row in hist for key in row.keys()
+            ))
+            writer = csv.DictWriter(buf, fieldnames=fields)
+            writer.writeheader()
+            writer.writerows(hist)
 
         st.download_button(
-            "⬇️ CSV Export",
+            "â¬‡ï¸ CSV Export",
             buf.getvalue(),
             file_name="intersafe_history.csv",
             mime="text/csv"
         )
 
-        if st.button("🗑️ Clear History"):
+        if st.button(" Clear History"):
 
             db_set("history", "global", [])
 
@@ -1006,7 +1137,7 @@ with tab6:
 
 with tab7:
 
-    st.subheader("🧩 Browser Extension")
+    st.subheader(" Browser Extension")
 
     st.markdown("""
     **Extension ka kaam:**
@@ -1050,14 +1181,14 @@ async function sendTelemetry(eventType, url, severity='low') {
 
 with tab8:
 
-    st.subheader("✅ Trusted Sites")
+    st.subheader(" Trusted Sites")
 
     new_site = st.text_input(
         "Naya trusted site (sirf domain - jaise: example.com)"
     )
 
     if st.button(
-        "➕ Add Trusted Site",
+        "âž• Add Trusted Site",
         type="primary"
     ):
 
@@ -1101,11 +1232,7 @@ with tab8:
 
     if st.session_state["trusted"]:
 
-        st.dataframe(
-            pd.DataFrame(st.session_state["trusted"]),
-            use_container_width=True,
-            hide_index=True
-        )
+        st.json(st.session_state["trusted"])
 
         to_del = st.selectbox(
             "Delete karna hai to select karo",
@@ -1117,7 +1244,7 @@ with tab8:
 
         if (
             to_del != "-- select --"
-            and st.button("🗑️ Delete Selected")
+            and st.button(" Delete Selected")
         ):
 
             st.session_state["trusted"] = [
