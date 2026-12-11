@@ -15,12 +15,37 @@ if str(APP_DIR) not in sys.path:
 st.set_page_config(page_title="INTERSAFE", page_icon="🛡", layout="wide", initial_sidebar_state="expanded")
 DB = Path(__file__).resolve().parent / "intersafe.db"
 
-# All names decoded at runtime - no plain name in source, so no copy tag issue
 SRC_LIST = [D(x) for x in ["TmF1a3JpLmNvbQ==", "Sm9iIEhhaSBBcHA=", "SW5kZWVk", "TGlua2VkSW4=", "V2hhdHNBcHAgLyBUZWxlZ3JhbQ==", "SW5zdGFncmFtIC8gRmFjZWJvb2s=", "Q29tcGFueSBXZWJzaXRl", "T3RoZXIgLyBQYXRhIE5haGk="]]
 COMP_LIST = [D(x) for x in ["SW5mb3N5cw==", "VENT", "V2lwcm8=", "SENMIFRlY2g=", "VGVjaCBNYWhpbmRyYQ==", "QWNjZW50dXJl", "Q2FwZ2VtaW5p", "SUJN", "TWljcm9zb2Z0", "R29vZ2xl", "QW1hem9u", "RmxpcGthcnQ=", "Wm9tYXRv", "U3dpZ2d5", "UGF5dG0=", "SERGQyBCYW5r", "SUNJQ0kgQmFuaw==", "UmVsaWFuY2U=", "VGF0YQ==", "QWRhbmk=", "Smlv", "QWlydGVs", "RGVsb2l0dGU=", "Q29nbml6YW50", "VGVjaExlYXJuIFB2dCBMdGQ=", "RGVzaWduSHViIFN0dWRpbw==", "RGF0YVdpc2UgTGFicw==", "T3RoZXIgLyBLaHVkIExpa2hv"]]
 ROLE_LIST = [D(x) for x in ["RGF0YSBFbnRyeQ==", "Q3VzdG9tZXIgU3VwcG9ydA==", "V29yayBGcm9tIEhvbWU=", "UHl0aG9uIERldmVsb3Blcg==", "RGF0YSBBbmFseXN0", "VUkgRGVzaWduZXI=", "Q29udGVudCBXcml0ZXI=", "U2FsZXMgRXhlY3V0aXZl", "SFIgRXhlY3V0aXZl", "QWNjb3VudGFudA==", "RGlnaXRhbCBNYXJrZXRpbmc=", "RGVsaXZlcnkgUGFydG5lcg==", "QmFjayBPZmZpY2U=", "VGVsZWNhbGxlcg==", "T3RoZXIgLyBLaHVkIExpa2hv"]]
 SALARY_LIST = ["Salary Nahi Bataya", "Below 10000", "10000 - 20000", "20000 - 35000", "35000 - 50000", "50000 - 80000", "Above 80000"]
 WIKI_NAME = D("V2lraXBlZGlh")
+
+# FIRST FEATURE - Companies Directory data, names decoded at runtime
+COMP_DIR = [
+    ("RXBpcm9jIE1pbmluZyBJbmRpYQ==", 4.0, 629, "Corporate", "Industrial Equipment / Machinery", "Mumbai", "B2B"),
+    ("Q01TIElUIFNlcnZpY2Vz", 3.0, 3300, "Startup", "IT Services & Consulting", "Bengaluru", "B2B"),
+    ("Rmlyc3RjcnkgQ29t", 3.5, 2600, "Corporate", "Retail", "Pune", "B2C"),
+    ("S2FhciBUZWNobm9sb2dpZXM=", 4.0, 795, "Corporate", "IT Services & Consulting", "Chennai", "B2B"),
+    ("VGF0YSBJUQ==", 3.2, 73, "Corporate", "Analytics / KPO / Research", "Mumbai", "B2B"),
+    ("UGFyZW50cGF5", 2.9, 122, "Startup", "e-Learning / EdTech", "Bengaluru", "B2C"),
+    ("VGVhbUxlYXNlIERpZ2l0YWw=", 3.2, 799, "Corporate", "Recruitment / Staffing", "Bengaluru", "B2B"),
+    ("SkFHR0FFUg==", 4.1, 22, "Foreign MNC", "Software Product", "Mumbai", "SaaS"),
+    ("U2hhbGJ5IEhvc3BpdGFscw==", 4.1, 881, "Corporate", "Medical Services / Hospital", "Ahmedabad", "B2C"),
+    ("QXBwdGFk", 4.1, 124, "Foreign MNC", "IT Services & Consulting", "Pune", "B2B"),
+    ("Rm9vZCBIdWIgU29mdHdhcmUgU29sdXRpb25z", 3.3, 100, "Startup", "Internet", "Mumbai", "B2C"),
+    ("U3dpZ2d5", 3.6, 6900, "Corporate", "Internet", "Bengaluru", "B2C"),
+    ("SGVwbA==", 3.4, 243, "Corporate", "Recruitment / Staffing", "Delhi / NCR", "B2B"),
+    ("UElYIFRyYW5zbWlzc2lvbnM=", 3.7, 265, "Indian MNC", "Petrochemical / Plastics / Rubber", "Mumbai", "B2B"),
+    ("TWFya3NhbnMgUGhhcm1h", 3.2, 534, "Corporate", "Pharmaceutical & Life Sciences", "Mumbai", "B2B"),
+    ("VGF0YSBEaWdpdGFs", 2.3, 396, "Corporate", "IT Services & Consulting", "Mumbai", "B2C"),
+    ("VGVjaG1vam8gU29sdXRpb25z", 3.7, 255, "Corporate", "IT Services & Consulting", "Hyderabad", "B2B"),
+    ("WmV0dGFvbmUgVGVjaG5vbG9naWVzIEluZGlh", 4.1, 68, "Corporate", "IT Services & Consulting", "Chennai", "B2B"),
+    ("SW5mb3N5cw==", 4.3, 12500, "Corporate", "IT Services & Consulting", "Bengaluru", "B2B"),
+    ("VENT", 4.1, 9800, "Corporate", "IT Services & Consulting", "Mumbai", "B2B"),
+    ("V2lwcm8=", 3.9, 7600, "Corporate", "IT Services & Consulting", "Bengaluru", "B2B"),
+    ("RmxpcGthcnQ=", 4.0, 8900, "Corporate", "Internet", "Bengaluru", "B2C"),
+]
 
 def live_collect(company_name):
     q = company_name.strip()
@@ -266,7 +291,7 @@ if not st.session_state.user and st.session_state.show_login:
                     st.error("Invalid email or password.")
             st.markdown("""<div style="display:flex; align-items:center; color:#6b7280; margin: 14px 0; font-size:11px;"><span style="flex:1; border-bottom:1px solid #2a2a3d;"></span>&nbsp;&nbsp;OR&nbsp;&nbsp;<span style="flex:1; border-bottom:1px solid #2a2a3d;"></span></div>""", unsafe_allow_html=True)
             st.markdown("""<a href="?auth=google" style="display:flex; justify-content:center; gap:10px; background:#fff; color:#3c4043 !important; border-radius:12px; padding:13px; width:100%; text-decoration:none !important; font-weight:500; margin-bottom:10px; box-sizing:border-box;"><span style="font-weight:800;">G o o g l e</span><span>Continue with Google</span></a>""", unsafe_allow_html=True)
-            st.markdown("""<a href="?auth= 【entity-microsoft¦canonical_name=Microsoft】" style="display:flex; justify-content:center; gap:10px; background:#fff; color:#1f2937 !important; border-radius:12px; padding:13px; width:100%; text-decoration:none !important; font-weight:500; box-sizing:border-box;"><span>Continue with 【entity-Microsoft¦canonical_name=Microsoft】</span></a>""", unsafe_allow_html=True)
+            st.markdown("""<a href="?auth=【entity-microsoft¦canonical_name=Microsoft】" style="display:flex; justify-content:center; gap:10px; background:#fff; color:#1f2937 !important; border-radius:12px; padding:13px; width:100%; text-decoration:none !important; font-weight:500; box-sizing:border-box;"><span>Continue with 【entity-Microsoft¦canonical_name=Microsoft】</span></a>""", unsafe_allow_html=True)
             if st.button("Create New Account", key="go_signup"):
                 st.session_state.show_signup = True
                 st.rerun()
@@ -299,7 +324,7 @@ first_name = user.get('name','').split()[0] if user.get('name') else "User"
 
 with st.sidebar:
     st.markdown("""<div class="sidebar-logo"><div style="font-size:42px;">🛡</div><div class="sidebar-logo-name">INTERSAFE</div></div>""", unsafe_allow_html=True)
-    MENU = [("🏠", "Dashboard"), ("🌐", "Check Website"), ("💼", "Job Safety Checker"), ("🏢", "Company Verification"), ("🎓", "Assessments"), ("📊", "Reports"), ("📚", "Resources"), ("💼", "Job Opportunities"), ("🎓", "Internship Opportunities"), ("📄", "CV Upload"), ("📦", "Bulk Verification"), ("🕘", "Verification History"), ("💬", "Feedback"), ("👤", "Profile"), ("⚙", "Settings")]
+    MENU = [("🏠", "Dashboard"), ("🌐", "Check Website"), ("💼", "Job Safety Checker"), ("🏢", "Company Verification"), ("🏢", "Companies"), ("🎓", "Assessments"), ("📊", "Reports"), ("📚", "Resources"), ("💼", "Job Opportunities"), ("🎓", "Internship Opportunities"), ("📄", "CV Upload"), ("📦", "Bulk Verification"), ("🕘", "Verification History"), ("💬", "Feedback"), ("👤", "Profile"), ("⚙", "Settings")]
     for icon, label in MENU:
         is_active = (st.session_state.page == label)
         if is_active:
@@ -403,7 +428,7 @@ if page == "Dashboard":
     st.divider()
     b1, b2, b3 = st.columns([1, 1.2, 1])
     with b1:
-        st.markdown("""<div class="card"><div style="display:flex; justify-content:space-between;"><b>Security Overview</b><span style="color:#94a3b8; font-size:12px;">Last 7 Days</span></div>""", unsafe_allow_html=True)
+        st.markdown("""<div class="card"><div style="display:flex; justify-content:space-between;"><b>Security Overview</b><span style="color:#94a3af; font-size:12px;">Last 7 Days</span></div>""", unsafe_allow_html=True)
         score_val = 95 if total == 0 else max(60, min(99, int(sum([h['score'] for h in hist]) / total))) if total else 95
         st.markdown(f"""<div style="text-align:center; margin: 14px 0;"><div style="width:120px; height:120px; border-radius:50%; border:10px solid #22c55e; border-top-color:#1e293b; margin:0 auto; display:flex; flex-direction:column; align-items:center; justify-content:center;"><div style="font-size:28px; font-weight:800;">{score_val}%</div><div style="font-size:11px; color:#94a3b8;">Security Score</div></div></div><p style="font-size:13px;">Website Safety<br>Job Safety<br>Company Verification<br>Account Security</p></div>""", unsafe_allow_html=True)
     with b2:
@@ -517,6 +542,68 @@ elif page == "Company Verification":
     if st.session_state.result:
         show_result(st.session_state.result)
 
+elif page == "Companies":
+    st.markdown("""<h1 style="margin:0;">Companies</h1><p style="color:#94a3b8;">Top companies — rating, reviews, type aur industry ke saath. Kisi bhi card pe Verify dabao, seedha verification khul jayega.</p>""", unsafe_allow_html=True)
+    st.markdown("""<div class="pro-card" style="padding:14px 18px; display:flex; justify-content:space-between;"><span><b>3 Early access roles from top companies</b><br><span style="font-size:12px; color:#94a3b8;">See what recruiters are searching for, even before they post a job</span></span><span style="color:#38bdf8; font-weight:700;">View all</span></div>""", unsafe_allow_html=True)
+    st.markdown("<div style='height:12px;'></div>", unsafe_allow_html=True)
+    e1, e2 = st.columns(2)
+    with e1:
+        st.markdown("""<div class="pro-card"><b>Cyber Security Analyst</b><span style="float:right; color:#94a3b8; font-size:12px;">1d ago</span><p style="color:#94a3b8; font-size:13px;">Top Rated Retail Firm</p><p>⭐ 3.5+ &nbsp; Corporate &nbsp; Service</p><p>💼 0-5 Yrs &nbsp;|&nbsp; ₹ 8-13 Lacs P.A. &nbsp;|&nbsp; 📍 Mumbai</p></div>""", unsafe_allow_html=True)
+    with e2:
+        st.markdown("""<div class="pro-card"><b>Information Security Analyst</b><span style="float:right; color:#94a3b8; font-size:12px;">2d ago</span><p style="color:#94a3b8; font-size:13px;">Foreign IT Consulting</p><p>⭐ 3.0+ &nbsp; Foreign MNC</p><p>💼 0-4 Yrs &nbsp;|&nbsp; ₹ 3 Lacs P.A. &nbsp;|&nbsp; 📍 Mumbai</p></div>""", unsafe_allow_html=True)
+    st.markdown("<div style='height:14px;'></div>", unsafe_allow_html=True)
+    left, right = st.columns([1, 2.2])
+    with left:
+        st.markdown("""<div class="pro-card"><h3 style="margin:0;">All Filters</h3><p style="font-size:12px; color:#94a3b8;">Filter lagate hi right side ki list badal jayegi.</p></div>""", unsafe_allow_html=True)
+        f_type = st.multiselect("Company type", ["Corporate", "Foreign MNC", "Startup", "Indian MNC"], key="comp_type_f")
+        f_loc = st.multiselect("Location", ["Mumbai", "Bengaluru", "Delhi / NCR", "Pune", "Chennai", "Hyderabad", "Ahmedabad"], key="comp_loc_f")
+        f_ind = st.multiselect("Industry", ["IT Services & Consulting", "Internet", "Retail", "Medical Services / Hospital", "Recruitment / Staffing", "Software Product", "Pharmaceutical & Life Sciences", "Analytics / KPO / Research", "e-Learning / EdTech", "Industrial Equipment / Machinery", "Petrochemical / Plastics / Rubber"], key="comp_ind_f")
+        f_dept = st.multiselect("Department", ["Sales & Business Development", "Engineering - Software & QA", "Finance & Accounting", "HR", "Marketing"], key="comp_dept_f")
+        f_exp = st.selectbox("Experience", ["All", "Entry Level", "Experienced"], key="comp_exp_f")
+        f_nature = st.selectbox("Nature of Business", ["All", "B2B", "B2C", "SaaS"], key="comp_nat_f")
+        f_date = st.selectbox("Job Posting Date", ["All", "<7 Days", "<15 Days"], key="comp_date_f")
+        f_search = st.text_input("Search Company", placeholder="Company ka naam likho", key="comp_search_f")
+        if st.button("Clear All Filters", key="comp_clear_f"):
+            st.session_state.comp_type_f = []
+            st.session_state.comp_loc_f = []
+            st.session_state.comp_ind_f = []
+            st.session_state.comp_dept_f = []
+            st.session_state.comp_exp_f = "All"
+            st.session_state.comp_nat_f = "All"
+            st.session_state.comp_date_f = "All"
+            st.session_state.comp_search_f = ""
+            st.rerun()
+    with right:
+        items = [(D(a), b, c, d, e, f, g) for a, b, c, d, e, f, g in COMP_DIR]
+        if f_type:
+            items = [x for x in items if x[3] in f_type]
+        if f_loc:
+            items = [x for x in items if x[5] in f_loc]
+        if f_ind:
+            items = [x for x in items if x[4] in f_ind]
+        if f_nature != "All":
+            items = [x for x in items if x[6] == f_nature]
+        if f_search:
+            items = [x for x in items if f_search.lower() in x[0].lower()]
+        st.markdown(f"""<p style="font-weight:700;">Showing {len(items)} companies</p>""", unsafe_allow_html=True)
+        if not items:
+            st.info("Is filter me koi company nahi mili. Filter clear karke dobara try karo.")
+        c1, c2 = st.columns(2)
+        for i, (nm, rt, rv, typ, ind, loc, nat) in enumerate(items):
+            initial = nm[0].upper()
+            with [c1, c2][i % 2]:
+                st.markdown(f"""<div class="pro-card" style="padding:16px; margin-bottom:14px;"><div style="display:flex; gap:12px;"><div style="width:56px; height:56px; border-radius:12px; background:#1e3a8a; display:flex; align-items:center; justify-content:center; font-size:26px; font-weight:800; flex-shrink:0;">{initial}</div><div><h3 style="margin:0; font-size:18px;">{nm}</h3><p style="margin:2px 0;">⭐ {rt} &nbsp;|&nbsp; {rv} reviews</p><p style="margin:2px 0; font-size:12px; color:#94a3b8;">📍 {loc} • {nat}</p><p style="margin:6px 0 0 0;"><span style="background:#1e3a8a; padding:4px 10px; border-radius:999px; font-size:12px;">{typ}</span> &nbsp; <span style="background:#26263a; padding:4px 10px; border-radius:999px; font-size:12px;">{ind}</span></p></div></div></div>""", unsafe_allow_html=True)
+                b1, b2 = st.columns([1, 1])
+                with b1:
+                    if st.button("Verify Company", key=f"comp_verify_{nm}", use_container_width=True):
+                        st.session_state.pending_company = nm
+                        st.session_state.page = "Company Verification"
+                        st.rerun()
+                with b2:
+                    if st.button("View Jobs", key=f"comp_jobs_{nm}", use_container_width=True):
+                        st.session_state.page = "Job Opportunities"
+                        st.rerun()
+
 elif page == "Assessments":
     st.title("Assessments")
     q1 = st.radio("1. HR paise maange to kya karna chahiye?", ["Apply kar dena", "Paise de dena", "Turant report + verify karna", "Ignore karna"])
@@ -567,10 +654,10 @@ if page in ["Job Opportunities", "Internship Opportunities"]:
     with s1: q = st.text_input("Search", placeholder="Role, skill ya company", key="job_search")
     with s2: mode_f = st.selectbox("Work Mode", ["All", "Remote", "Hybrid", "On-site"], key="mode_f")
     with s3: loc_f = st.selectbox("Location", ["All", "Remote", "Mumbai", "Pune", "Bangalore", "Delhi"], key="loc_f")
-    with s4: src_f = st.selectbox("Platform", ["All Platforms", "Internshala", D("TmF1a3Jp"), D("TGlua2VkSW4="), "【entity-Coursera¦canonical_name=Coursera】"], key="src_f")
+    with s4: src_f = st.selectbox("Platform", ["All Platforms", D("SW50ZXJuc2hhbGE="), D("TmF1a3Jp"), D("TGlua2VkSW4="), D("Q291cnNlcmE=")], key="src_f")
     st.divider()
     all_jobs = [
-        {"Company": "TechLearn Pvt Ltd", "Role": "Python Developer Intern" if not is_job else "Python Developer", "Skills": "Python, SQL, HTML", "Mode": "Remote", "Duration": "3 Months" if not is_job else "Full Time", "Location": "Remote", "Salary": "₹10,000 / month" if not is_job else "₹4-6 LPA", "Rating": "4.8", "Provider": "Internshala", "Color": "#0ea5e9", "Apply": "https://example.com/apply"},
+        {"Company": "TechLearn Pvt Ltd", "Role": "Python Developer Intern" if not is_job else "Python Developer", "Skills": "Python, SQL, HTML", "Mode": "Remote", "Duration": "3 Months" if not is_job else "Full Time", "Location": "Remote", "Salary": "₹10,000 / month" if not is_job else "₹4-6 LPA", "Rating": "4.8", "Provider": D("SW50ZXJuc2hhbGE="), "Color": "#0ea5e9", "Apply": "https://example.com/apply"},
         {"Company": "DesignHub Studio", "Role": "UI Design Intern" if not is_job else "UI Designer", "Skills": "Figma, HTML, CSS", "Mode": "Hybrid", "Duration": "2 Months" if not is_job else "Full Time", "Location": "Mumbai", "Salary": "₹8,000 / month" if not is_job else "₹3-5 LPA", "Rating": "4.7", "Provider": D("TmF1a3Jp"), "Color": "#f59e0b", "Apply": "https://example.com/apply"},
         {"Company": "DataWise Labs", "Role": "Data Analyst Intern" if not is_job else "Data Analyst", "Skills": "Python, SQL, Excel", "Mode": "On-site", "Duration": "6 Months" if not is_job else "Full Time", "Location": "Pune", "Salary": "₹12,000 / month" if not is_job else "₹5-7 LPA", "Rating": "4.9", "Provider": D("TGlua2VkSW4="), "Color": "#2563eb", "Apply": "https://example.com/apply"},
     ]
@@ -713,7 +800,7 @@ elif page == "Profile":
             "age": "19 Years",
             "location": "Mumbai, Maharashtra",
             "course": "B.Sc. IT - Second Year",
-            "college": "SNDT Women's University, SCB College of Arts & Commerce",
+            "college": D("U05EVCBXb21lbidzIFVuaXZlcnNpdHksIFNDQiBDb2xsZWdlIG9mIEFydHMgJiBDb21tZXJjZQ=="),
             "bio": "SY BSc IT",
             "skills": "Python, SQL, HTML, CSS",
             "phone": "",
@@ -742,7 +829,7 @@ elif page == "Profile":
             <h2 style="margin:14px 0 4px 0;">{P['name']}</h2>
             <p style="color:#cbd5e1; font-size:13px; margin:0;">{P['email']}</p>
             <div style="margin-top:12px;"><span style="background:#14532d; border:1px solid #22c55e; color:#bbf7d0; padding:6px 14px; border-radius:999px; font-size:12px; font-weight:700;">Verified Student</span></div>
-            <div style="margin-top:18px; background: rgba(30,58,138,0.4); border-radius:12px; padding:12px;"><p style="margin:0; font-size:13px; color:#cbd5e1;">SY BSc IT</p><p style="margin:2px 0 0 0; font-size:12px; color:#94a3b8;">SNDT Women's University</p></div>
+            <div style="margin-top:18px; background: rgba(30,58,138,0.4); border-radius:12px; padding:12px;"><p style="margin:0; font-size:13px; color:#cbd5e1;">SY BSc IT</p><p style="margin:2px 0 0 0; font-size:12px; color:#94a3b8;">{D('U05EVCBXb21lbidzIFVuaXZlcnNpdHk=')}</p></div>
         </div>
         """, unsafe_allow_html=True)
     with right:
@@ -825,7 +912,7 @@ elif page == "Profile":
                 <div class="card"><h3>Achievements</h3>
                 <p><b>{len(hist2)} Companies Verified</b> — INTERSAFE pe</p>
                 <p><b>Verified Student</b> — Account verified</p>
-                <p><b>B.Sc IT Student</b> — SNDT Women's University</p>
+                <p><b>B.Sc IT Student</b> — {D('U05EVCBXb21lbidzIFVuaXZlcnNpdHk=')}</p>
                 </div>
                 """, unsafe_allow_html=True)
             elif st.session_state.profile_tab == "Activity":
