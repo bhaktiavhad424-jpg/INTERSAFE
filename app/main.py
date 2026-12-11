@@ -60,6 +60,15 @@ JOB_DATA = [
     {"Company": "FinCare Accounts", "Role": "Accountant", "Skills": "Tally, Excel, Accounts", "Mode": "On-site", "Duration": "Full Time", "Location": "Ahmedabad", "Salary": "2-3 LPA", "SalaryBand": "10000-20000", "Rating": "4.1", "Provider": "Portal A", "Color": "#14b8a6", "Exp": "1-3 Yr", "Nature": "B2B", "DateDays": 20, "Dept": "Finance & Accounting"},
 ]
 
+# 5TH FEATURE - Recommended jobs like screenshot
+REC_JOBS = [
+    {"Title": "Security Associate - AI & Cyber", "Company": "TSUR Consultancy Services (UK) LTD", "Exp": "0-2 Yrs", "Salary": "2.5-3.5 Lacs PA", "Loc": "Hybrid - Chennai, Tamil Nadu", "Desc": "This is a rare and exciting opportunity for Freshers to join as AI & Cyber Security Associate. Training + live projects.", "Skills": "Oscp • IT risk • Hacking • Cloud computing • Communication skills • Ccsp", "Women": True, "Days": "2 Days Ago", "Initial": "T", "Match": "Recommended", "Color": "#e9d5ff"},
+    {"Title": "Cyber Security Specialist", "Company": "Bonzer Business Solutions (BBS)", "Exp": "0-1 Yrs", "Salary": "3-3.5 Lacs PA", "Loc": "Mumbai (All Areas)", "Desc": "Monitor networks, systems, and applications to identify potential security threats and vulnerabilities.", "Skills": "Information security • Cyber • Security • Cyber Security • IT security", "Women": False, "Days": "2 Days Ago", "Initial": "B", "Match": "You might like", "Color": "#fecaca"},
+    {"Title": "SOC Analyst - Fresher", "Company": "SecureNet India Pvt Ltd", "Exp": "0-1 Yrs", "Salary": "3-4 Lacs PA", "Loc": "Mumbai, Pune", "Desc": "Monitor security alerts, investigate incidents and escalate threats in a 24x7 SOC environment. Fresher friendly.", "Skills": "SIEM • Networking • Cyber Security • Python • Incident Response", "Women": True, "Days": "1 Day Ago", "Initial": "S", "Match": "You might like", "Color": "#bfdbfe"},
+    {"Title": "Python Developer - Fresher", "Company": "TechLearn Pvt Ltd", "Exp": "0-1 Yrs", "Salary": "4-6 Lacs PA", "Loc": "Remote", "Desc": "Build web apps with Python, SQL and HTML. Work on live INTERSAFE type projects with mentorship.", "Skills": "Python • SQL • HTML • CSS • Streamlit", "Women": False, "Days": "3 Days Ago", "Initial": "T", "Match": "You might like", "Color": "#bbf7d0"},
+    {"Title": "IT Support - Cyber Security", "Company": "HelpDesk Solutions", "Exp": "0-2 Yrs", "Salary": "2.5-3 Lacs PA", "Loc": "Mumbai (All Areas)", "Desc": "Provide IT support, handle security tickets and help users with safe browsing and account security.", "Skills": "IT Support • Networking • Cyber Security • Communication", "Women": True, "Days": "4 Days Ago", "Initial": "H", "Match": "You might like", "Color": "#fde68a"},
+]
+
 def live_collect(company_name):
     q = company_name.strip()
     q_low = q.lower()
@@ -196,6 +205,20 @@ if "login_mode" not in st.session_state:
     st.session_state.login_mode = "User Login"
 if "show_signup" not in st.session_state:
     st.session_state.show_signup = False
+if "rec_tab" not in st.session_state:
+    st.session_state.rec_tab = "Recommended"
+if "selected_jobs" not in st.session_state:
+    st.session_state.selected_jobs = []
+if "hidden_jobs" not in st.session_state:
+    st.session_state.hidden_jobs = []
+if "saved_jobs" not in st.session_state:
+    st.session_state.saved_jobs = []
+if "pref_role" not in st.session_state:
+    st.session_state.pref_role = ""
+if "pref_loc" not in st.session_state:
+    st.session_state.pref_loc = "Mumbai"
+if "pref_sal" not in st.session_state:
+    st.session_state.pref_sal = "50,000"
 
 st.markdown("""
 <style>
@@ -231,7 +254,9 @@ div[data-testid="stSidebar"] button:hover { background: #1e293b !important; colo
 .dash-kpi-purple { background: linear-gradient(135deg, #4c1d95, #a855f7); border-radius: 14px; padding: 16px; }
 .dash-kpi-orange { background: linear-gradient(135deg, #9a3412, #f59e0b); border-radius: 14px; padding: 16px; }
 .dash-hero { background: linear-gradient(90deg, #0f172a, #1e3a8a, #0f172a); border: 1px solid #1e40af; border-radius: 16px; padding: 20px; }
-.pill-btn { display: inline-block; border: 1px solid #475569; border-radius: 999px; padding: 6px 12px; font-size: 12px; margin: 3px; color: #e2e8f0; }
+.rec-card { background: #ffffff; border: 1px solid #e5e7eb; border-radius: 16px; padding: 20px; color: #111827; }
+.rec-card h3, .rec-card p, .rec-card span { color: #111827 !important; }
+.rec-card p { color: #4b5563 !important; }
 </style>
 """, unsafe_allow_html=True)
 
@@ -696,10 +721,107 @@ elif page == "Verification History":
 
 if page in ["Job Opportunities", "Internship Opportunities"]:
     is_job = "Job" in page
-    st.title(page)
-    st.caption("Left se filter lagao — Experience, Nature, Posting Date, Department, Salary sab kaam karega.")
-    left, right = st.columns([1, 2.2])
+    st.markdown("""<div style="display:flex; justify-content:space-between; align-items:center;"><h1 style="margin:0; font-size:28px;">Recommended jobs for you</h1><div><span style="font-size:14px; color:#94a3b8;">You can select upto 5 jobs to apply &nbsp;</span></div></div>""", unsafe_allow_html=True)
+    st.markdown("<div style='height:8px;'></div>", unsafe_allow_html=True)
+    # Top Apply bar
+    top1, top2 = st.columns([3, 1])
+    with top1:
+        st.caption(f"Selected: {len(st.session_state.selected_jobs)} / 5  •  Saved: {len(st.session_state.saved_jobs)}  •  CV Skills: Python, SQL, HTML, CSS")
+    with top2:
+        if st.button("Apply", use_container_width=True, key="rec_apply_top"):
+            if not st.session_state.selected_jobs:
+                st.warning("Pehle koi job select karo — checkbox tick karo.")
+            else:
+                st.success(f"{len(st.session_state.selected_jobs)} jobs pe apply ho gaya! {', '.join(st.session_state.selected_jobs)}")
+                st.session_state.selected_jobs = []
+                st.rerun()
+    # Tabs
+    t1, t2 = st.columns([1, 3])
+    with t1:
+        if st.button("Recommended (1)", key="rec_tab1", use_container_width=True):
+            st.session_state.rec_tab = "Recommended"
+            st.rerun()
+    with t2:
+        if st.button("You might like (15)", key="rec_tab2", use_container_width=True):
+            st.session_state.rec_tab = "You might like"
+            st.rerun()
+    st.caption(f"Showing: {st.session_state.rec_tab}  •  Based on your CV + Profile preferences")
+    st.divider()
+    left, right = st.columns([2.1, 1])
     with left:
+        show_list = [j for j in REC_JOBS if j["Match"] == st.session_state.rec_tab]
+        if st.session_state.rec_tab == "Recommended":
+            show_list = [j for j in REC_JOBS if j["Match"] == "Recommended"]
+        else:
+            show_list = [j for j in REC_JOBS if j["Match"] == "You might like"]
+        # Preference filter - if pref_role set, filter
+        if st.session_state.pref_role and st.session_state.pref_role.strip():
+            show_list = [j for j in show_list if st.session_state.pref_role.lower() in j["Title"].lower() or st.session_state.pref_role.lower() in j["Skills"].lower()] or show_list
+        for idx, j in enumerate(show_list):
+            key_base = f"{j['Title']}_{j['Company']}"
+            if key_base in st.session_state.hidden_jobs:
+                continue
+            is_sel = key_base in st.session_state.selected_jobs
+            is_saved = key_base in st.session_state.saved_jobs
+            women_tag = """<span style="border:1px solid #a855f7; color:#7c3aed; padding:3px 10px; border-radius:999px; font-size:11px; font-weight:700;">♀ Prefers women</span>""" if j["Women"] else ""
+            st.markdown(f"""<div class="rec-card" style="margin-bottom:16px;"><div style="display:flex; justify-content:space-between;"><div><h3 style="margin:0; font-size:19px;">{j['Title']}</h3><p style="margin:4px 0 0 0; font-size:14px; color:#6b7280 !important;">{j['Company']}</p></div><div style="width:48px; height:48px; background:{j['Color']}; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:24px; font-weight:800; color:#111827;">{j['Initial']}</div></div><p style="margin:12px 0 6px 0; font-size:13px;">💼 {j['Exp']} &nbsp;|&nbsp; ₹ {j['Salary']} &nbsp;|&nbsp; 📍 {j['Loc']}</p><p style="font-size:13px; line-height:1.6;">{j['Desc']}</p><p style="font-size:12px; color:#6b7280 !important;">{j['Skills']}</p><div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px;"><div>{women_tag} &nbsp; <span style="font-size:12px; color:#6b7280;">{j['Days']}</span></div><div style="font-size:13px;">{'✅ Selected' if is_sel else ''} {'🔖 Saved' if is_saved else ''}</div></div></div>""", unsafe_allow_html=True)
+            c1, c2, c3, c4 = st.columns([1, 1, 1, 1])
+            with c1:
+                if st.button("Select" if not is_sel else "Unselect", key=f"sel_{key_base}", use_container_width=True):
+                    if is_sel:
+                        st.session_state.selected_jobs.remove(key_base)
+                    else:
+                        if len(st.session_state.selected_jobs) >= 5:
+                            st.warning("Max 5 jobs select kar sakte ho!")
+                        else:
+                            st.session_state.selected_jobs.append(key_base)
+                    st.rerun()
+            with c2:
+                if st.button("Save" if not is_saved else "Saved", key=f"save_{key_base}", use_container_width=True):
+                    if is_saved:
+                        st.session_state.saved_jobs.remove(key_base)
+                    else:
+                        st.session_state.saved_jobs.append(key_base)
+                    st.rerun()
+            with c3:
+                if st.button("Hide", key=f"hide_{key_base}", use_container_width=True):
+                    st.session_state.hidden_jobs.append(key_base)
+                    if key_base in st.session_state.selected_jobs:
+                        st.session_state.selected_jobs.remove(key_base)
+                    st.rerun()
+            with c4:
+                if st.button("Verify Company", key=f"vrec_{key_base}", use_container_width=True):
+                    st.session_state.pending_company = j["Company"].split("(")[0].strip()
+                    st.session_state.page = "Company Verification"
+                    st.rerun()
+        if st.button("Show Hidden Jobs Again", key="unhide_rec"):
+            st.session_state.hidden_jobs = []
+            st.rerun()
+    with right:
+        st.markdown("""<div style="background:white; border:1px solid #e5e7eb; border-radius:16px; padding:20px; color:#111827;"><h3 style="color:#111827 !important; margin:0; font-size:19px;">Add preferences to get matching jobs</h3>""", unsafe_allow_html=True)
+        st.markdown(f"""<p style="color:#111827 !important; margin:14px 0 4px 0; font-size:14px;">Preferred job role</p>""", unsafe_allow_html=True)
+        pref_role_in = st.text_input("Preferred job role", value=st.session_state.pref_role, placeholder="e.g. Cyber Security", label_visibility="collapsed", key="pref_role_in")
+        if st.button("Add", key="pref_role_add"):
+            st.session_state.pref_role = pref_role_in
+            st.success(f"Preferred role set: {pref_role_in or 'Cyber Security'}")
+            st.rerun()
+        st.markdown(f"""<p style="color:#111827 !important; margin:14px 0 4px 0; font-size:14px;">Preferred work location ✎</p><div style="background:#f3f4f6; border-radius:999px; padding:8px 14px; display:inline-block; color:#111827; font-weight:600;">{st.session_state.pref_loc}</div>""", unsafe_allow_html=True)
+        loc_new = st.selectbox("Change location", LOC_LIST, index=LOC_LIST.index(st.session_state.pref_loc) if st.session_state.pref_loc in LOC_LIST else 1, key="pref_loc_sel", label_visibility="collapsed")
+        if st.button("Update Location", key="pref_loc_btn"):
+            st.session_state.pref_loc = loc_new
+            st.rerun()
+        st.markdown(f"""<p style="color:#111827 !important; margin:14px 0 4px 0; font-size:14px;">Preferred salary ✎</p><div style="background:#f3f4f6; border-radius:999px; padding:8px 14px; display:inline-block; color:#111827; font-weight:600;">₹ {st.session_state.pref_sal}</div>""", unsafe_allow_html=True)
+        sal_new = st.text_input("Preferred salary", value=st.session_state.pref_sal, placeholder="50,000", label_visibility="collapsed", key="pref_sal_in")
+        if st.button("Update Salary", key="pref_sal_btn"):
+            st.session_state.pref_sal = sal_new
+            st.rerun()
+        st.markdown("""<p style="color:#6b7280 !important; font-size:12px; margin-top:14px;">Ye preferences CV + Profile se aati hai. Change karte hi matching jobs badal jayenge.</p></div>""", unsafe_allow_html=True)
+        st.markdown("<div style='height:12px;'></div>", unsafe_allow_html=True)
+        st.markdown("""<div class="pro-card"><h3 style="margin:0;">Why these jobs?</h3><p style="font-size:13px; color:#cbd5e1;">Tumhari CV skills: Python, SQL, HTML, CSS<br>Location: Mumbai<br>Role: Cyber Security</p></div>""", unsafe_allow_html=True)
+    st.divider()
+    st.markdown("""<h3 style="margin:0;">All Jobs — Filters</h3><p style="color:#94a3b8; font-size:13px;">Neeche wale filters se bhi jobs filter kar sakte ho.</p>""", unsafe_allow_html=True)
+    left2, right2 = st.columns([1, 2.2])
+    with left2:
         st.markdown("""<div class="pro-card"><h3 style="margin:0;">All Filters</h3><p style="font-size:12px; color:#94a3b8;">Filter lagate hi right side ki list badal jayegi.</p></div>""", unsafe_allow_html=True)
         jf_search = st.text_input("Search", placeholder="Role, skill ya company", key="jf_search")
         jf_mode = st.multiselect("Work Mode", ["Remote", "Hybrid", "On-site"], key="jf_mode")
@@ -715,14 +837,8 @@ if page in ["Job Opportunities", "Internship Opportunities"]:
                 st.session_state[k] = [] if k != "jf_search" else ""
             st.session_state.jf_date = "All"
             st.rerun()
-    with right:
+    with right2:
         filtered = list(JOB_DATA)
-        if not is_job:
-            for j in filtered:
-                j2 = dict(j)
-                j2["Role"] = j["Role"] + " Intern"
-                j2["Duration"] = "3 Months"
-                j2["Salary"] = "10000 / month"
         if jf_search:
             filtered = [j for j in filtered if jf_search.lower() in (j["Role"] + j["Company"] + j["Skills"]).lower()]
         if jf_mode:
@@ -767,7 +883,7 @@ if page in ["Job Opportunities", "Internship Opportunities"]:
 
 elif page == "CV Upload":
     st.title("CV Upload & Skill Matching")
-    st.info("Agar PDF se text nahi nikle to neeche 'CV Text Paste Karo' me apna CV ka text paste kar do - 100% chalega.")
+    st.info("CV upload karne ke baad Job Opportunities me tumhe Recommended jobs dikhenge — bilkul screenshot jaisa.")
     up = st.file_uploader("Upload CV (PDF / DOCX / TXT)", type=["pdf", "docx", "txt"])
     job_skills = st.text_input("Job Required Skills (comma se)", value="Python, SQL, HTML")
     txt = ""
@@ -842,6 +958,7 @@ elif page == "CV Upload":
         found = [s for s in all_skills if s.lower() in txt_low]
         if found:
             st.success(f"Detected Skills: {', '.join(found)}")
+            st.session_state.profile_skills = ", ".join(found)
         else:
             st.error("Detected Skills: Koi skill detect nahi hui")
         req = [s.strip() for s in job_skills.split(",") if s.strip()]
@@ -850,6 +967,9 @@ elif page == "CV Upload":
         match = int(len([r for r in rows if "Matched" in r["Status"]]) / len(rows) * 100) if rows else 0
         st.progress(match / 100)
         st.metric("Skill Match", f"{match}%")
+        if st.button("See Recommended Jobs For Me", use_container_width=True):
+            st.session_state.page = "Job Opportunities"
+            st.rerun()
     elif up:
         st.error("CV se text nahi mila. Neeche wale box me apna CV text paste kar do.")
 
@@ -975,6 +1095,8 @@ elif page == "Profile":
             e_gen = st.selectbox("Gender *", ["", "Male", "Female", "Transgender"], index=["", "Male", "Female", "Transgender"].index(P.get('gender','')) if P.get('gender','') in ["", "Male", "Female", "Transgender"] else 0, key="pref_gender")
             if st.button("Submit Preferences", use_container_width=True, key="submit_pref"):
                 st.session_state.profile_data.update({"headline": e_head, "pref_locations": e_locs, "pref_salary": e_sal, "gender": e_gen})
+                st.session_state.pref_loc = e_locs[0] if e_locs else "Mumbai"
+                st.session_state.pref_sal = e_sal or "50,000"
                 st.session_state.show_pref = False
                 st.session_state.edit_profile = False
                 st.success("Preferences save ho gayi! Profile % badh gaya.")
