@@ -467,19 +467,33 @@ elif page == "Check Website":
         show_result(st.session_state.result)
 
 elif page == "Job Safety Checker":
-    st.title("Job Safety Checker")
-    st.caption("Job offer aaya hai? Company + Role daalo, hum batayenge safe hai ya scam.")
-    job_source = st.selectbox("Job Kaha Se Mila? (Job Source)", ["Naukri.com", "Job Hai App", "【entity-Indeed¦canonical_name=Indeed】", "LinkedIn", "【entity-WhatsApp¦canonical_name=WhatsApp】 / Telegram", "【entity-Instagram¦canonical_name=Instagram】 / 【entity-Facebook¦canonical_name=Facebook】", "Company Website", "Other / Pata Nahi"], index=0)
-    jc = st.text_input("Company Name", placeholder="Company naam")
-    jr = st.text_input("Job Role", placeholder="e.g. Data Entry, Work From Home")
-    jsal = st.text_input("Salary Offer (optional)", placeholder="e.g. 50,000 per month")
-    if st.button("Check Job Safety", use_container_width=True):
-        if not jc.strip():
-            st.warning("Company naam likho.")
-        else:
-            if jsal and any(x in jsal for x in ["1,00,000", "100000", "200000"]):
-                st.warning("⚠ Bahut zyada salary offer — aksar scam me aisa hota hai. Company ko pehle verify karo.")
-            verify_flow(jc.strip(), "", job_source, jr, jsal)
+    st.markdown("""<div style="display:flex; gap:14px; align-items:flex-start;"><div style="font-size:42px;">💼</div><div><h1 style="margin:0; font-size:32px;">Job Safety Checker</h1><p style="color:#94a3b8; font-size:14px; margin:4px 0 0 0;">Job offer real hai ya scam? 10 second me verify karo — paise dene se pehle.</p></div></div>""", unsafe_allow_html=True)
+    st.divider()
+    left, right = st.columns([1.4, 1])
+    with left:
+        st.markdown("""<div class="card"><p style="font-size:12px; letter-spacing:1px; color:#38bdf8; font-weight:700; margin:0;">STEP 1 — JOB DETAILS</p><h3 style="margin:6px 0 14px 0;">Job Offer Details</h3></div>""", unsafe_allow_html=True)
+        job_source = st.selectbox("Job Kaha Se Mila? *", [" Naukri.com", "Job Hai App", " Indeed", "LinkedIn", " WhatsApp / Telegram", " Instagram / Facebook", "Company Website", "Other / Pata Nahi"], index=0, help="Jaha se offer aaya hai, wahi select karo.")
+        jc = st.text_input("Company Name *", placeholder="e.g. 【entity-Infosys¦canonical_name=Infosys】, TCS, TechLearn Pvt Ltd")
+        jr = st.text_input("Job Role *", placeholder="e.g. Data Entry, Customer Support, Work From Home")
+        c1, c2 = st.columns(2)
+        with c1:
+            jsal = st.text_input("Salary Offer (Optional)", placeholder="e.g. 25000")
+        with c2:
+            job_type = st.selectbox("Job Type", ["Full Time", "Part Time", "Work From Home", "Internship"])
+        st.markdown("<div style='height:10px;'></div>", unsafe_allow_html=True)
+        if st.button("🔍  Check Job Safety  →", use_container_width=True):
+            if not jc.strip():
+                st.warning("Company naam likho.")
+            elif not jr.strip():
+                st.warning("Job Role likho.")
+            else:
+                if jsal and any(x in jsal for x in ["1,00,000", "100000", "200000"]):
+                    st.warning("Bahut zyada salary offer — aksar scam me aisa hota hai.")
+                verify_flow(jc.strip(), "", job_source, jr, jsal)
+        st.caption("Tip: Koi bhi company joining ke liye paise nahi maangti.")
+    with right:
+        st.markdown("""<div class="card" style="background: linear-gradient(180deg, #0f172a, #1e3a8a);"><h3 style="margin:0;">Kaise Check Hota Hai?</h3><p style="font-size:13px; color:#cbd5e1; line-height:1.7;"><br>✅ 1. Company ko internet pe verify karte hai<br>✅ 2. Official website + Wikipedia check karte hai<br>✅ 3. Job Source ka risk dekhte hai<br>✅ 4. Salary + Role ka scam pattern dekhte hai<br><br><b>Result milega:</b><br>🟢 Safe Signs &nbsp; 🟡 Needs Checking &nbsp; 🔴 High Risk</p></div>""", unsafe_allow_html=True)
+        st.markdown("""<div class="card" style="margin-top:12px; border-left:4px solid #ef4444;"><b>⚠ Red Flag:</b><p style="font-size:13px; color:#cbd5e1; margin:6px 0 0 0;">Agar HR paise, OTP, ya bank details maange — turant ruk jao. Wo 100% scam hai.</p></div>""", unsafe_allow_html=True)
     st.divider()
     if st.session_state.result:
         show_result(st.session_state.result)
