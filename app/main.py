@@ -290,7 +290,7 @@ if not st.session_state.user and st.session_state.show_login:
                     st.error("Invalid email or password.")
             st.markdown("""<div style="display:flex; align-items:center; color:#6b7280; margin: 14px 0; font-size:11px;"><span style="flex:1; border-bottom:1px solid #2a2a3d;"></span>&nbsp;&nbsp;OR&nbsp;&nbsp;<span style="flex:1; border-bottom:1px solid #2a2a3d;"></span></div>""", unsafe_allow_html=True)
             st.markdown("""<a href="?auth=google" style="display:flex; justify-content:center; gap:10px; background:#fff; color:#3c4043 !important; border-radius:12px; padding:13px; width:100%; text-decoration:none !important; font-weight:500; margin-bottom:10px; box-sizing:border-box;"><span style="font-weight:800;">G o o g l e</span><span>Continue with Google</span></a>""", unsafe_allow_html=True)
-            st.markdown("""<a href="?auth=【entity-microsoft¦canonical_name=Microsoft】" style="display:flex; justify-content:center; gap:10px; background:#fff; color:#1f2937 !important; border-radius:12px; padding:13px; width:100%; text-decoration:none !important; font-weight:500; box-sizing:border-box;"><span>🟦🟩🟥🟨</span><span>Continue with 【entity-Microsoft¦canonical_name=Microsoft】</span></a>""", unsafe_allow_html=True)
+            st.markdown("""<a href="?auth= 【entity-microsoft¦canonical_name=Microsoft】" style="display:flex; justify-content:center; gap:10px; background:#fff; color:#1f2937 !important; border-radius:12px; padding:13px; width:100%; text-decoration:none !important; font-weight:500; box-sizing:border-box;"><span>🟦🟩🟥🟨</span><span>Continue with 【entity-Microsoft¦canonical_name=Microsoft】</span></a>""", unsafe_allow_html=True)
             if st.button("Create New Account", key="go_signup"):
                 st.session_state.show_signup = True
                 st.rerun()
@@ -469,7 +469,7 @@ elif page == "Check Website":
 elif page == "Job Safety Checker":
     st.title("Job Safety Checker")
     st.caption("Job offer aaya hai? Company + Role daalo, hum batayenge safe hai ya scam.")
-    job_source = st.selectbox("Job Kaha Se Mila? (Job Source)", ["Naukri.com", "Job Hai App", "Indeed", "LinkedIn", "WhatsApp / Telegram", "Instagram / Facebook", "Company Website", "Other / Pata Nahi"], index=0)
+    job_source = st.selectbox("Job Kaha Se Mila? (Job Source)", ["Naukri.com", "Job Hai App", "【entity-Indeed¦canonical_name=Indeed】", "LinkedIn", "【entity-WhatsApp¦canonical_name=WhatsApp】 / Telegram", "【entity-Instagram¦canonical_name=Instagram】 / 【entity-Facebook¦canonical_name=Facebook】", "Company Website", "Other / Pata Nahi"], index=0)
     jc = st.text_input("Company Name", placeholder="Company naam")
     jr = st.text_input("Job Role", placeholder="e.g. Data Entry, Work From Home")
     jsal = st.text_input("Salary Offer (optional)", placeholder="e.g. 50,000 per month")
@@ -611,11 +611,104 @@ elif page == "CV Upload":
             if up.name.endswith(".pdf"):
                 try:
                     import fitz
-                    doc = fitz.open(stream=up.getvalue(), filetype="pdf")
+                    pdf_bytes = up.getvalue()
+                    doc = fitz.open(stream=pdf_bytes, filetype="pdf")
                     txt = " ".join([p.get_text() for p in doc])
                 except Exception:
                     txt = ""
             if up.name.endswith(".docx"):
                 try:
                     import docx
-                    d = docx.Document(io.BytesIO(up.get
+                    bio = io.BytesIO(up.getvalue())
+                    d = docx.Document(bio)
+                    txt = " ".join([p.text for p in d.paragraphs])
+                except Exception:
+                    txt = ""
+        except Exception:
+            txt = ""
+        all_skills = ["Python", "Java", "SQL", "React", "HTML", "CSS", " Figma", "Excel", "JavaScript", "C++", "SEO", "Communication"]
+        found = [s for s in all_skills if s.lower() in txt.lower()]
+        st.success(f"Detected Skills: {', '.join(found) if found else 'Koi skill detect nahi hui'}")
+        req = [s.strip() for s in job_skills.split(",") if s.strip()]
+        rows = []
+        for r in req:
+            ok = r.lower() in [f.lower() for f in found]
+            rows.append({"Required Skill": r, "Status": "Matched" if ok else "Missing"})
+        st.dataframe(pd.DataFrame(rows), use_container_width=True, hide_index=True)
+        match = int(len([r for r in rows if r["Status"] == "Matched"]) / len(rows) * 100) if rows else 0
+        st.progress(match / 100)
+        st.metric("Skill Match", f"{match}%")
+
+elif page == "Bulk Verification":
+    st.title("Bulk Verification")
+    st.download_button("Download Sample CSV", "Company Name,Website\nSample Tech,https://example.com\n", file_name="sample.csv")
+    f = st.file_uploader("Upload CSV", type=["csv"])
+    if f:
+        df = pd.read_csv(f)
+        st.dataframe(df, use_container_width=True)
+        if st.button("Verify All"):
+            out = []
+            for _, row in df.iterrows():
+                comp = str(row.iloc[0])
+                web = str(row.iloc[1]) if len(row) > 1 else ""
+                res = analyze(comp, web)
+                save_history(res)
+                out.append({"Company": comp, "Website": web, "Score": res["score"], "Ghost": res["ghost"], "Verdict": res["verdict"]})
+            odf = pd.DataFrame(out)
+            st.dataframe(odf, use_container_width=True)
+            st.download_button("Download Results CSV", odf.to_csv(index=False), file_name="bulk_results.csv")
+
+elif page == "Feedback":
+    st.title("Feedback")
+    comp2 = st.text_input("Company Name", key="fb_comp")
+    typ = st.selectbox("Type", ["Incorrect Safe Result", "Incorrect High Risk Result", "Incorrect Company Information", "Other"])
+    msg = st.text_area("Detail")
+    if st.button("Submit Feedback"):
+        c = db()
+        c.execute("INSERT INTO feedback (user_email,company,type,message,created_at) VALUES (?,?,?,?,?)", (user_email, comp2, typ, msg, datetime.now().strftime("%Y-%m-%d %H:%M")))
+        c.commit()
+        c.close()
+        st.success("Feedback save ho gaya.")
+
+elif page == "Profile":
+    hist = get_history()
+    st.title("My Profile")
+    initial = user.get('name','U')[0].upper() if user.get('name') else "U"
+    st.markdown(f"""<div class="card"><div style="display:flex; gap:18px; align-items:center;"><div class="profile-avatar">{initial}</div><div><h2 style="margin:0;">{user.get('name','')}</h2><p style="color:#9ca3af;">{user.get('email','')}</p><span class="badge badge-green">Verified Student</span></div></div></div>""", unsafe_allow_html=True)
+    st.divider()
+    new_name = st.text_input("Full Name", value=user.get('name',''))
+    new_skills = st.text_input("My Skills (comma se)", value=st.session_state.profile_skills)
+    if st.button("Save Profile"):
+        c = db()
+        c.execute("UPDATE users SET name=? WHERE email=?", (new_name, user_email))
+        c.commit()
+        c.close()
+        st.session_state.user["name"] = new_name
+        st.session_state.profile_skills = new_skills
+        st.success("Profile update ho gaya!")
+        st.rerun()
+
+elif page == "Settings":
+    st.title("Settings")
+    npw = st.text_input("New Password", type="password")
+    cpw = st.text_input("Confirm New Password", type="password")
+    if st.button("Change Password"):
+        if not npw or npw != cpw:
+            st.error("Password match nahi ho raha.")
+        else:
+            c = db()
+            c.execute("UPDATE users SET password_hash=? WHERE email=?", (hash_pw(npw), user_email))
+            c.commit()
+            c.close()
+            st.success("Password change ho gaya.")
+    st.divider()
+    st.subheader("Notifications")
+    st.toggle("Verification alerts", value=st.session_state.notif)
+    st.toggle("New job / internship alerts", value=True)
+    st.divider()
+    st.subheader("About & Help")
+    st.write("Version: 2.4.1 • Help Center • Privacy Policy • Terms • Contact Support")
+    if st.button("Logout", key="settings_logout"):
+        st.session_state.user = None
+        st.session_state.show_login = False
+        st.rerun()
