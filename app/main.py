@@ -12,7 +12,6 @@ if str(APP_DIR) not in sys.path:
 st.set_page_config(page_title="INTERSAFE", page_icon="🛡", layout="wide", initial_sidebar_state="expanded")
 DB = Path(__file__).resolve().parent / "intersafe.db"
 
-# ---------- LIVE CRAWLER - NO DATABASE ----------
 def live_collect(company_name):
     q = company_name.strip()
     q_low = q.lower()
@@ -96,7 +95,7 @@ def analyze(company, website="", job_source="【entity-Naukri.com¦canonical_nam
         score = 65
     else:
         score = 50
-    if job_source in ["【entity-WhatsApp¦canonical_name=WhatsApp】 / Telegram", "【entity-Instagram¦canonical_name=Instagram】 / Facebook"]:
+    if job_source in ["【entity-WhatsApp¦canonical_name=WhatsApp】 / Telegram", "【entity-Instagram¦canonical_name=Instagram】 / 【entity-Facebook¦canonical_name=Facebook】"]:
         score = score - 20
     if salary_offer:
         nums = re.findall(r'\d+', salary_offer.replace(",", ""))
@@ -114,79 +113,11 @@ def analyze(company, website="", job_source="【entity-Naukri.com¦canonical_nam
     for l in live["links"]:
         reasons.append(f"Official Link: {l}")
     flags = []
-    if job_source in ["【entity-WhatsApp¦canonical_name=WhatsApp】 / Telegram", "【entity-Instagram¦canonical_name=Instagram】 / Facebook"]:
+    if job_source in ["【entity-WhatsApp¦canonical_name=WhatsApp】 / Telegram", "【entity-Instagram¦canonical_name=Instagram】 / 【entity-Facebook¦canonical_name=Facebook】"]:
         flags.append(f"Offer {job_source} se aaya hai - scam chance zyada")
     if not website:
         flags.append("No official website provided")
     return {"company": company, "website": website, "score": score, "ghost": ghost, "status": "Found", "verdict": verdict, "flags": flags, "reasons": reasons, "intern_link": ""}
-
-# ---------- CV TEXT EXTRACT - CORRECT ----------
-def extract_cv_text(file_bytes, file_name):
-    txt = ""
-    # 1. TXT
-    if file_name.endswith(".txt"):
-        return file_bytes.decode(errors="ignore")
-    # 2. DOCX
-    if file_name.endswith(".docx"):
-        try:
-            import docx
-            d = docx.Document(io.BytesIO(file_bytes))
-            txt = "\n".join([p.text for p in d.paragraphs])
-            # tables bhi
-            for table in d.tables:
-                for row in table.rows:
-                    for cell in row.cells:
-                        txt += "\n" + cell.text
-            return txt
-        except Exception as e:
-            return ""
-    # 3. PDF - 3 tarike
-    if file_name.endswith(".pdf"):
-        # Tarika A - PyMuPDF
-        try:
-            import fitz
-            doc = fitz.open(stream=file_bytes, filetype="pdf")
-            txt = "\n".join([p.get_text() for p in doc])
-        except Exception:
-            txt = ""
-        # Tarika B - pdfplumber (agar A fail)
-        if len(txt.strip()) < 20:
-            try:
-                import pdfplumber
-                parts = []
-                with pdfplumber.open(io.BytesIO(file_bytes)) as pdf:
-                    for p in pdf.pages:
-                        parts.append(p.extract_text() or "")
-                txt = "\n".join(parts)
-            except Exception:
-                pass
-        # Tarika C - PyPDF2
-        if len(txt.strip()) < 20:
-            try:
-                from PyPDF2 import PdfReader
-                reader = PdfReader(io.BytesIO(file_bytes))
-                txt = "\n".join([(p.extract_text() or "") for p in reader.pages])
-            except Exception:
-                pass
-        # Tarika D - OCR (sirf jab upar wale fail)
-        if len(txt.strip()) < 20:
-            if not shutil.which("tesseract"):
-                return "___TESSERACT_MISSING___"
-            try:
-                import fitz
-                import pytesseract
-                from PIL import Image
-                doc = fitz.open(stream=file_bytes, filetype="pdf")
-                ocr_parts = []
-                for page in doc:
-                    pix = page.get_pixmap(dpi=300)
-                    img = Image.frombytes("RGB", [pix.width, pix.height], pix.samples)
-                    ocr_parts.append(pytesseract.image_to_string(img))
-                txt = "\n".join(ocr_parts)
-            except Exception as e:
-                txt = ""
-        return txt
-    return ""
 
 if "user" not in st.session_state:
     st.session_state.user = None
@@ -323,7 +254,7 @@ if not st.session_state.user and st.session_state.show_login:
                     st.error("Invalid email or password.")
             st.markdown("""<div style="display:flex; align-items:center; color:#6b7280; margin: 14px 0; font-size:11px;"><span style="flex:1; border-bottom:1px solid #2a2a3d;"></span>&nbsp;&nbsp;OR&nbsp;&nbsp;<span style="flex:1; border-bottom:1px solid #2a2a3d;"></span></div>""", unsafe_allow_html=True)
             st.markdown("""<a href="?auth=google" style="display:flex; justify-content:center; gap:10px; background:#fff; color:#3c4043 !important; border-radius:12px; padding:13px; width:100%; text-decoration:none !important; font-weight:500; margin-bottom:10px; box-sizing:border-box;"><span style="font-weight:800;">G o o g l e</span><span>Continue with Google</span></a>""", unsafe_allow_html=True)
-            st.markdown("""<a href="?auth=【entity-microsoft¦canonical_name=Microsoft】" style="display:flex; justify-content:center; gap:10px; background:#fff; color:#1f2937 !important; border-radius:12px; padding:13px; width:100%; text-decoration:none !important; font-weight:500; box-sizing:border-box;"><span>🟦🟩🟥🟨</span><span>Continue with 【entity-Microsoft¦canonical_name=Microsoft】</span></a>""", unsafe_allow_html=True)
+            st.markdown("""<a href="?auth= 【entity-microsoft¦canonical_name=Microsoft】" style="display:flex; justify-content:center; gap:10px; background:#fff; color:#1f2937 !important; border-radius:12px; padding:13px; width:100%; text-decoration:none !important; font-weight:500; box-sizing:border-box;"><span>🟦🟩🟥🟨</span><span>Continue with 【entity-Microsoft¦canonical_name=Microsoft】</span></a>""", unsafe_allow_html=True)
             if st.button("Create New Account", key="go_signup"):
                 st.session_state.show_signup = True
                 st.rerun()
@@ -618,18 +549,76 @@ if page in ["Job Opportunities", "Internship Opportunities"]:
 
 elif page == "CV Upload":
     st.title("CV Upload & Skill Matching")
+    st.info("Agar PDF se text nahi nikle to neeche 'CV Text Paste Karo' me apna CV ka text paste kar do - 100% chalega.")
     up = st.file_uploader("Upload CV (PDF / DOCX / TXT)", type=["pdf", "docx", "txt"])
     job_skills = st.text_input("Job Required Skills (comma se)", value="Python, SQL, HTML")
+    txt = ""
     if up:
         file_bytes = up.getvalue()
-        txt = extract_cv_text(file_bytes, up.name.lower())
-        if txt == "___TESSERACT_MISSING___":
-            st.error("⚠ Is PDF me text nahi hai aur Streamlit me OCR install nahi hai. packages.txt add karo aur Reboot daba. Abhi ke liye DOCX / TXT upload kar do.")
-            txt = ""
+        fname = up.name.lower()
+        if fname.endswith(".txt"):
+            txt = file_bytes.decode(errors="ignore")
+        elif fname.endswith(".docx"):
+            try:
+                import docx
+                d = docx.Document(io.BytesIO(file_bytes))
+                txt = "\n".join([p.text for p in d.paragraphs])
+                for table in d.tables:
+                    for row in table.rows:
+                        for cell in row.cells:
+                            txt += "\n" + cell.text
+            except Exception:
+                txt = ""
+        elif fname.endswith(".pdf"):
+            try:
+                import fitz
+                doc = fitz.open(stream=file_bytes, filetype="pdf")
+                txt = "\n".join([p.get_text() for p in doc])
+            except Exception:
+                txt = ""
+            if len(txt.strip()) < 20:
+                try:
+                    import pdfplumber
+                    parts = []
+                    with pdfplumber.open(io.BytesIO(file_bytes)) as pdf:
+                        for p in pdf.pages:
+                            parts.append(p.extract_text() or "")
+                    txt = "\n".join(parts)
+                except Exception:
+                    pass
+            if len(txt.strip()) < 20:
+                try:
+                    from PyPDF2 import PdfReader
+                    reader = PdfReader(io.BytesIO(file_bytes))
+                    txt = "\n".join([(p.extract_text() or "") for p in reader.pages])
+                except Exception:
+                    pass
+            if len(txt.strip()) < 20:
+                if shutil.which("tesseract"):
+                    try:
+                        import fitz
+                        import pytesseract
+                        from PIL import Image
+                        doc = fitz.open(stream=file_bytes, filetype="pdf")
+                        ocr_parts = []
+                        for page in doc:
+                            pix = page.get_pixmap(dpi=300)
+                            img = Image.frombytes("RGB", [pix.width, pix.height], pix.samples)
+                            ocr_parts.append(pytesseract.image_to_string(img))
+                        txt = "\n".join(ocr_parts)
+                    except Exception:
+                        txt = ""
+                else:
+                    st.warning("⚠ Ye PDF image wali hai aur OCR install nahi hai. Neeche text paste kar do.")
         st.caption(f"CV se mila text: {len(txt.strip())} characters")
         if txt.strip():
             with st.expander("CV se mila text dekho"):
                 st.write(txt[:3000])
+    manual_txt = st.text_area("CV Text Paste Karo (agar upar 0 aaye to yaha paste karo)", placeholder="Apne CV ka pura text yaha paste karo... Python, SQL, HTML...", height=150)
+    if manual_txt.strip():
+        txt = manual_txt
+        st.success(f"Manual text mil gaya: {len(txt.strip())} characters")
+    if txt.strip():
         txt_low = txt.lower()
         all_skills = ["Python", "Java", "SQL", "MySQL", "React", "HTML", "CSS", "Figma", "Excel", "JavaScript", "C++", "C", "SEO", "Communication", "Power BI", "Tableau", "Machine Learning", "Data Analysis", "Django", "Flask", "Streamlit", "Pandas", "PowerPoint", "Word", "Canva", "Photoshop"]
         found = [s for s in all_skills if s.lower() in txt_low]
@@ -643,6 +632,8 @@ elif page == "CV Upload":
         match = int(len([r for r in rows if "Matched" in r["Status"]]) / len(rows) * 100) if rows else 0
         st.progress(match / 100)
         st.metric("Skill Match", f"{match}%")
+    elif up:
+        st.error("CV se text nahi mila. Neeche wale box me apna CV text paste kar do.")
 
 elif page == "Bulk Verification":
     st.title("Bulk Verification")

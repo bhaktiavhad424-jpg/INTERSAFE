@@ -3,3 +3,9 @@ pandas
 pymongo
 dnspython
 requests
+python-docx
+PyMuPDF
+PyPDF2
+pdfplumber
+pytesseract
+Pillow
