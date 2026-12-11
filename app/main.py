@@ -244,7 +244,6 @@ h1 a, h2 a, h3 a { display: none !important; }
 .badge-blue { background: #1e3a8a; color: #bfdbfe; }
 div[data-testid="stButton"] > button { border-radius: 10px !important; background: linear-gradient(90deg, #7c3aed, #6366f1) !important; color: white !important; border: 1px solid #4f46e5 !important; font-weight: 700 !important; }
 div[data-testid="stSidebar"] { background: linear-gradient(180deg, #0b1226 0%, #0a0a1a 100%) !important; border-right: 1px solid #1e293b; padding-top: 10px; }
-/* SIDEBAR - PEHLE JAISA PURPLE, SIRF GROUPING ADDED */
 div[data-testid="stSidebar"] button { background: linear-gradient(90deg, #7c3aed, #6366f1) !important; border: none !important; color: white !important; text-align: center !important; justify-content: center !important; padding: 12px 16px !important; font-size: 15px !important; font-weight: 600 !important; border-radius: 12px !important; box-shadow: none !important; margin-bottom: 8px !important; }
 div[data-testid="stSidebar"] button:hover { background: linear-gradient(90deg, #6d28d9, #4f46e5) !important; color: white !important; }
 .sidebar-logo { text-align: center; padding: 14px 0 6px 0; }
@@ -374,12 +373,10 @@ user = st.session_state.user
 user_email = user.get("email", "")
 first_name = user.get('name','').split()[0] if user.get('name') else "User"
 
-# ===== 6TH FEATURE - PROFESSIONAL SIDEBAR, SAME PURPLE COLOUR =====
+# ===== PROFESSIONAL SIDEBAR - SAME PURPLE COLOUR =====
 with st.sidebar:
     st.markdown("""<div class="sidebar-logo"><div style="font-size:42px;">🛡</div><div class="sidebar-logo-name">INTERSAFE</div></div>""", unsafe_allow_html=True)
-    # Search - same dark style, koi colour change nahi
     _s = st.text_input("Search features", placeholder="🔍 Search features...", label_visibility="collapsed", key="sidebar_search")
-    # Helper - pehle jaisa purple button, active pe blue
     def _nav(icon, label):
         is_active = (st.session_state.page == label)
         if is_active:
@@ -388,18 +385,15 @@ with st.sidebar:
             if st.button(f"{icon}  {label}", key=f"nav_{label}", use_container_width=True):
                 st.session_state.page = label
                 st.rerun()
-    # Search filter - agar search likha hai to sirf matching buttons dikhao
     def _show(label):
         q = (st.session_state.sidebar_search or "").strip().lower()
         return (not q) or (q in label.lower())
-    # MAIN
     if _show("Dashboard") or _show("Check Website") or _show("Job Safety Checker") or _show("Company Verification") or not st.session_state.sidebar_search.strip():
         st.markdown("""<div class="sidebar-group">Main</div>""", unsafe_allow_html=True)
     if _show("Dashboard"): _nav("🏠", "Dashboard")
     if _show("Check Website"): _nav("🌐", "Check Website")
     if _show("Job Safety Checker"): _nav("💼", "Job Safety Checker")
     if _show("Company Verification"): _nav("🏢", "Company Verification")
-    # EXPLORE
     if _show("Companies") or _show("Job Opportunities") or _show("Internship Opportunities") or _show("Assessments") or not st.session_state.sidebar_search.strip():
         st.markdown("""<div class="sidebar-group">Explore</div>""", unsafe_allow_html=True)
     if _show("Companies"): _nav("🏢", "Companies")
@@ -408,7 +402,6 @@ with st.sidebar:
     if _show("Resources"): _nav("📚", "Resources")
     if _show("Job Opportunities"): _nav("💼", "Job Opportunities")
     if _show("Internship Opportunities"): _nav("🎓", "Internship Opportunities")
-    # MY ACCOUNT
     if _show("CV Upload") or _show("Bulk Verification") or _show("Verification History") or _show("Feedback") or _show("Profile") or _show("Settings") or not st.session_state.sidebar_search.strip():
         st.markdown("""<div class="sidebar-group">My Account</div>""", unsafe_allow_html=True)
     if _show("CV Upload"): _nav("📄", "CV Upload")
@@ -418,7 +411,6 @@ with st.sidebar:
     if _show("Profile"): _nav("👤", "Profile")
     if _show("Settings"): _nav("⚙", "Settings")
     st.markdown("<div style='height: 8px; border-top: 1px solid #2a2a3d; margin-top: 10px;'></div>", unsafe_allow_html=True)
-    # Profile mini card - same purple / dark theme
     _pname = user.get('name','Bhakti Avhad')
     _pinit = _pname[0].upper() if _pname else "B"
     st.markdown(f"""<div style="background: #151522; border: 1px solid #2a2a3d; border-radius: 12px; padding: 12px; display:flex; gap:10px; align-items:center; margin-bottom: 8px;"><div style="width:38px; height:38px; border-radius:50%; background: linear-gradient(135deg, #7c3aed, #6366f1); display:flex; align-items:center; justify-content:center; font-weight:800; font-size:18px; flex-shrink:0;">{_pinit}</div><div><div style="font-weight:700; font-size:14px;">{_pname}</div><div style="font-size:11px; color:#94a3b8;">Verified Student</div></div></div>""", unsafe_allow_html=True)
@@ -784,7 +776,8 @@ if page in ["Job Opportunities", "Internship Opportunities"]:
             st.rerun()
     st.caption(f"Showing: {st.session_state.rec_tab}  •  Based on your CV + Profile preferences")
     st.divider()
-    left, right = st.columns([2.1, 1])
+    # FIXED LAYOUT - pehle [2.1,1] tha isliye right kata tha, ab [1.55,1]
+    left, right = st.columns([1.55, 1], gap="large")
     with left:
         show_list = [j for j in REC_JOBS if j["Match"] == st.session_state.rec_tab]
         if st.session_state.pref_role and st.session_state.pref_role.strip():
@@ -830,24 +823,28 @@ if page in ["Job Opportunities", "Internship Opportunities"]:
             st.session_state.hidden_jobs = []
             st.rerun()
     with right:
-        st.markdown("""<div style="background:white; border:1px solid #e5e7eb; border-radius:16px; padding:20px; color:#111827;"><h3 style="color:#111827 !important; margin:0; font-size:19px;">Add preferences to get matching jobs</h3>""", unsafe_allow_html=True)
-        st.markdown(f"""<p style="color:#111827 !important; margin:14px 0 4px 0; font-size:14px;">Preferred job role</p>""", unsafe_allow_html=True)
+        st.markdown("""<div class="pro-card"><h3 style="margin:0; font-size:18px;">Add preferences to get matching jobs</h3><p style="color:#94a3b8; font-size:13px; margin:6px 0 0 0;">Ye preferences CV + Profile se aati hai.</p></div>""", unsafe_allow_html=True)
+        st.markdown("<div style='height:12px;'></div>", unsafe_allow_html=True)
+        st.markdown("""<div class="pro-card">""", unsafe_allow_html=True)
+        st.markdown("""<p style="margin:0 0 4px 0; font-size:14px; font-weight:700;">Preferred job role</p>""", unsafe_allow_html=True)
         pref_role_in = st.text_input("Preferred job role", value=st.session_state.pref_role, placeholder="e.g. Cyber Security", label_visibility="collapsed", key="pref_role_in")
         if st.button("Add", key="pref_role_add"):
             st.session_state.pref_role = pref_role_in
             st.success(f"Preferred role set: {pref_role_in or 'Cyber Security'}")
             st.rerun()
-        st.markdown(f"""<p style="color:#111827 !important; margin:14px 0 4px 0; font-size:14px;">Preferred work location ✎</p><div style="background:#f3f4f6; border-radius:999px; padding:8px 14px; display:inline-block; color:#111827; font-weight:600;">{st.session_state.pref_loc}</div>""", unsafe_allow_html=True)
+        st.markdown("""<p style="margin:14px 0 4px 0; font-size:14px; font-weight:700;">Preferred work location ✎</p>""", unsafe_allow_html=True)
+        st.markdown(f"""<div style="background:#26263a; border-radius:999px; padding:8px 14px; display:inline-block; font-weight:600;">{st.session_state.pref_loc}</div>""", unsafe_allow_html=True)
         loc_new = st.selectbox("Change location", LOC_LIST, index=LOC_LIST.index(st.session_state.pref_loc) if st.session_state.pref_loc in LOC_LIST else 1, key="pref_loc_sel", label_visibility="collapsed")
         if st.button("Update Location", key="pref_loc_btn"):
             st.session_state.pref_loc = loc_new
             st.rerun()
-        st.markdown(f"""<p style="color:#111827 !important; margin:14px 0 4px 0; font-size:14px;">Preferred salary ✎</p><div style="background:#f3f4f6; border-radius:999px; padding:8px 14px; display:inline-block; color:#111827; font-weight:600;">₹ {st.session_state.pref_sal}</div>""", unsafe_allow_html=True)
+        st.markdown("""<p style="margin:14px 0 4px 0; font-size:14px; font-weight:700;">Preferred salary ✎</p>""", unsafe_allow_html=True)
+        st.markdown(f"""<div style="background:#26263a; border-radius:999px; padding:8px 14px; display:inline-block; font-weight:600;">₹ {st.session_state.pref_sal}</div>""", unsafe_allow_html=True)
         sal_new = st.text_input("Preferred salary", value=st.session_state.pref_sal, placeholder="50,000", label_visibility="collapsed", key="pref_sal_in")
         if st.button("Update Salary", key="pref_sal_btn"):
             st.session_state.pref_sal = sal_new
             st.rerun()
-        st.markdown("""<p style="color:#6b7280 !important; font-size:12px; margin-top:14px;">Ye preferences CV + Profile se aati hai. Change karte hi matching jobs badal jayenge.</p></div>""", unsafe_allow_html=True)
+        st.markdown("""<p style="color:#94a3b8; font-size:12px; margin-top:14px;">Change karte hi matching jobs badal jayenge.</p></div>""", unsafe_allow_html=True)
         st.markdown("<div style='height:12px;'></div>", unsafe_allow_html=True)
         st.markdown("""<div class="pro-card"><h3 style="margin:0;">Why these jobs?</h3><p style="font-size:13px; color:#cbd5e1;">Tumhari CV skills: Python, SQL, HTML, CSS<br>Location: Mumbai<br>Role: Cyber Security</p></div>""", unsafe_allow_html=True)
     st.divider()
