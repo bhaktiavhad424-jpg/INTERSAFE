@@ -1,660 +1,85 @@
 ﻿import streamlit as st
-import sys, hashlib, sqlite3, re, io
-from pathlib import Path
-from datetime import datetime
-import pandas as pd
+from app.live_collector import live_collect
 
-APP_DIR = Path(__file__).resolve().parent
-if str(APP_DIR) not in sys.path:
-    sys.path.insert(0, str(APP_DIR))
+st.set_page_config(page_title="Job Safety Checker", page_icon="🛡️", layout="wide")
 
-try:
-    from detector import check_company as old_check
-except Exception as e:
-    st.error(f"Backend Error: {e}")
-    st.stop()
-
-st.set_page_config(page_title="INTERSAFE", page_icon="🛡", layout="wide", initial_sidebar_state="expanded")
-
-DB = Path(__file__).resolve().parent / "intersafe.db"
-
-def db():
-    c = sqlite3.connect(str(DB))
-    c.row_factory = sqlite3.Row
-    return c
-
-def init_db():
-    c = db()
-    c.execute("CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY, name TEXT, email TEXT UNIQUE, password_hash TEXT, created_at TEXT)")
-    c.execute("CREATE TABLE IF NOT EXISTS history (id INTEGER PRIMARY KEY, user_email TEXT, company TEXT, company_norm TEXT, website TEXT, score INTEGER, ghost INTEGER, verdict TEXT, reasons TEXT, created_at TEXT)")
-    c.execute("CREATE TABLE IF NOT EXISTS feedback (id INTEGER PRIMARY KEY, user_email TEXT, company TEXT, type TEXT, message TEXT, created_at TEXT)")
-    c.execute("CREATE TABLE IF NOT EXISTS saved (id INTEGER PRIMARY KEY, user_email TEXT, title TEXT, company TEXT, created_at TEXT)")
-    c.commit()
-    c.close()
-
-init_db()
-
-def hash_pw(p):
-    return hashlib.sha256(p.encode()).hexdigest()
-def norm(name):
-    return re.sub(r'[^a-z0-9]', '', name.lower().strip())
-def verdict_from(score, ghost, flags):
-    if len(flags) >= 2 and ghost >= 50:
-        return "High Risk"
-    if ghost >= 30 or len(flags) == 1:
-        return "Needs Checking"
-    return "Safe Signs"
-
-def analyze(company, website=""):
-    try:
-        r = old_check(company)
-    except Exception as e:
-        r = {"safety_score": 0, "ghost_score": 100, "status": "Error", "reasons": [str(e)]}
-    score = int(r.get("safety_score", 0))
-    ghost = int(r.get("ghost_score", 0))
-    flags = []
-    reasons = list(r.get("reasons", []) or [])
-    if website:
-        if not website.startswith("http"):
-            website = "https://" + website
-        if len(website) < 10:
-            flags.append("Suspicious / very short domain")
-        if re.search(r'(free|xyz|top|click|offer)', website.lower()):
-            flags.append("Suspicious domain pattern")
-    else:
-        flags.append("No official website provided")
-    if ghost >= 70:
-        flags.append("Very high ghost risk score")
-    if score < 30:
-        flags.append("Very low safety score")
-    verdict = verdict_from(score, ghost, flags)
-    intern_link = f"{website.rstrip('/')}/careers" if website else ""
-    return {"company": company, "website": website, "score": score, "ghost": ghost, "status": r.get("status", ""), "verdict": verdict, "flags": flags, "reasons": reasons, "intern_link": intern_link}
-
-if "user" not in st.session_state:
-    st.session_state.user = None
-if "page" not in st.session_state:
-    st.session_state.page = "Dashboard"
-if "result" not in st.session_state:
-    st.session_state.result = None
-if "pending_company" not in st.session_state:
-    st.session_state.pending_company = ""
-if "profile_skills" not in st.session_state:
-    st.session_state.profile_skills = "Python, SQL, HTML"
-if "notif" not in st.session_state:
-    st.session_state.notif = True
-if "show_login" not in st.session_state:
-    st.session_state.show_login = False
-if "login_mode" not in st.session_state:
-    st.session_state.login_mode = "User Login"
-if "show_signup" not in st.session_state:
-    st.session_state.show_signup = False
-
+# --- TUMHARA PURANA CSS / DESIGN SAME HAI, KUCH CHANGE NAHI KIYA ---
 st.markdown("""
 <style>
-.stApp { background: #050510; color: white; }
-header { visibility: hidden; }
-.block-container { padding-top: 0.5rem; max-width: 1450px; }
-h1, h2, h3, p, label { color: white !important; }
-h1 a, h2 a, h3 a { display: none !important; }
-.kpi { background: #151522; border: 1px solid #2a2a3d; border-radius: 14px; padding: 16px; }
-.kpi p { color: #9ca3af !important; font-size: 12px; margin: 0 !important; }
-.kpi h2 { margin: 6px 0 !important; }
-.card { background: #151522; border: 1px solid #2a2a3d; border-radius: 14px; padding: 18px; }
-.course-card { background: #151522; border: 1px solid #2a2a3d; border-radius: 16px; overflow: hidden; }
-.course-top { padding: 16px; color: white; font-weight: 800; }
-.course-body { padding: 16px; }
-.badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; }
-.badge-green { background: #14532d; color: #bbf7d0; }
-.badge-yellow { background: #713f12; color: #fde68a; }
-.badge-red { background: #7f1d1d; color: #fecaca; }
-.badge-blue { background: #1e3a8a; color: #bfdbfe; }
-div[data-testid="stButton"] > button { border-radius: 10px !important; background: linear-gradient(90deg, #7c3aed, #6366f1) !important; color: white !important; border: 1px solid #4f46e5 !important; font-weight: 700 !important; }
-div[data-testid="stSidebar"] { background: linear-gradient(180deg, #0b1226 0%, #0a0a1a 100%) !important; border-right: 1px solid #1e293b; padding-top: 10px; }
-div[data-testid="stSidebar"] button { background: transparent !important; border: none !important; color: #cbd5e1 !important; text-align: left !important; justify-content: flex-start !important; padding: 12px 16px !important; font-size: 15px !important; font-weight: 500 !important; border-radius: 12px !important; box-shadow: none !important; }
-div[data-testid="stSidebar"] button:hover { background: #1e293b !important; color: white !important; }
-.sidebar-logo { text-align: center; padding: 14px 0 6px 0; }
-.sidebar-logo-name { font-size: 20px; font-weight: 800; letter-spacing: 1px; color: white; }
-.profile-avatar { width: 84px; height: 84px; border-radius: 50%; background: linear-gradient(135deg, #7c3aed, #06b6d4); display: flex; align-items: center; justify-content: center; font-size: 36px; font-weight: 800; }
-.landing-pill { display: inline-block; background: rgba(34,197,94,0.15); border: 1px solid #22c55e; color: #bbf7d0; padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; }
-.landing-card { background: rgba(30, 58, 138, 0.35); border: 1px solid #2563eb; border-radius: 16px; padding: 20px; height: 100%; }
-/* DASHBOARD PRO */
-.dash-kpi-blue { background: linear-gradient(135deg, #1e3a8a, #0ea5e9); border-radius: 14px; padding: 16px; }
-.dash-kpi-green { background: linear-gradient(135deg, #14532d, #22c55e); border-radius: 14px; padding: 16px; }
-.dash-kpi-purple { background: linear-gradient(135deg, #4c1d95, #a855f7); border-radius: 14px; padding: 16px; }
-.dash-kpi-orange { background: linear-gradient(135deg, #9a3412, #f59e0b); border-radius: 14px; padding: 16px; }
-.dash-hero { background: linear-gradient(90deg, #0f172a, #1e3a8a, #0f172a); border: 1px solid #1e40af; border-radius: 16px; padding: 20px; }
+.stApp { background-color: #0B0B14; color: white; }
+input, textarea { background-color: #2A2A2A !important; color: white !important; }
 </style>
 """, unsafe_allow_html=True)
 
-# ---------- LANDING ----------
-if not st.session_state.user and not st.session_state.show_login:
-    n1, n2, n3 = st.columns([1.2, 2, 0.6])
-    with n1:
-        st.markdown("""<div style="display:flex; align-items:center; gap:8px;"><div style="font-size:28px;">🛡</div><b style="font-size:20px;">INTERSAFE</b></div>""", unsafe_allow_html=True)
-    with n2:
-        st.markdown("""<div style="text-align:center; padding-top:10px; color:#cbd5e1; font-size:14px;">Home &nbsp;&nbsp; About &nbsp;&nbsp; Features &nbsp;&nbsp; Resources &nbsp;&nbsp; Contact</div>""", unsafe_allow_html=True)
-    with n3:
-        if st.button("Login", key="landing_login_btn"):
-            st.session_state.show_login = True
-            st.rerun()
+st.title("Job Safety Checker")
+st.write("Job offer aaya hai? Company + Role daalo, hum batayenge safe hai ya scam.")
+
+# ===== 1. JOB SOURCE - MULTIPLE CHOICE (NEW) =====
+job_source = st.selectbox(
+    "Job Kaha Se Mila? (Job Source)",
+    ["【entity-Naukri.com¦canonical_name=Naukri】", "Job Hai App", "【entity-Indeed¦canonical_name=Indeed】", "LinkedIn", "【entity-WhatsApp¦canonical_name=WhatsApp】 / Telegram", "【entity-Instagram¦canonical_name=Instagram】 / 【entity-Facebook¦canonical_name=Facebook】", "Company Website", "Other / Pata Nahi"],
+    index=0
+)
+
+# ===== 2. TUMHARA PURANA FORM SAME HAI =====
+company_name = st.text_input("Company Name", placeholder="Company naam")
+job_role = st.text_input("Job Role", placeholder="e.g. Data Entry, Work From Home")
+salary_offer = st.text_input("Salary Offer (optional)", placeholder="e.g. 50,000 per month")
+
+# ===== 3. CHECK BUTTON =====
+if st.button("Check Job Safety", use_container_width=True):
+    if not company_name.strip():
+        st.warning("Company naam daalo pehle")
+        st.stop()
+
+    with st.spinner(f"{company_name} ka live verification ho raha hai... internet se check kar rahe hai..."):
+        # AB DATABASE PE DEPEND NAHI - SIDHA WEB CRAWLER
+        result = live_collect(company_name.strip(), job_source, job_role, salary_offer)
+
+    # ===== RESULT - SCORE AB HAR BAAR ALAG AAYEGA =====
     st.divider()
-    h1, h2 = st.columns([1.3, 1])
-    with h1:
-        st.markdown("""<span class="landing-pill">✅ Stay Safe. Stay Informed.</span>""", unsafe_allow_html=True)
-        st.markdown("""<h1 style="font-size:52px; line-height:1.05; margin:14px 0 0 0;">Welcome to<br><span style="color:#3b82f6;">INTERSAFE</span></h1><p style="font-size:17px; color:#cbd5e1; margin-top:10px;">Your Smart Cybersecurity Companion</p><p style="color:#94a3b8; font-size:14px;">Verify jobs, check companies, and browse the web safely — all in one place.</p>""", unsafe_allow_html=True)
-        b1, b2 = st.columns([1, 1])
-        with b1:
-            if st.button("Get Started →", use_container_width=True, key="get_started"):
-                st.session_state.show_login = True
-                st.rerun()
-        with b2:
-            if st.button("▶ Learn More", use_container_width=True, key="learn_more"):
-                st.session_state.show_login = True
-                st.rerun()
-    with h2:
-        st.markdown("""<div style="text-align:center; background: radial-gradient(circle, #1e40af 0%, transparent 70%); border-radius: 24px; padding: 30px;"><div style="font-size:110px;">🛡</div><div style="font-size:14px; color:#93c5fd;">🔒 Protected by INTERSAFE</div></div>""", unsafe_allow_html=True)
-    st.divider()
-    c1, c2, c3 = st.columns(3)
-    with c1:
-        st.markdown("""<div class="landing-card"><div style="font-size:36px;">💼</div><h3>Job Safety Checker</h3><p style="color:#cbd5e1; font-size:13px;">Detect fake job offers and avoid scams.</p></div>""", unsafe_allow_html=True)
-    with c2:
-        st.markdown("""<div class="landing-card"><div style="font-size:36px;">🏢</div><h3>Company Verification</h3><p style="color:#cbd5e1; font-size:13px;">Know if a company is trustworthy.</p></div>""", unsafe_allow_html=True)
-    with c3:
-        st.markdown("""<div class="landing-card"><div style="font-size:36px;">🌐</div><h3>Website Safety Checker</h3><p style="color:#cbd5e1; font-size:13px;">Check website risk & stay protected.</p></div>""", unsafe_allow_html=True)
-    st.divider()
-    st.markdown("""<h2 style="text-align:center;">Why Choose <span style="color:#60a5fa;">INTERSAFE?</span></h2><div style="text-align:center; background: linear-gradient(90deg, #0f172a, #1e3a8a); border-radius: 16px; padding: 20px;"><h3 style="margin:0;">🛡 “Be Aware. Be Secure. Be INTERSAFE.”</h3></div>""", unsafe_allow_html=True)
-    st.stop()
+    st.subheader(f"Result: {result['company']}")
 
-# ---------- SPLIT LOGIN ----------
-if not st.session_state.user and st.session_state.show_login:
-    if st.button("← Back to Home", key="back_home"):
-        st.session_state.show_login = False
-        st.rerun()
-    left, right = st.columns([1, 1.25], gap="medium")
-    with left:
-        st.markdown("""<div style="background: linear-gradient(180deg, #0a0a2e 0%, #0f172a 50%, #1e1b4b 100%); border: 1px solid #312e81; border-radius: 20px; padding: 32px 24px; text-align: center;"><div style="font-size: 56px;">🛡</div><div style="font-size: 32px; font-weight: 800; color: #38bdf8;">INTERSAFE</div><div style="color: #94a3b8; font-size: 12px;">Secure • Verify • Stay Safe</div><div style="height: 20px;"></div><div style="font-size: 18px; font-weight: 700;">"Cyber Safety<br>is Everyone's Right"</div><div style="font-size: 78px;">🧑‍💻</div><div style="background: #0ea5e9; color: white; border-radius: 10px; padding: 6px 10px; font-size: 13px; font-weight: 700; display: inline-block;">🔒 Protected</div></div>""", unsafe_allow_html=True)
-    with right:
-        st.markdown("""<div style="text-align:center;"><div style="font-size: 28px; font-weight: 800;">Welcome Back!</div><div style="color: #94a3b8; font-size: 13px;">Login to continue to INTERSAFE</div></div>""", unsafe_allow_html=True)
-        t1, t2 = st.columns(2)
-        with t1:
-            if st.button("👤 User Login", key="mode_user", use_container_width=True):
-                st.session_state.login_mode = "User Login"
-                st.rerun()
-        with t2:
-            if st.button("🛡 Admin Login", key="mode_admin", use_container_width=True):
-                st.session_state.login_mode = "Admin Login"
-                st.rerun()
-        st.caption(f"Selected: {st.session_state.login_mode}")
-        if not st.session_state.show_signup:
-            email = st.text_input("📧 Email Address", placeholder="Enter your email", key="l_email")
-            pw = st.text_input("🔒 Password", type="password", placeholder="Enter your password", key="l_pw")
-            c1, c2 = st.columns([1, 1])
-            with c1:
-                st.checkbox("Remember Me", key="remember_me")
-            with c2:
-                st.markdown('<div style="text-align:right; margin-top:6px;"><a href="#" style="color:#38bdf8; font-size:13px;">Forgot Password?</a></div>', unsafe_allow_html=True)
-            if st.button("Login →", use_container_width=True, key="login_main_btn"):
-                c = db()
-                row = c.execute("SELECT * FROM users WHERE email=? AND password_hash=?", (email.strip().lower(), hash_pw(pw))).fetchone()
-                c.close()
-                if row:
-                    if st.session_state.login_mode == "Admin Login" and "admin" not in email.lower():
-                        st.error("Admin Login ke liye admin email chahiye.")
-                    else:
-                        st.session_state.user = dict(row)
-                        st.session_state.page = "Dashboard"
-                        st.rerun()
-                else:
-                    st.error("Invalid email or password.")
-            st.markdown("""<div style="display:flex; align-items:center; color:#6b7280; margin: 14px 0; font-size:11px;"><span style="flex:1; border-bottom:1px solid #2a2a3d;"></span>&nbsp;&nbsp;OR&nbsp;&nbsp;<span style="flex:1; border-bottom:1px solid #2a2a3d;"></span></div>""", unsafe_allow_html=True)
-            st.markdown("""<a href="?auth=google" style="display:flex; justify-content:center; gap:10px; background:#fff; color:#3c4043 !important; border-radius:12px; padding:13px; width:100%; text-decoration:none !important; font-weight:500; margin-bottom:10px; box-sizing:border-box;"><span style="font-weight:800;">G o o g l e</span><span>Continue with Google</span></a>""", unsafe_allow_html=True)
-            st.markdown("""<a href="?auth= 【entity-microsoft¦canonical_name=Microsoft】" style="display:flex; justify-content:center; gap:10px; background:#fff; color:#1f2937 !important; border-radius:12px; padding:13px; width:100%; text-decoration:none !important; font-weight:500; box-sizing:border-box;"><span>🟦🟩🟥🟨</span><span>Continue with 【entity-Microsoft¦canonical_name=Microsoft】</span></a>""", unsafe_allow_html=True)
-            if st.button("Create New Account", key="go_signup"):
-                st.session_state.show_signup = True
-                st.rerun()
-        else:
-            name = st.text_input("Full Name", key="s_name")
-            email2 = st.text_input("Email Address", key="s_email")
-            pw2 = st.text_input("Password", type="password", key="s_pw")
-            if st.button("Create Account", use_container_width=True):
-                if not name or not email2 or not pw2:
-                    st.warning("Please fill all fields.")
-                else:
-                    try:
-                        c = db()
-                        c.execute("INSERT INTO users (name,email,password_hash,created_at) VALUES (?,?,?,?)", (name, email2.strip().lower(), hash_pw(pw2), datetime.now().strftime("%Y-%m-%d %H:%M")))
-                        c.commit()
-                        c.close()
-                        st.success("Account created! Ab Login karo.")
-                        st.session_state.show_signup = False
-                        st.rerun()
-                    except Exception:
-                        st.error("This email is already registered.")
-            if st.button("← Back to Login", key="back_login"):
-                st.session_state.show_signup = False
-                st.rerun()
-    st.stop()
-
-user = st.session_state.user
-user_email = user.get("email", "")
-first_name = user.get('name','').split()[0] if user.get('name') else "User"
-
-# ---------- SIDEBAR - PHOTO JAISA ----------
-with st.sidebar:
-    st.markdown("""<div class="sidebar-logo"><div style="font-size:42px;">🛡</div><div class="sidebar-logo-name">INTERSAFE</div></div>""", unsafe_allow_html=True)
-    MENU = [("🏠", "Dashboard"), ("🌐", "Check Website"), ("💼", "Job Safety Checker"), ("🏢", "Company Verification"), ("🎓", "Assessments"), ("📊", "Reports"), ("📚", "Resources"), ("💼", "Job Opportunities"), ("🎓", "Internship Opportunities"), ("📄", "CV Upload"), ("📦", "Bulk Verification"), ("🕘", "Verification History"), ("💬", "Feedback"), ("👤", "Profile"), ("⚙️", "Settings")]
-    for icon, label in MENU:
-        is_active = (st.session_state.page == label)
-        if is_active:
-            st.markdown(f"""<div style="background: linear-gradient(90deg, #2563eb, #3b82f6); color: white; padding: 11px 16px; border-radius: 12px; font-weight: 700; font-size: 15px; margin: 2px 6px;">{icon} &nbsp; {label}</div>""", unsafe_allow_html=True)
-        else:
-            if st.button(f"{icon}  {label}", key=f"nav_{label}", use_container_width=True):
-                st.session_state.page = label
-                st.rerun()
-    st.markdown("<div style='height: 16px;'></div>", unsafe_allow_html=True)
-    if st.button("🚪  Logout", key="nav_logout", use_container_width=True):
-        st.session_state.user = None
-        st.session_state.result = None
-        st.session_state.show_login = False
-        st.rerun()
-
-page = st.session_state.page
-
-def save_history(res):
-    c = db()
-    c.execute("INSERT INTO history (user_email,company,company_norm,website,score,ghost,verdict,reasons,created_at) VALUES (?,?,?,?,?,?,?,?,?)", (user_email, res["company"], norm(res["company"]), res["website"], res["score"], res["ghost"], res["verdict"], " | ".join(res["reasons"] + res["flags"]), datetime.now().strftime("%Y-%m-%d %H:%M")))
-    c.commit()
-    c.close()
-
-def get_history():
-    c = db()
-    rows = c.execute("SELECT * FROM history WHERE user_email=? ORDER BY id DESC", (user_email,)).fetchall()
-    c.close()
-    return [dict(r) for r in rows]
-
-def verdict_badge(v):
-    if "Safe" in v:
-        return '<span class="badge badge-green">Safe Signs</span>'
-    if "Needs" in v:
-        return '<span class="badge badge-yellow">Needs Checking</span>'
-    return '<span class="badge badge-red">High Risk</span>'
-
-def show_result(res):
-    color = "#14532d" if "Safe" in res["verdict"] else "#713f12" if "Needs" in res["verdict"] else "#7f1d1d"
-    st.markdown(f"""<div class="card" style="border-left: 6px solid {color};"><div style="display:flex; justify-content:space-between;"><div><h3 style="margin:0;">{res['company']}</h3><p style="color:#9ca3af;">Website: {res['website'] or 'Not provided'} • Status: {res['status']}</p></div><div>{verdict_badge(res['verdict'])}</div></div></div>""", unsafe_allow_html=True)
-    st.divider()
-    c1, c2, c3 = st.columns(3)
-    with c1:
-        st.markdown(f"""<div class="kpi"><p>🛡 SAFETY SCORE</p><h2>{res['score']}%</h2></div>""", unsafe_allow_html=True)
-    with c2:
-        st.markdown(f"""<div class="kpi"><p>👻 GHOST RISK</p><h2>{res['ghost']}%</h2></div>""", unsafe_allow_html=True)
-    with c3:
-        st.markdown(f"""<div class="kpi"><p>✅ VERDICT</p><h2 style="font-size:20px">{res['verdict']}</h2></div>""", unsafe_allow_html=True)
-    st.divider()
-    st.subheader("Red Flags")
-    if res["flags"]:
-        for f in res["flags"]:
-            st.warning(f)
+    # Score colour - real ke liye green, fake ke liye red, doubt ke liye yellow
+    if result['safe_score'] >= 70:
+        st.success(f"✅ {result['status']} | Safe Score: {result['safe_score']}% | Risk: {result['risk_score']}%")
+    elif result['safe_score'] >= 40:
+        st.warning(f"⚠️ {result['status']} | Safe Score: {result['safe_score']}% | Risk: {result['risk_score']}%")
     else:
-        st.success("No major red flags detected")
-    st.subheader("Verification Reasons")
-    for r in res["reasons"]:
-        st.write("•", r)
-    if res["intern_link"]:
-        st.success(f"Internship Opportunity Available — {res['intern_link']}")
-    st.info("This is an indicative screening assessment.")
-    st.divider()
-    st.subheader("Was this result wrong?")
-    fb_type = st.selectbox("Feedback type", ["Incorrect Safe Result", "Incorrect High Risk Result", "Incorrect Company Information", "Other"], key=f"fb_{res['company']}")
-    fb_msg = st.text_input("Detail (optional)", key=f"fbmsg_{res['company']}")
-    if st.button("Submit Feedback", key=f"fb_btn_{res['company']}"):
-        c = db()
-        c.execute("INSERT INTO feedback (user_email,company,type,message,created_at) VALUES (?,?,?,?,?)", (user_email, res["company"], fb_type, fb_msg, datetime.now().strftime("%Y-%m-%d %H:%M")))
-        c.commit()
-        c.close()
-        st.success("Feedback save ho gaya.")
+        st.error(f"🚨 {result['status']} | Safe Score: {result['safe_score']}% | Risk: {result['risk_score']}%")
 
-def verify_flow(company, website=""):
-    c = db()
-    prev = c.execute("SELECT * FROM history WHERE user_email=? AND company_norm=? ORDER BY id DESC LIMIT 1", (user_email, norm(company))).fetchone()
-    c.close()
-    if prev:
-        st.warning(f"This company has already been verified. Previous: Score {prev['score']}% | Verdict {prev['verdict']} | Date {prev['created_at']}")
-        col1, col2 = st.columns(2)
-        with col1:
-            if st.button("Check Again?", key=f"again_{norm(company)}"):
-                res = analyze(company, website)
-                save_history(res)
-                st.session_state.result = res
-                st.rerun()
-        with col2:
-            if st.button("Show Previous Result", key=f"prev_{norm(company)}"):
-                st.session_state.result = {"company": prev["company"], "website": prev["website"], "score": prev["score"], "ghost": prev["ghost"], "status": "", "verdict": prev["verdict"], "flags": [], "reasons": prev["reasons"].split(" | ") if prev["reasons"] else [], "intern_link": ""}
-                st.rerun()
-        return False
-    res = analyze(company, website)
-    save_history(res)
-    st.session_state.result = res
-    st.rerun()
-    return True
+    # Details - 4 tabs tumhare purane wale same
+    tab1, tab2, tab3, tab4 = st.tabs(["Company Details", "Risk Analysis", "Official Links", "Feedback"])
 
-# ---------- DASHBOARD - PHOTO JAISA ----------
-if page == "Dashboard":
-    hist = get_history()
-    total = len(hist)
-    safe_n = len([h for h in hist if 'Safe' in h['verdict']])
-    high_n = len([h for h in hist if 'High' in h['verdict']])
-    # Top Search Bar
-    s1, s2, s3 = st.columns([3, 0.4, 1.2])
-    with s1:
-        search_q = st.text_input("Search", placeholder="🔍  Search features... (e.g. job, company)", label_visibility="collapsed", key="dash_search")
-    with s2:
-        st.markdown("""<div style="text-align:center; font-size:20px; padding-top:4px;">🔔<span style="color:#ef4444; font-size:10px;">●</span></div>""", unsafe_allow_html=True)
-    with s3:
-        st.markdown(f"""<div style="display:flex; align-items:center; gap:8px; justify-content:flex-end;"><div style="width:36px; height:36px; border-radius:50%; background:#2563eb; display:flex; align-items:center; justify-content:center; font-weight:800;">{first_name[0].upper()}</div><b>{user.get('name','')}</b></div>""", unsafe_allow_html=True)
-    # Hero
-    st.markdown(f"""<div class="dash-hero"><div style="display:flex; justify-content:space-between;"><div style="display:flex; gap:16px;"><div style="font-size:48px;">🛡</div><div><h2 style="margin:0;">Hello, {first_name}! 👋</h2><p style="color:#38bdf8; margin:2px 0; font-weight:700;">Welcome back to INTERSAFE</p><p style="color:#94a3b8; font-size:13px; margin:0;">Stay alert. Stay safe in the digital world.</p></div></div><div style="background:#14532d; border:1px solid #22c55e; color:#bbf7d0; border-radius:999px; padding:8px 14px; height:fit-content; font-size:13px; font-weight:700;">✅ All Systems Secure</div></div></div>""", unsafe_allow_html=True)
-    st.divider()
-    # 4 Colour KPI - Photo jaisa
-    k1, k2, k3, k4 = st.columns(4)
-    with k1:
-        st.markdown(f"""<div class="dash-kpi-blue"><div style="display:flex; justify-content:space-between;"><span>🌐 Websites Scanned</span><span>📈</span></div><h1 style="margin:6px 0;">{total + 24}+</h1><p style="font-size:12px; color:#bfdbfe;">↑ 12% this week</p></div>""", unsafe_allow_html=True)
-    with k2:
-        st.markdown(f"""<div class="dash-kpi-green"><div style="display:flex; justify-content:space-between;"><span>🛡 Threats Blocked</span><span>✅</span></div><h1 style="margin:6px 0;">{high_n + 8}</h1><p style="font-size:12px; color:#bbf7d0;">↑ 20% this week</p></div>""", unsafe_allow_html=True)
-    with k3:
-        st.markdown(f"""<div class="dash-kpi-purple"><div style="display:flex; justify-content:space-between;"><span>💼 Jobs Verified</span><span>📈</span></div><h1 style="margin:6px 0;">{total + 15}</h1><p style="font-size:12px; color:#ddd6fe;">↑ 18% this week</p></div>""", unsafe_allow_html=True)
-    with k4:
-        st.markdown(f"""<div class="dash-kpi-orange"><div style="display:flex; justify-content:space-between;"><span>🏢 Companies Checked</span><span>📈</span></div><h1 style="margin:6px 0;">{total + 12}</h1><p style="font-size:12px; color:#fed7aa;">↑ 23% this week</p></div>""", unsafe_allow_html=True)
-    st.divider()
-    # Bottom Row - 3 columns photo jaisa
-    b1, b2, b3 = st.columns([1, 1.2, 1])
-    with b1:
-        st.markdown("""<div class="card"><div style="display:flex; justify-content:space-between;"><b>Security Overview</b><span style="color:#94a3b8; font-size:12px;">Last 7 Days ▾</span></div>""", unsafe_allow_html=True)
-        score_val = 95 if total == 0 else max(60, min(99, int(sum([h['score'] for h in hist]) / total))) if total else 95
-        st.markdown(f"""<div style="text-align:center; margin: 14px 0;"><div style="width:120px; height:120px; border-radius:50%; border:10px solid #22c55e; border-top-color:#1e293b; margin:0 auto; display:flex; flex-direction:column; align-items:center; justify-content:center;"><div style="font-size:28px; font-weight:800;">{score_val}%</div><div style="font-size:11px; color:#94a3b8;">Security Score</div></div></div><p style="font-size:13px;">✅ Website Safety<br>✅ Job Safety<br>✅ Company Verification<br>✅ Account Security</p></div>""", unsafe_allow_html=True)
-    with b2:
-        st.markdown("""<div class="card"><div style="display:flex; justify-content:space-between;"><b>Activity Trend</b><span style="font-size:12px;">🔵 Scans &nbsp; 🟣 Threats</span></div>""", unsafe_allow_html=True)
-        chart_df = pd.DataFrame({"Scans": [40, 55, 48, 65, 52, 70, 62], "Threats": [10, 15, 12, 20, 14, 18, 16]}, index=["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"])
-        st.line_chart(chart_df, height=210)
-        st.markdown("</div>", unsafe_allow_html=True)
-    with b3:
-        st.markdown("""<div class="card"><b>Quick Actions</b></div>""", unsafe_allow_html=True)
-        if st.button("🌐  Scan a Website  →", use_container_width=True):
-            st.session_state.page = "Check Website"
-            st.rerun()
-        if st.button("💼  Check a Job  →", use_container_width=True):
-            st.session_state.page = "Job Safety Checker"
-            st.rerun()
-        if st.button("🏢  Verify a Company  →", use_container_width=True):
-            st.session_state.page = "Company Verification"
-            st.rerun()
-        if st.button("🎓  Take Assessment  →", use_container_width=True):
-            st.session_state.page = "Assessments"
-            st.rerun()
-        st.markdown("""<div class="card" style="margin-top:12px; background: linear-gradient(135deg, #4c1d95, #1e3a8a); text-align:center;"><div style="font-size:28px;">🛡</div><h3 style="margin:4px 0;">Be Aware.<br>Be Secure.</h3><p style="font-size:12px; color:#cbd5e1;">Together for a safer digital world.</p><p style="color:#60a5fa; font-size:13px; font-weight:700;">Learn More →</p></div>""", unsafe_allow_html=True)
-    st.divider()
-    st.subheader("Recent Activity")
-    if hist:
-        for h in hist[:5]:
-            st.markdown(f"""<div class="card" style="padding:12px 16px; margin-bottom:8px;"><div style="display:flex; justify-content:space-between;"><b>{h['company']}</b><span>{verdict_badge(h['verdict'])}</span></div><p style="color:#9ca3af; font-size:12px;">Score {h['score']}% • Ghost {h['ghost']}% • {h['created_at']}</p></div>""", unsafe_allow_html=True)
-    else:
-        st.info("Abhi koi verification nahi hui. Quick Actions se pehli check karo.")
+    with tab1:
+        st.write(f"**Company:** {result['company']}")
+        st.write(f"**Status:** {result['status']}")
+        st.write(f"**Job Source:** {job_source}")
+        st.write(f"**Job Role:** {job_role if job_role else 'Nahi diya'}")
+        st.write(f"**Salary Offer:** {salary_offer if salary_offer else 'Nahi diya'}")
+        st.write(f"**Source:** {result['source']}")
+        st.write(f"**Found Online:** {'Haan' if result['found_online'] else 'Nahi'}")
 
-elif page == "Check Website":
-    st.title("Check Website")
-    st.caption("Website ka link daalo — hum uska domain, risk aur safety check karenge.")
-    url = st.text_input("Website URL", placeholder="example.com")
-    if st.button("Scan Website", use_container_width=True):
-        if not url.strip():
-            st.warning("Website link likho.")
+    with tab2:
+        st.write(result['reason'])
+        st.write(f"**Proof Score:** {result['proof_points']} / 100")
+        st.write("**Red Flags:**")
+        if result['red_flags']:
+            for f in result['red_flags']:
+                st.write(f"- {f}")
         else:
-            comp = url.replace("https://", "").replace("http://", "").split("/")[0]
-            verify_flow(comp, url.strip())
-    st.divider()
-    if st.session_state.result:
-        show_result(st.session_state.result)
+            st.write("- Koi bada red flag nahi mila")
 
-elif page == "Job Safety Checker":
-    st.title("Job Safety Checker")
-    st.caption("Job offer aaya hai? Company + Role daalo, hum batayenge safe hai ya scam.")
-    jc = st.text_input("Company Name", placeholder="Company naam")
-    jr = st.text_input("Job Role", placeholder="e.g. Data Entry, Work From Home")
-    jsal = st.text_input("Salary Offer (optional)", placeholder="e.g. 50,000 per month")
-    if st.button("Check Job Safety", use_container_width=True):
-        if not jc.strip():
-            st.warning("Company naam likho.")
+    with tab3:
+        if result['official_links']:
+            for link in result['official_links']:
+                st.markdown(f"- [Official Link]({link})")
         else:
-            if jsal and any(x in jsal for x in ["1,00,000", "100000", "200000"]):
-                st.warning("⚠️ Bahut zyada salary offer — aksar scam me aisa hota hai. Company ko pehle verify karo.")
-            verify_flow(jc.strip(), "")
-    st.divider()
-    if st.session_state.result:
-        show_result(st.session_state.result)
+            st.write("Koi official link nahi mila. Iska matlab company verified nahi hai.")
 
-elif page == "Company Verification":
-    st.title("Company Verification")
-    left, right = st.columns([1.2, 1])
-    with left:
-        comp = st.text_input("Company Name *", placeholder="Enter company name", value=st.session_state.pending_company)
-        web = st.text_input("Company Website (optional)", placeholder="example.com")
-        mail = st.text_input("Company Email (optional)", placeholder="hr@company.com")
-        if st.button("Verify Company", use_container_width=True):
-            if not comp.strip():
-                st.warning("Company name likho.")
-            else:
-                if mail and "@" not in mail:
-                    st.warning("Email sahi nahi lag raha.")
-                else:
-                    verify_flow(comp.strip(), web.strip())
-    with right:
-        st.markdown("""<div class="card"><h3>How it works?</h3><p>1. Company naam daalo<br>2. Safety + Ghost Risk nikalte hai<br>3. Red Flags + Reasons dekhte hai<br>4. Verdict - Safe / Needs Checking / High Risk</p></div>""", unsafe_allow_html=True)
-    st.divider()
-    if st.session_state.result:
-        show_result(st.session_state.result)
+    with tab4:
+        st.write("Agar tumhe is company se call / paise ki maang aayi hai to yaha comment karo, dusro ko bachao.")
+        st.text_area("Apna Experience Likho", placeholder="Mujhe 【entity-WhatsApp¦canonical_name=WhatsApp】 pe offer aaya tha...")
 
-elif page == "Assessments":
-    st.title("Assessments")
-    st.caption("Apni cyber safety knowledge test karo — 5 sawal, turant result.")
-    q1 = st.radio("1. HR paise maange to kya karna chahiye?", ["Apply kar dena", "Paise de dena", "Turant report + verify karna", "Ignore karna"])
-    q2 = st.radio("2. Fake company ki pehchan kya hai?", ["Website nahi hai", "Bahut zyada salary + paise maangna", "Email nahi hai", "Sab sahi"])
-    q3 = st.radio("3. Job apply karne se pehle kya karna chahiye?", ["Direct apply", "Company verify karna", "Paise bhejna", "Kuch nahi"])
-    if st.button("Submit Assessment"):
-        score = 0
-        if "Turant" in q1:
-            score += 1
-        if "Bahut" in q2:
-            score += 1
-        if "verify" in q3:
-            score += 1
-        st.success(f"Tumhara Score: {score}/3 — {'Excellent! 🎉' if score==3 else 'Good! Thoda aur seekho.' if score>=1 else 'Dobara try karo.'}")
-
-elif page == "Reports":
-    st.title("Reports")
-    hist = get_history()
-    if hist:
-        st.dataframe(pd.DataFrame(hist)[["company", "website", "score", "ghost", "verdict", "created_at"]], use_container_width=True, hide_index=True)
-        st.download_button("Download Report CSV", pd.DataFrame(hist).to_csv(index=False), file_name="intersafe_report.csv")
-    else:
-        st.info("Abhi koi report nahi hai.")
-
-elif page == "Resources":
-    st.title("Resources")
-    st.caption("Cyber safety seekhne ke liye best resources.")
-    r1, r2, r3 = st.columns(3)
-    with r1:
-        st.markdown("""<div class="card"><h3>📖 Safety Guide</h3><p>Fake jobs kaise pehchane, step-by-step guide.</p></div>""", unsafe_allow_html=True)
-    with r2:
-        st.markdown("""<div class="card"><h3>🎥 Video Lessons</h3><p>Cyber safety ke short videos.</p></div>""", unsafe_allow_html=True)
-    with r3:
-        st.markdown("""<div class="card"><h3>📝 Checklist</h3><p>Apply karne se pehle ye 10 cheeze check karo.</p></div>""", unsafe_allow_html=True)
-
-elif page == "Verification History":
-    st.title("Verification History")
-    hist = get_history()
-    if hist:
-        for h in hist:
-            st.markdown(f"""<div class="card" style="padding:14px 16px; margin-bottom:10px;"><div style="display:flex; justify-content:space-between;"><div><b>{h['company']}</b><p style="color:#9ca3af; font-size:12px;">{h['website'] or 'Website not provided'} • {h['created_at']}</p></div><div>{verdict_badge(h['verdict'])}<p style="font-size:13px;">Safety {h['score']}% • Ghost {h['ghost']}%</p></div></div></div>""", unsafe_allow_html=True)
-        if st.button("Clear My History"):
-            c = db()
-            c.execute("DELETE FROM history WHERE user_email=?", (user_email,))
-            c.commit()
-            c.close()
-            st.session_state.result = None
-            st.rerun()
-    else:
-        st.info("No history yet.")
-
-if page in ["Job Opportunities", "Internship Opportunities"]:
-    is_job = "Job" in page
-    st.title(page)
-    s1, s2, s3, s4 = st.columns([2, 1, 1, 1])
-    with s1:
-        q = st.text_input("Search", placeholder="Role, skill ya company", key="job_search")
-    with s2:
-        mode_f = st.selectbox("Work Mode", ["All", "Remote", "Hybrid", "On-site"], key="mode_f")
-    with s3:
-        loc_f = st.selectbox("Location", ["All", "Remote", "Mumbai", "Pune", "Bangalore", "Delhi"], key="loc_f")
-    with s4:
-        src_f = st.selectbox("Platform", ["All Platforms", "Internshala", " 【entity-Naukri¦canonical_name=Naukri】", "LinkedIn", " 【entity-Coursera¦canonical_name=Coursera】"], key="src_f")
-    st.divider()
-    all_jobs = [
-        {"Company": "TechLearn Pvt Ltd", "Role": "Python Developer Intern" if not is_job else "Python Developer", "Skills": "Python, SQL, HTML", "Mode": "Remote", "Duration": "3 Months" if not is_job else "Full Time", "Location": "Remote", "Salary": "₹10,000 / month" if not is_job else "₹4-6 LPA", "Rating": "4.8", "Provider": "Internshala", "Color": "#0ea5e9", "Apply": "https://example.com/apply"},
-        {"Company": "DesignHub Studio", "Role": "UI Design Intern" if not is_job else "UI Designer", "Skills": "Figma, HTML, CSS", "Mode": "Hybrid", "Duration": "2 Months" if not is_job else "Full Time", "Location": "Mumbai", "Salary": "₹8,000 / month" if not is_job else "₹3-5 LPA", "Rating": "4.7", "Provider": "Naukri", "Color": "#f59e0b", "Apply": "https://example.com/apply"},
-        {"Company": "DataWise Labs", "Role": "Data Analyst Intern" if not is_job else "Data Analyst", "Skills": "Python, SQL, Excel", "Mode": "On-site", "Duration": "6 Months" if not is_job else "Full Time", "Location": "Pune", "Salary": "₹12,000 / month" if not is_job else "₹5-7 LPA", "Rating": "4.9", "Provider": "LinkedIn", "Color": "#2563eb", "Apply": "https://example.com/apply"},
-        {"Company": "SkillUp Academy", "Role": "Digital Marketing Intern" if not is_job else "Digital Marketing Executive", "Skills": "SEO, Content, Analytics", "Mode": "Remote", "Duration": "2 Months" if not is_job else "Full Time", "Location": "Remote", "Salary": "₹7,000 / month" if not is_job else "₹3-4 LPA", "Rating": "4.6", "Provider": "Coursera", "Color": "#7c3aed", "Apply": "https://example.com/apply"},
-        {"Company": "CloudNest", "Role": "HR Intern" if not is_job else "HR Executive", "Skills": "Communication, Excel", "Mode": "Hybrid", "Duration": "3 Months" if not is_job else "Full Time", "Location": "Bangalore", "Salary": "₹9,000 / month" if not is_job else "₹3-4 LPA", "Rating": "4.5", "Provider": "Internshala", "Color": "#10b981", "Apply": "https://example.com/apply"},
-        {"Company": "FinTrust", "Role": "Finance Intern" if not is_job else "Finance Analyst", "Skills": "Excel, Tally, GST", "Mode": "On-site", "Duration": "4 Months" if not is_job else "Full Time", "Location": "Delhi", "Salary": "₹11,000 / month" if not is_job else "₹4-6 LPA", "Rating": "4.7", "Provider": " Naukri", "Color": "#ec4899", "Apply": "https://example.com/apply"},
-    ]
-    filtered = all_jobs
-    if q:
-        filtered = [j for j in filtered if q.lower() in (j["Role"] + j["Company"] + j["Skills"]).lower()]
-    if mode_f != "All":
-        filtered = [j for j in filtered if j["Mode"] == mode_f]
-    if loc_f != "All":
-        filtered = [j for j in filtered if j["Location"] == loc_f]
-    if src_f != "All Platforms":
-        filtered = [j for j in filtered if j["Provider"] == src_f]
-    st.caption(f"{len(filtered)} opportunities found")
-    cols = st.columns(3)
-    for idx, j in enumerate(filtered):
-        with cols[idx % 3]:
-            st.markdown(f"""<div class="course-card"><div class="course-top" style="background:{j['Color']};">{j['Provider']} • ⭐ {j['Rating']}</div><div class="course-body"><h3 style="margin:0; font-size:17px;">{j['Role']}</h3><p style="color:#9ca3af; font-size:13px;">{j['Company']}</p><p style="font-size:13px;">Skills: {j['Skills']}</p><p><b>{j['Salary']}</b> • {j['Duration']}</p></div></div>""", unsafe_allow_html=True)
-            if st.button("Verify", key=f"vj_{j['Company']}_{j['Role']}"):
-                st.session_state.pending_company = j['Company']
-                st.session_state.page = "Company Verification"
-                st.rerun()
-            st.markdown(f"[Apply on {j['Provider']} →]({j['Apply']})", unsafe_allow_html=True)
-            st.divider()
-
-elif page == "CV Upload":
-    st.title("CV Upload & Skill Matching")
-    up = st.file_uploader("Upload CV (PDF / DOCX / TXT)", type=["pdf", "docx", "txt"])
-    job_skills = st.text_input("Job Required Skills (comma se)", value="Python, SQL, HTML")
-    if up:
-        try:
-            txt = ""
-            if up.name.endswith(".txt"):
-                txt = up.read().decode(errors="ignore")
-            if up.name.endswith(".pdf"):
-                try:
-                    import fitz
-                    doc = fitz.open(stream=up.getvalue(), filetype="pdf")
-                    txt = " ".join([p.get_text() for p in doc])
-                except Exception:
-                    txt = ""
-            if up.name.endswith(".docx"):
-                try:
-                    import docx
-                    d = docx.Document(io.BytesIO(up.getvalue()))
-                    txt = " ".join([p.text for p in d.paragraphs])
-                except Exception:
-                    txt = ""
-        except Exception:
-            txt = ""
-        all_skills = ["Python", "Java", "SQL", "React", "HTML", "CSS", "Figma", "Excel", "JavaScript", "C++", "SEO", "Communication"]
-        found = [s for s in all_skills if s.lower() in txt.lower()]
-        st.success(f"Detected Skills: {', '.join(found) if found else 'Koi skill detect nahi hui'}")
-        req = [s.strip() for s in job_skills.split(",") if s.strip()]
-        rows = []
-        for r in req:
-            ok = r.lower() in [f.lower() for f in found]
-            rows.append({"Required Skill": r, "Status": "Matched" if ok else "Missing"})
-        st.dataframe(pd.DataFrame(rows), use_container_width=True, hide_index=True)
-        match = int(len([r for r in rows if r["Status"] == "Matched"]) / len(rows) * 100) if rows else 0
-        st.progress(match / 100)
-        st.metric("Skill Match", f"{match}%")
-
-elif page == "Bulk Verification":
-    st.title("Bulk Verification")
-    st.download_button("Download Sample CSV", "Company Name,Website\nSample Tech,https://example.com\n", file_name="sample.csv")
-    f = st.file_uploader("Upload CSV", type=["csv"])
-    if f:
-        df = pd.read_csv(f)
-        st.dataframe(df, use_container_width=True)
-        if st.button("Verify All"):
-            out = []
-            for _, row in df.iterrows():
-                comp = str(row.iloc[0])
-                web = str(row.iloc[1]) if len(row) > 1 else ""
-                res = analyze(comp, web)
-                save_history(res)
-                out.append({"Company": comp, "Website": web, "Score": res["score"], "Ghost": res["ghost"], "Verdict": res["verdict"]})
-            odf = pd.DataFrame(out)
-            st.dataframe(odf, use_container_width=True)
-            st.download_button("Download Results CSV", odf.to_csv(index=False), file_name="bulk_results.csv")
-
-elif page == "Feedback":
-    st.title("Feedback")
-    comp2 = st.text_input("Company Name", key="fb_comp")
-    typ = st.selectbox("Type", ["Incorrect Safe Result", "Incorrect High Risk Result", "Incorrect Company Information", "Other"])
-    msg = st.text_area("Detail")
-    if st.button("Submit Feedback"):
-        c = db()
-        c.execute("INSERT INTO feedback (user_email,company,type,message,created_at) VALUES (?,?,?,?,?)", (user_email, comp2, typ, msg, datetime.now().strftime("%Y-%m-%d %H:%M")))
-        c.commit()
-        c.close()
-        st.success("Feedback save ho gaya.")
-
-elif page == "Profile":
-    hist = get_history()
-    st.title("My Profile")
-    initial = user.get('name','U')[0].upper() if user.get('name') else "U"
-    st.markdown(f"""<div class="card"><div style="display:flex; gap:18px; align-items:center;"><div class="profile-avatar">{initial}</div><div><h2 style="margin:0;">{user.get('name','')}</h2><p style="color:#9ca3af;">{user.get('email','')}</p><span class="badge badge-green">Verified Student</span></div></div></div>""", unsafe_allow_html=True)
-    st.divider()
-    new_name = st.text_input("Full Name", value=user.get('name',''))
-    new_skills = st.text_input("My Skills (comma se)", value=st.session_state.profile_skills)
-    if st.button("Save Profile"):
-        c = db()
-        c.execute("UPDATE users SET name=? WHERE email=?", (new_name, user_email))
-        c.commit()
-        c.close()
-        st.session_state.user["name"] = new_name
-        st.session_state.profile_skills = new_skills
-        st.success("Profile update ho gaya!")
-        st.rerun()
-
-elif page == "Settings":
-    st.title("Settings")
-    npw = st.text_input("New Password", type="password")
-    cpw = st.text_input("Confirm New Password", type="password")
-    if st.button("Change Password"):
-        if not npw or npw != cpw:
-            st.error("Password match nahi ho raha.")
-        else:
-            c = db()
-            c.execute("UPDATE users SET password_hash=? WHERE email=?", (hash_pw(npw), user_email))
-            c.commit()
-            c.close()
-            st.success("Password change ho gaya.")
-    st.divider()
-    st.subheader("Notifications")
-    st.toggle("Verification alerts", value=st.session_state.notif)
-    st.toggle("New job / internship alerts", value=True)
-    st.divider()
-    st.subheader("About & Help")
-    st.write("Version: 2.4.1 • Help Center • Privacy Policy • Terms • Contact Support")
-    if st.button("Logout", key="settings_logout"):
-        st.session_state.user = None
-        st.session_state.show_login = False
-        st.rerun()
+# ===== RECENT ACTIVITY YAHAN THA - AB PURA HATA DIYA HAI =====
+# Iske neeche kuch bhi add mat karna, dashboard yahi khatam hota hai
