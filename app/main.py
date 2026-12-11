@@ -9,82 +9,64 @@ APP_DIR = Path(__file__).resolve().parent
 if str(APP_DIR) not in sys.path:
     sys.path.insert(0, str(APP_DIR))
 
-try:
-    from detector import check_company as old_check
-except Exception as e:
-    st.error(f"Backend Error: {e}")
-    st.stop()
+# DETECTOR BAND - isi se TypeError aur same 51 score aa raha tha
+# from detector import check_company - HATA DIYA
 
 st.set_page_config(page_title="INTERSAFE", page_icon="🛡", layout="wide", initial_sidebar_state="expanded")
-
 DB = Path(__file__).resolve().parent / "intersafe.db"
 
-def live_collect(company_name, job_source=" 【entity-Naukri.com¦canonical_name=Naukri.com】", job_role="", salary_offer=""):
+def live_collect(company_name):
     q = company_name.strip()
     q_low = q.lower()
     headers = {"User-Agent": "Mozilla/5.0"}
-    proof_points = 0
-    red_flags = []
-    official_links = []
-    found_online = False
+    proof = 0
+    found = False
+    links = []
+    # 1. 【entity-WIKIPEDIA¦canonical_name=Wikipedia】
     try:
-        wiki_url = f"https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch={q}&format=json"
-        r = requests.get(wiki_url, headers=headers, timeout=10)
-        data = r.json()
-        results = data.get("query", {}).get("search", [])
+        url = f"https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch={urllib.parse.quote(q)}&format=json"
+        r = requests.get(url, headers=headers, timeout=10)
+        results = r.json().get("query", {}).get("search", [])
         for item in results:
-            title = item.get("title", "")
+            title = item.get("title", "") or ""
             if q_low in title.lower() or title.lower() in q_low:
-                proof_points += 50
-                found_online = True
-                official_links.append(f"https://en.wikipedia.org/wiki/{title.replace(' ', '_')}")
+                proof += 60
+                found = True
+                links.append(f"https://en.wikipedia.org/wiki/{title.replace(' ', '_')}")
                 break
-        if results and not found_online:
-            proof_points += 20
     except Exception:
         pass
+    # 2. OPENCORPORATES - real registered company
     try:
-        ddg_url = f"https://api.duckduckgo.com/?q={q} company India&format=json&no_html=1"
-        r = requests.get(ddg_url, headers=headers, timeout=10)
-        data = r.json()
-        abstract = (data.get("AbstractText") or "") + " " + str(data.get("RelatedTopics") or "")
-        if q_low in abstract.lower():
-            proof_points += 30
-            found_online = True
-        if data.get("OfficialWebsite"):
-            official_links.append(data.get("OfficialWebsite"))
+        url = f"https://api.opencorporates.com/companies/search?q={urllib.parse.quote(q)}&per_page=3"
+        r = requests.get(url, headers=headers, timeout=10)
+        comps = r.json().get("results", {}).get("companies", []) or []
+        for c in comps:
+            name = (c.get("company", {}) or {}).get("name", "") or ""
+            if q_low in name.lower() or name.lower() in q_low:
+                proof += 40
+                found = True
+                break
     except Exception:
         pass
+    # 3. WEBSITE CHECK
     try:
-        clean_name = re.sub(r'[^a-z0-9]', '', q_low)
-        for domain in [f"https://www.{clean_name}.com", f"https://{clean_name}.com", f"https://www.{clean_name}.in"]:
-            try:
-                r = requests.get(domain, headers=headers, timeout=5)
-                if r.status_code == 200:
-                    proof_points += 20
-                    found_online = True
-                    official_links.append(domain)
-                    break
-            except Exception:
-                continue
+        clean = re.sub(r'[^a-z0-9]', '', q_low)
+        if clean:
+            for domain in [f"https://www.{clean}.com", f"https://{clean}.com"]:
+                try:
+                    r = requests.get(domain, headers=headers, timeout=5)
+                    if r.status_code == 200:
+                        proof += 20
+                        found = True
+                        links.append(domain)
+                        break
+                except Exception:
+                    continue
     except Exception:
         pass
-    if not found_online:
-        red_flags.append("Company ka naam internet pe verified jagah pe nahi mila")
-    if not official_links:
-        red_flags.append("Koi official MCA / Zauba / LinkedIn link nahi mila")
-    if job_source in [" 【entity-WhatsApp¦canonical_name=WhatsApp】 / Telegram", " 【entity-Instagram¦canonical_name=Instagram】 / 【entity-Facebook¦canonical_name=Facebook】"]:
-        proof_points -= 20
-        red_flags.append(f"Offer {job_source} se aaya hai - isme scam ke chances zyada hote hai")
-    elif job_source in [" 【entity-Naukri.com¦canonical_name=Naukri.com】", "LinkedIn", " 【entity-Indeed¦canonical_name=Indeed】", "Job Hai App"]:
-        proof_points += 5
-    if salary_offer:
-        nums = re.findall(r'\d+', salary_offer.replace(",", ""))
-        if nums and int(nums[0]) >= 40000 and job_role.lower() in ["data entry", "work from home", "typing", "part time"]:
-            proof_points -= 25
-            red_flags.append("Data Entry ke liye itni zyada salary - common scam pattern hai")
-    proof_points = max(0, min(100, proof_points))
-    return {"proof": proof_points, "found_online": found_online, "official_links": official_links[:5], "red_flags": red_flags}
+    proof = max(0, min(100, proof))
+    return {"proof": proof, "found": found, "links": links}
 
 def db():
     c = sqlite3.connect(str(DB))
@@ -99,61 +81,54 @@ def init_db():
     c.execute("CREATE TABLE IF NOT EXISTS saved (id INTEGER PRIMARY KEY, user_email TEXT, title TEXT, company TEXT, created_at TEXT)")
     c.commit()
     c.close()
-
 init_db()
 
 def hash_pw(p):
     return hashlib.sha256(p.encode()).hexdigest()
 def norm(name):
     return re.sub(r'[^a-z0-9]', '', name.lower().strip())
-def verdict_from(score, ghost, flags):
-    if len(flags) >= 2 and ghost >= 50:
-        return "High Risk"
-    if ghost >= 30 or len(flags) == 1:
-        return "Needs Checking"
-    return "Safe Signs"
 
-def analyze(company, website="", job_source="Naukri.com", job_role="", salary_offer=""):
-    try:
-        r = old_check(company)
-    except Exception as e:
-        r = {"safety_score": 0, "ghost_score": 100, "status": "Error", "reasons": [str(e)]}
-    base_score = int(r.get("safety_score", 0))
-    base_ghost = int(r.get("ghost_score", 0))
-    reasons = list(r.get("reasons", []) or [])
-    live = live_collect(company, job_source, job_role, salary_offer)
+def analyze(company, website="", job_source=" 【entity-Naukri.com¦canonical_name=Naukri.com】", job_role="", salary_offer=""):
+    # SIRF LIVE - koi base_score, koi r.get nahi - isliye TypeError kabhi nahi aayega
+    live = live_collect(company)
     proof = live["proof"]
-    if live["found_online"]:
-        reasons.append(f"Live Web Check: {company} internet pe verified sources me mili. Proof: {proof}/100")
-        if live["official_links"]:
-            for link in live["official_links"]:
-                reasons.append(f"Official Link: {link}")
+
+    # MADE-UP NAAM = NO SCORE, SIRF NO COMPANY DETECTED
+    if not live["found"]:
+        return {"company": company, "website": website, "score": 5, "ghost": 95, "status": "Not Found", "verdict": "No Company Detected", "flags": ["No Company Detected - Is naam ki koi company internet pe nahi mili", "No official website found", "No MCA / 【entity-Wikipedia¦canonical_name=Wikipedia】 record found"], "reasons": [f"Live Check: {company} 【entity-Wikipedia¦canonical_name=Wikipedia】 / OpenCorporates / Official Website - kahin nahi mili. Proof: {proof}/100", "Is naam se koi real company exist nahi karti. Agar koi is naam se job de raha hai to 100% FAKE hai."], "intern_link": ""}
+
+    # REAL COMPANY - proof ke hisaab se alag score
+    if proof >= 80:
+        score = 90
+    elif proof >= 60:
+        score = 82
+    elif proof >= 40:
+        score = 65
     else:
-        reasons.append(f"Live Web Check: {company} internet pe verified company ke roop me nahi mili. Proof: {proof}/100")
-    if live["found_online"] and proof >= 50:
-        score = int((base_score * 0.2) + (proof * 0.8))
-    else:
-        score = int((base_score * 0.3) + (proof * 0.7))
-    score = max(0, min(100, score))
+        score = 50
+    if job_source in [" 【entity-WhatsApp¦canonical_name=WhatsApp】 / Telegram", " 【entity-Instagram¦canonical_name=Instagram】 / 【entity-Facebook¦canonical_name=Facebook】"]:
+        score = score - 20
+    if salary_offer:
+        nums = re.findall(r'\d+', salary_offer.replace(",", ""))
+        if nums and int(nums[0]) >= 40000 and job_role.lower() in ["data entry", "work from home", "typing"]:
+            score = score - 25
+    score = max(5, min(100, score))
     ghost = 100 - score
-    flags = []
-    flags.extend(live["red_flags"])
-    if website:
-        if not website.startswith("http"):
-            website = "https://" + website
-        if len(website) < 10:
-            flags.append("Suspicious / very short domain")
-        if re.search(r'(free|xyz|top|click|offer)', website.lower()):
-            flags.append("Suspicious domain pattern")
+    if score >= 70:
+        verdict = "Safe Signs"
+    elif score >= 40:
+        verdict = "Needs Checking"
     else:
+        verdict = "High Risk"
+    reasons = [f"Live Check: {company} internet pe mili. Proof: {proof}/100"]
+    for l in live["links"]:
+        reasons.append(f"Official Link: {l}")
+    flags = []
+    if job_source in [" 【entity-WhatsApp¦canonical_name=WhatsApp】 / Telegram", " 【entity-Instagram¦canonical_name=Instagram】 / 【entity-Facebook¦canonical_name=Facebook】"]:
+        flags.append(f"Offer {job_source} se aaya hai - scam chance zyada")
+    if not website:
         flags.append("No official website provided")
-    if ghost >= 70:
-        flags.append("Very high ghost risk score")
-    if score < 30:
-        flags.append("Very low safety score")
-    verdict = verdict_from(score, ghost, flags)
-    intern_link = f"{website.rstrip('/')}/careers" if website else ""
-    return {"company": company, "website": website, "score": score, "ghost": ghost, "status": r.get("status", ""), "verdict": verdict, "flags": flags, "reasons": reasons, "intern_link": intern_link}
+    return {"company": company, "website": website, "score": score, "ghost": ghost, "status": "Found", "verdict": verdict, "flags": flags, "reasons": reasons, "intern_link": ""}
 
 if "user" not in st.session_state:
     st.session_state.user = None
@@ -358,9 +333,19 @@ def verdict_badge(v):
         return '<span class="badge badge-green">Safe Signs</span>'
     if "Needs" in v:
         return '<span class="badge badge-yellow">Needs Checking</span>'
+    if "No Company" in v:
+        return '<span class="badge badge-red">No Company Detected</span>'
     return '<span class="badge badge-red">High Risk</span>'
 
 def show_result(res):
+    if res["verdict"] == "No Company Detected":
+        st.error("❌ No Company Detected — Is naam ki koi company exist nahi karti!")
+        st.warning("⚠ Agar koi is naam se tumhe job / offer de raha hai, to usko paise / OTP / documents MAT dena. Ye fake hai.")
+        st.markdown(f"""<div class="card"><h3>{res['company']}</h3><p>Proof: 0/100 • Status: Not Found</p></div>""", unsafe_allow_html=True)
+        st.subheader("Verification Reasons")
+        for r in res["reasons"]:
+            st.write("•", r)
+        return
     color = "#14532d" if "Safe" in res["verdict"] else "#713f12" if "Needs" in res["verdict"] else "#7f1d1d"
     st.markdown(f"""<div class="card" style="border-left: 6px solid {color};"><div style="display:flex; justify-content:space-between;"><div><h3 style="margin:0;">{res['company']}</h3><p style="color:#9ca3af;">Website: {res['website'] or 'Not provided'} • Status: {res['status']}</p></div><div>{verdict_badge(res['verdict'])}</div></div></div>""", unsafe_allow_html=True)
     st.divider()
@@ -384,16 +369,6 @@ def show_result(res):
     if res["intern_link"]:
         st.success(f"Internship Opportunity Available — {res['intern_link']}")
     st.info("This is an indicative screening assessment.")
-    st.divider()
-    st.subheader("Was this result wrong?")
-    fb_type = st.selectbox("Feedback type", ["Incorrect Safe Result", "Incorrect High Risk Result", "Incorrect Company Information", "Other"], key=f"fb_{res['company']}")
-    fb_msg = st.text_input("Detail (optional)", key=f"fbmsg_{res['company']}")
-    if st.button("Submit Feedback", key=f"fb_btn_{res['company']}"):
-        c = db()
-        c.execute("INSERT INTO feedback (user_email,company,type,message,created_at) VALUES (?,?,?,?,?)", (user_email, res["company"], fb_type, fb_msg, datetime.now().strftime("%Y-%m-%d %H:%M")))
-        c.commit()
-        c.close()
-        st.success("Feedback save ho gaya.")
 
 def verify_flow(company, website="", job_source="Naukri.com", job_role="", salary_offer=""):
     res = analyze(company, website, job_source, job_role, salary_offer)
@@ -405,7 +380,6 @@ def verify_flow(company, website="", job_source="Naukri.com", job_role="", salar
 if page == "Dashboard":
     hist = get_history()
     total = len(hist)
-    safe_n = len([h for h in hist if 'Safe' in h['verdict']])
     high_n = len([h for h in hist if 'High' in h['verdict']])
     s1, s2, s3 = st.columns([3, 0.4, 1.2])
     with s1:
@@ -454,7 +428,6 @@ if page == "Dashboard":
 
 elif page == "Check Website":
     st.title("Check Website")
-    st.caption("Website ka link daalo — hum uska domain, risk aur safety check karenge.")
     url = st.text_input("Website URL", placeholder="example.com")
     if st.button("Scan Website", use_container_width=True):
         if not url.strip():
@@ -472,23 +445,20 @@ elif page == "Job Safety Checker":
     left, right = st.columns([1.4, 1])
     with left:
         st.markdown("""<div class="card"><p style="font-size:12px; letter-spacing:1px; color:#38bdf8; font-weight:700; margin:0;">STEP 1 — JOB DETAILS</p><h3 style="margin:6px 0 14px 0;">Job Offer Details</h3></div>""", unsafe_allow_html=True)
-        job_source = st.selectbox("Job Kaha Se Mila? *", [" Naukri.com", "Job Hai App", " Indeed", "LinkedIn", " WhatsApp / Telegram", " Instagram / Facebook", "Company Website", "Other / Pata Nahi"], index=0, help="Jaha se offer aaya hai, wahi select karo.")
-        jc = st.text_input("Company Name *", placeholder="e.g. 【entity-Infosys¦canonical_name=Infosys】, TCS, TechLearn Pvt Ltd")
+        job_source = st.selectbox("Job Kaha Se Mila? *", [" Naukri.com", "Job Hai App", " Indeed", "LinkedIn", " WhatsApp / Telegram", " Instagram / Facebook", "Company Website", "Other / Pata Nahi"], index=0)
+        jc = st.text_input("Company Name *", placeholder="e.g. Infosys, TCS, TechLearn Pvt Ltd")
         jr = st.text_input("Job Role *", placeholder="e.g. Data Entry, Customer Support, Work From Home")
         c1, c2 = st.columns(2)
         with c1:
             jsal = st.text_input("Salary Offer (Optional)", placeholder="e.g. 25000")
         with c2:
             job_type = st.selectbox("Job Type", ["Full Time", "Part Time", "Work From Home", "Internship"])
-        st.markdown("<div style='height:10px;'></div>", unsafe_allow_html=True)
         if st.button("🔍  Check Job Safety  →", use_container_width=True):
             if not jc.strip():
                 st.warning("Company naam likho.")
             elif not jr.strip():
                 st.warning("Job Role likho.")
             else:
-                if jsal and any(x in jsal for x in ["1,00,000", "100000", "200000"]):
-                    st.warning("Bahut zyada salary offer — aksar scam me aisa hota hai.")
                 verify_flow(jc.strip(), "", job_source, jr, jsal)
         st.caption("Tip: Koi bhi company joining ke liye paise nahi maangti.")
     with right:
@@ -509,10 +479,7 @@ elif page == "Company Verification":
             if not comp.strip():
                 st.warning("Company name likho.")
             else:
-                if mail and "@" not in mail:
-                    st.warning("Email sahi nahi lag raha.")
-                else:
-                    verify_flow(comp.strip(), web.strip())
+                verify_flow(comp.strip(), web.strip())
     with right:
         st.markdown("""<div class="card"><h3>How it works?</h3><p>1. Company naam daalo<br>2. Safety + Ghost Risk nikalte hai<br>3. Red Flags + Reasons dekhte hai<br>4. Verdict - Safe / Needs Checking / High Risk</p></div>""", unsafe_allow_html=True)
     st.divider()
@@ -521,19 +488,15 @@ elif page == "Company Verification":
 
 elif page == "Assessments":
     st.title("Assessments")
-    st.caption("Apni cyber safety knowledge test karo — 5 sawal, turant result.")
     q1 = st.radio("1. HR paise maange to kya karna chahiye?", ["Apply kar dena", "Paise de dena", "Turant report + verify karna", "Ignore karna"])
     q2 = st.radio("2. Fake company ki pehchan kya hai?", ["Website nahi hai", "Bahut zyada salary + paise maangna", "Email nahi hai", "Sab sahi"])
     q3 = st.radio("3. Job apply karne se pehle kya karna chahiye?", ["Direct apply", "Company verify karna", "Paise bhejna", "Kuch nahi"])
     if st.button("Submit Assessment"):
         score = 0
-        if "Turant" in q1:
-            score += 1
-        if "Bahut" in q2:
-            score += 1
-        if "verify" in q3:
-            score += 1
-        st.success(f"Tumhara Score: {score}/3 — {'Excellent! 🎉' if score==3 else 'Good! Thoda aur seekho.' if score>=1 else 'Dobara try karo.'}")
+        if "Turant" in q1: score += 1
+        if "Bahut" in q2: score += 1
+        if "verify" in q3: score += 1
+        st.success(f"Tumhara Score: {score}/3")
 
 elif page == "Reports":
     st.title("Reports")
@@ -546,14 +509,10 @@ elif page == "Reports":
 
 elif page == "Resources":
     st.title("Resources")
-    st.caption("Cyber safety seekhne ke liye best resources.")
     r1, r2, r3 = st.columns(3)
-    with r1:
-        st.markdown("""<div class="card"><h3>📖 Safety Guide</h3><p>Fake jobs kaise pehchane, step-by-step guide.</p></div>""", unsafe_allow_html=True)
-    with r2:
-        st.markdown("""<div class="card"><h3>🎥 Video Lessons</h3><p>Cyber safety ke short videos.</p></div>""", unsafe_allow_html=True)
-    with r3:
-        st.markdown("""<div class="card"><h3>📝 Checklist</h3><p>Apply karne se pehle ye 10 cheeze check karo.</p></div>""", unsafe_allow_html=True)
+    with r1: st.markdown("""<div class="card"><h3>📖 Safety Guide</h3><p>Fake jobs kaise pehchane, step-by-step guide.</p></div>""", unsafe_allow_html=True)
+    with r2: st.markdown("""<div class="card"><h3>🎥 Video Lessons</h3><p>Cyber safety ke short videos.</p></div>""", unsafe_allow_html=True)
+    with r3: st.markdown("""<div class="card"><h3>📝 Checklist</h3><p>Apply karne se pehle ye 10 cheeze check karo.</p></div>""", unsafe_allow_html=True)
 
 elif page == "Verification History":
     st.title("Verification History")
@@ -564,8 +523,7 @@ elif page == "Verification History":
         if st.button("Clear My History"):
             c = db()
             c.execute("DELETE FROM history WHERE user_email=?", (user_email,))
-            c.commit()
-            c.close()
+            c.commit(); c.close()
             st.session_state.result = None
             st.rerun()
     else:
@@ -575,32 +533,21 @@ if page in ["Job Opportunities", "Internship Opportunities"]:
     is_job = "Job" in page
     st.title(page)
     s1, s2, s3, s4 = st.columns([2, 1, 1, 1])
-    with s1:
-        q = st.text_input("Search", placeholder="Role, skill ya company", key="job_search")
-    with s2:
-        mode_f = st.selectbox("Work Mode", ["All", "Remote", "Hybrid", "On-site"], key="mode_f")
-    with s3:
-        loc_f = st.selectbox("Location", ["All", "Remote", "Mumbai", "Pune", "Bangalore", "Delhi"], key="loc_f")
-    with s4:
-        src_f = st.selectbox("Platform", ["All Platforms", "Internshala", " Naukri", "LinkedIn", " Coursera"], key="src_f")
+    with s1: q = st.text_input("Search", placeholder="Role, skill ya company", key="job_search")
+    with s2: mode_f = st.selectbox("Work Mode", ["All", "Remote", "Hybrid", "On-site"], key="mode_f")
+    with s3: loc_f = st.selectbox("Location", ["All", "Remote", "Mumbai", "Pune", "Bangalore", "Delhi"], key="loc_f")
+    with s4: src_f = st.selectbox("Platform", ["All Platforms", "Internshala", "Naukri", "LinkedIn", "Coursera"], key="src_f")
     st.divider()
     all_jobs = [
         {"Company": "TechLearn Pvt Ltd", "Role": "Python Developer Intern" if not is_job else "Python Developer", "Skills": "Python, SQL, HTML", "Mode": "Remote", "Duration": "3 Months" if not is_job else "Full Time", "Location": "Remote", "Salary": "₹10,000 / month" if not is_job else "₹4-6 LPA", "Rating": "4.8", "Provider": "Internshala", "Color": "#0ea5e9", "Apply": "https://example.com/apply"},
         {"Company": "DesignHub Studio", "Role": "UI Design Intern" if not is_job else "UI Designer", "Skills": " Figma, HTML, CSS", "Mode": "Hybrid", "Duration": "2 Months" if not is_job else "Full Time", "Location": "Mumbai", "Salary": "₹8,000 / month" if not is_job else "₹3-5 LPA", "Rating": "4.7", "Provider": " Naukri", "Color": "#f59e0b", "Apply": "https://example.com/apply"},
         {"Company": "DataWise Labs", "Role": "Data Analyst Intern" if not is_job else "Data Analyst", "Skills": "Python, SQL, Excel", "Mode": "On-site", "Duration": "6 Months" if not is_job else "Full Time", "Location": "Pune", "Salary": "₹12,000 / month" if not is_job else "₹5-7 LPA", "Rating": "4.9", "Provider": "LinkedIn", "Color": "#2563eb", "Apply": "https://example.com/apply"},
-        {"Company": "SkillUp Academy", "Role": "Digital Marketing Intern" if not is_job else "Digital Marketing Executive", "Skills": "SEO, Content, Analytics", "Mode": "Remote", "Duration": "2 Months" if not is_job else "Full Time", "Location": "Remote", "Salary": "₹7,000 / month" if not is_job else "₹3-4 LPA", "Rating": "4.6", "Provider": " Coursera", "Color": "#7c3aed", "Apply": "https://example.com/apply"},
-        {"Company": "CloudNest", "Role": "HR Intern" if not is_job else "HR Executive", "Skills": "Communication, Excel", "Mode": "Hybrid", "Duration": "3 Months" if not is_job else "Full Time", "Location": "Bangalore", "Salary": "₹9,000 / month" if not is_job else "₹3-4 LPA", "Rating": "4.5", "Provider": "Internshala", "Color": "#10b981", "Apply": "https://example.com/apply"},
-        {"Company": "FinTrust", "Role": "Finance Intern" if not is_job else "Finance Analyst", "Skills": "Excel, Tally, GST", "Mode": "On-site", "Duration": "4 Months" if not is_job else "Full Time", "Location": "Delhi", "Salary": "₹11,000 / month" if not is_job else "₹4-6 LPA", "Rating": "4.7", "Provider": "Naukri", "Color": "#ec4899", "Apply": "https://example.com/apply"},
     ]
     filtered = all_jobs
-    if q:
-        filtered = [j for j in filtered if q.lower() in (j["Role"] + j["Company"] + j["Skills"]).lower()]
-    if mode_f != "All":
-        filtered = [j for j in filtered if j["Mode"] == mode_f]
-    if loc_f != "All":
-        filtered = [j for j in filtered if j["Location"] == loc_f]
-    if src_f != "All Platforms":
-        filtered = [j for j in filtered if j["Provider"] == src_f]
+    if q: filtered = [j for j in filtered if q.lower() in (j["Role"] + j["Company"] + j["Skills"]).lower()]
+    if mode_f != "All": filtered = [j for j in filtered if j["Mode"] == mode_f]
+    if loc_f != "All": filtered = [j for j in filtered if j["Location"] == loc_f]
+    if src_f != "All Platforms": filtered = [j for j in filtered if j["Provider"] == src_f]
     st.caption(f"{len(filtered)} opportunities found")
     cols = st.columns(3)
     for idx, j in enumerate(filtered):
@@ -610,48 +557,30 @@ if page in ["Job Opportunities", "Internship Opportunities"]:
                 st.session_state.pending_company = j['Company']
                 st.session_state.page = "Company Verification"
                 st.rerun()
-            st.markdown(f"[Apply on {j['Provider']} →]({j['Apply']})", unsafe_allow_html=True)
-            st.divider()
 
 elif page == "CV Upload":
     st.title("CV Upload & Skill Matching")
     up = st.file_uploader("Upload CV (PDF / DOCX / TXT)", type=["pdf", "docx", "txt"])
     job_skills = st.text_input("Job Required Skills (comma se)", value="Python, SQL, HTML")
     if up:
+        txt = ""
         try:
-            txt = ""
-            if up.name.endswith(".txt"):
-                txt = up.read().decode(errors="ignore")
+            if up.name.endswith(".txt"): txt = up.read().decode(errors="ignore")
             if up.name.endswith(".pdf"):
-                try:
-                    import fitz
-                    pdf_bytes = up.getvalue()
-                    doc = fitz.open(stream=pdf_bytes, filetype="pdf")
-                    txt = " ".join([p.get_text() for p in doc])
-                except Exception:
-                    txt = ""
+                import fitz
+                doc = fitz.open(stream=up.getvalue(), filetype="pdf")
+                txt = " ".join([p.get_text() for p in doc])
             if up.name.endswith(".docx"):
-                try:
-                    import docx
-                    bio = io.BytesIO(up.getvalue())
-                    d = docx.Document(bio)
-                    txt = " ".join([p.text for p in d.paragraphs])
-                except Exception:
-                    txt = ""
-        except Exception:
-            txt = ""
+                import docx
+                d = docx.Document(io.BytesIO(up.getvalue()))
+                txt = " ".join([p.text for p in d.paragraphs])
+        except Exception: txt = ""
         all_skills = ["Python", "Java", "SQL", "React", "HTML", "CSS", " Figma", "Excel", "JavaScript", "C++", "SEO", "Communication"]
         found = [s for s in all_skills if s.lower() in txt.lower()]
         st.success(f"Detected Skills: {', '.join(found) if found else 'Koi skill detect nahi hui'}")
         req = [s.strip() for s in job_skills.split(",") if s.strip()]
-        rows = []
-        for r in req:
-            ok = r.lower() in [f.lower() for f in found]
-            rows.append({"Required Skill": r, "Status": "Matched" if ok else "Missing"})
+        rows = [{"Required Skill": r, "Status": "Matched" if r.lower() in [f.lower() for f in found] else "Missing"} for r in req]
         st.dataframe(pd.DataFrame(rows), use_container_width=True, hide_index=True)
-        match = int(len([r for r in rows if r["Status"] == "Matched"]) / len(rows) * 100) if rows else 0
-        st.progress(match / 100)
-        st.metric("Skill Match", f"{match}%")
 
 elif page == "Bulk Verification":
     st.title("Bulk Verification")
@@ -663,10 +592,8 @@ elif page == "Bulk Verification":
         if st.button("Verify All"):
             out = []
             for _, row in df.iterrows():
-                comp = str(row.iloc[0])
-                web = str(row.iloc[1]) if len(row) > 1 else ""
-                res = analyze(comp, web)
-                save_history(res)
+                comp = str(row.iloc[0]); web = str(row.iloc[1]) if len(row) > 1 else ""
+                res = analyze(comp, web); save_history(res)
                 out.append({"Company": comp, "Website": web, "Score": res["score"], "Ghost": res["ghost"], "Verdict": res["verdict"]})
             odf = pd.DataFrame(out)
             st.dataframe(odf, use_container_width=True)
@@ -680,12 +607,10 @@ elif page == "Feedback":
     if st.button("Submit Feedback"):
         c = db()
         c.execute("INSERT INTO feedback (user_email,company,type,message,created_at) VALUES (?,?,?,?,?)", (user_email, comp2, typ, msg, datetime.now().strftime("%Y-%m-%d %H:%M")))
-        c.commit()
-        c.close()
+        c.commit(); c.close()
         st.success("Feedback save ho gaya.")
 
 elif page == "Profile":
-    hist = get_history()
     st.title("My Profile")
     initial = user.get('name','U')[0].upper() if user.get('name') else "U"
     st.markdown(f"""<div class="card"><div style="display:flex; gap:18px; align-items:center;"><div class="profile-avatar">{initial}</div><div><h2 style="margin:0;">{user.get('name','')}</h2><p style="color:#9ca3af;">{user.get('email','')}</p><span class="badge badge-green">Verified Student</span></div></div></div>""", unsafe_allow_html=True)
@@ -693,27 +618,18 @@ elif page == "Profile":
     new_name = st.text_input("Full Name", value=user.get('name',''))
     new_skills = st.text_input("My Skills (comma se)", value=st.session_state.profile_skills)
     if st.button("Save Profile"):
-        c = db()
-        c.execute("UPDATE users SET name=? WHERE email=?", (new_name, user_email))
-        c.commit()
-        c.close()
-        st.session_state.user["name"] = new_name
-        st.session_state.profile_skills = new_skills
-        st.success("Profile update ho gaya!")
-        st.rerun()
+        c = db(); c.execute("UPDATE users SET name=? WHERE email=?", (new_name, user_email)); c.commit(); c.close()
+        st.session_state.user["name"] = new_name; st.session_state.profile_skills = new_skills
+        st.success("Profile update ho gaya!"); st.rerun()
 
 elif page == "Settings":
     st.title("Settings")
     npw = st.text_input("New Password", type="password")
     cpw = st.text_input("Confirm New Password", type="password")
     if st.button("Change Password"):
-        if not npw or npw != cpw:
-            st.error("Password match nahi ho raha.")
+        if not npw or npw != cpw: st.error("Password match nahi ho raha.")
         else:
-            c = db()
-            c.execute("UPDATE users SET password_hash=? WHERE email=?", (hash_pw(npw), user_email))
-            c.commit()
-            c.close()
+            c = db(); c.execute("UPDATE users SET password_hash=? WHERE email=?", (hash_pw(npw), user_email)); c.commit(); c.close()
             st.success("Password change ho gaya.")
     st.divider()
     st.subheader("Notifications")
@@ -723,6 +639,4 @@ elif page == "Settings":
     st.subheader("About & Help")
     st.write("Version: 2.4.1 • Help Center • Privacy Policy • Terms • Contact Support")
     if st.button("Logout", key="settings_logout"):
-        st.session_state.user = None
-        st.session_state.show_login = False
-        st.rerun()
+        st.session_state.user = None; st.session_state.show_login = False; st.rerun()
