@@ -52,7 +52,6 @@ def resume_score_calc(txt,name=""):
  return min(100,score),details,tips,found
 def build_resume_text(name,role,skills,project,college):
  return f"""{name.upper()}\n{role} | Mumbai, Maharashtra | Email: your.email@gmail.com | LinkedIn: linkedin.com/in/{name.lower().replace(' ','')}\n------------------------------------------------------------\nSUMMARY\nMotivated B.Sc IT Second Year student with hands-on skills in {skills}.\nPassionate about Cyber Safety and building real projects that help people stay safe online.\n\nSKILLS\n{skills}\n\nPROJECTS\n{project}\n- Built using Python + Streamlit\n- Live verification for companies, jobs and websites\n- Helped users identify fake / ghost companies\n\nEDUCATION\nB.Sc IT - Second Year\n{college}\n\nACHIEVEMENTS\n- Safety Champion - INTERSAFE Cyber Safety Assessment (3/3)\n- Built INTERSAFE - Corporate Verification Platform\n\n------------------------------------------------------------\nBe Aware. Be Secure. Be INTERSAFE.\n"""
-# ===== NEW 3 FEATURES =====
 def ensure_scam_table():
     try:
         c=db(); c.execute("CREATE TABLE IF NOT EXISTS scam_alerts (id INTEGER PRIMARY KEY, user_email TEXT, title TEXT, detail TEXT, scam_type TEXT, created_at TEXT)"); c.commit(); c.close()
@@ -69,11 +68,11 @@ def scam_message_check(msg):
     t = msg.lower(); score = 0; reasons = []
     red_words = ["otp","password","bank details","account blocked","kyc blocked","verify immediately","urgent","lottery","won prize","job offer","registration fee","joining fee","refund","click here","limited offer","congratulations you won","your account will be closed","pay now"]
     for w in red_words:
-        if w in t: score += 18; reasons.append(f"Red Flag: '{w}' — Scammer aise hi words use karte hai.")
-    if "http" in t or "bit.ly" in t or "tinyurl" in t: score += 15; reasons.append("Red Flag: Short / unknown link hai — click karne se pehle INTERSAFE pe check karo.")
-    if re.search(r"\d{10}", t): score += 10; reasons.append("Red Flag: Isme phone number diya hai — official company 【entity-WhatsApp¦canonical_name=WhatsApp】 se call nahi karti.")
-    if "paise" in t or "payment" in t or "fee" in t or "₹" in t or "rs." in t: score += 20; reasons.append("Red Flag: Paise / Fee maanga ja raha hai — Genuine company kabhi paise nahi maangti.")
-    if len(t) < 20: reasons.append("Message bahut chhota hai — pura message paste karo taaki sahi result mile.")
+        if w in t: score += 18; reasons.append(f"Red Flag: '{w}' - Scammer aise hi words use karte hai.")
+    if "http" in t or "bit.ly" in t or "tinyurl" in t: score += 15; reasons.append("Red Flag: Short / unknown link hai - click karne se pehle INTERSAFE pe check karo.")
+    if re.search(r"\d{10}", t): score += 10; reasons.append("Red Flag: Isme phone number diya hai - official company WhatsApp se call nahi karti.")
+    if "paise" in t or "payment" in t or "fee" in t or "₹" in t or "rs." in t: score += 20; reasons.append("Red Flag: Paise / Fee maanga ja raha hai - Genuine company kabhi paise nahi maangti.")
+    if len(t) < 20: reasons.append("Message bahut chhota hai - pura message paste karo taaki sahi result mile.")
     score = min(100, score)
     if score >= 70: verdict = "HIGH RISK - 100% Scam Lag Raha Hai"; color = "red"
     elif score >= 40: verdict = "NEEDS CHECKING - Sambhal Kar Raho"; color = "yellow"
@@ -81,8 +80,8 @@ def scam_message_check(msg):
     if not reasons: reasons.append("Koi bada scam word nahi mila. Phir bhi link pe click karne se pehle sender ko verify karo.")
     return score, verdict, color, reasons
 COMP_DIR=[("RXBpcm9jIE1pbmluZyBJbmRpYQ==",4.0,629,"Corporate","Industrial Equipment / Machinery","Mumbai","B2B"),("Q01TIElUIFNlcnZpY2Vz",3.0,3300,"Startup","IT Services & Consulting","Bengaluru","B2B"),("Rmlyc3RjcnkgQ29t",3.5,2600,"Corporate","Retail","Pune","B2C"),("S2FhciBUZWNobm9sb2dpZXM=",4.0,795,"Corporate","IT Services & Consulting","Chennai","B2B"),("VGF0YSBJUQ==",3.2,73,"Corporate","Analytics / KPO / Research","Mumbai","B2B"),("UGFyZW50cGF5",2.9,122,"Startup","e-Learning / EdTech","Bengaluru","B2C"),("VGVhbUxlYXNlIERpZ2l0YWw=",3.2,799,"Corporate","Recruitment / Staffing","Bengaluru","B2B"),("SkFHR0FFUg==",4.1,22,"Foreign MNC","Software Product","Mumbai","SaaS"),("U2hhbGJ5IEhvc3BpdGFscw==",4.1,881,"Corporate","Medical Services / Hospital","Ahmedabad","B2C"),("QXBwdGFk",4.1,124,"Foreign MNC","IT Services & Consulting","Pune","B2B"),("Rm9vZCBIdWIgU29mdHdhcmUgU29sdXRpb25z",3.3,100,"Startup","Internet","Mumbai","B2C"),("U3dpZ2d5",3.6,6900,"Corporate","Internet","Bengaluru","B2C"),("SGVwbA==",3.4,243,"Corporate","Recruitment / Staffing","Delhi / NCR","B2B"),("UElYIFRyYW5zbWlzc2lvbnM=",3.7,265,"Indian MNC","Petrochemical / Plastics / Rubber","Mumbai","B2B"),("TWFya3NhbnMgUGhhcm1h",3.2,534,"Corporate","Pharmaceutical & Life Sciences","Mumbai","B2B"),("VGF0YSBEaWdpdGFs",2.3,396,"Corporate","IT Services & Consulting","Mumbai","B2C"),("VGVjaG1vam8gU29sdXRpb25z",3.7,255,"Corporate","IT Services & Consulting","Hyderabad","B2B"),("WmV0dGFvbmUgVGVjaG5vbG9naWVzIEluZGlh",4.1,68,"Corporate","IT Services & Consulting","Chennai","B2B"),("SW5mb3N5cw==",4.3,12500,"Corporate","IT Services & Consulting","Bengaluru","B2B"),("VENT",4.1,9800,"Corporate","IT Services & Consulting","Mumbai","B2B"),("V2lwcm8=",3.9,7600,"Corporate","IT Services & Consulting","Bengaluru","B2B"),("RmxpcGthcnQ=",4.0,8900,"Corporate","Internet","Bengaluru","B2C")]
-JOB_DATA=[{"Company":"TechLearn Pvt Ltd","Role":"Python Developer","Skills":"Python, SQL, HTML","Mode":"Remote","Duration":"Full Time","Location":"Remote","Salary":"4-6 LPA","SalaryBand":"35000+","Rating":"4.8","Provider":"Portal A","Color":"#0ea5e9","Exp":"Fresher","Nature":"B2B","DateDays":2,"Dept":"Engineering - Software & QA"},{"Company":"DesignHub Studio","Role":"UI Designer","Skills":"【entity-Figma¦canonical_name=Figma】, HTML, CSS","Mode":"Hybrid","Duration":"Full Time","Location":"Mumbai","Salary":"3-5 LPA","SalaryBand":"20000-35000","Rating":"4.7","Provider":"Portal B","Color":"#f59e0b","Exp":"0-1 Yr","Nature":"B2C","DateDays":5,"Dept":"Engineering - Software & QA"},{"Company":"DataWise Labs","Role":"Data Analyst","Skills":"Python, SQL, Excel","Mode":"On-site","Duration":"Full Time","Location":"Pune","Salary":"5-7 LPA","SalaryBand":"35000+","Rating":"4.9","Provider":"Portal C","Color":"#2563eb","Exp":"1-3 Yr","Nature":"SaaS","DateDays":1,"Dept":"Finance & Accounting"},{"Company":"SafeKart Retail","Role":"Cyber Security Analyst","Skills":"Cyber Security, Networking","Mode":"On-site","Duration":"Full Time","Location":"Mumbai","Salary":"8-13 LPA","SalaryBand":"35000+","Rating":"4.5","Provider":"Portal B","Color":"#7c3aed","Exp":"0-5 Yr","Nature":"B2C","DateDays":1,"Dept":"Engineering - Software & QA"},{"Company":"EduPlus Learning","Role":"Content Writer","Skills":"Content, SEO, English","Mode":"Remote","Duration":"Full Time","Location":"Remote","Salary":"2-3 LPA","SalaryBand":"10000-20000","Rating":"4.2","Provider":"Portal A","Color":"#22c55e","Exp":"Fresher","Nature":"B2C","DateDays":10,"Dept":"Marketing"},{"Company":"PeopleFirst HR","Role":"HR Executive","Skills":"Communication, HR","Mode":"Hybrid","Duration":"Full Time","Location":"Bengaluru","Salary":"3-4 LPA","SalaryBand":"20000-35000","Rating":"4.0","Provider":"Portal C","Color":"#ec4899","Exp":"0-1 Yr","Nature":"B2B","DateDays":15,"Dept":"HR"},{"Company":"SellSmart Pvt Ltd","Role":"Sales Executive","Skills":"Sales, Communication","Mode":"On-site","Duration":"Full Time","Location":"Delhi","Salary":"2-4 LPA","SalaryBand":"10000-20000","Rating":"3.9","Provider":"Portal B","Color":"#f97316","Exp":"Fresher","Nature":"B2B","DateDays":3,"Dept":"Sales & Business Development"},{"Company":"FinCare Accounts","Role":"Accountant","Skills":"Tally, Excel, Accounts","Mode":"On-site","Duration":"Full Time","Location":"Ahmedabad","Salary":"2-3 LPA","SalaryBand":"10000-20000","Rating":"4.1","Provider":"Portal A","Color":"#14b8a6","Exp":"1-3 Yr","Nature":"B2B","DateDays":20,"Dept":"Finance & Accounting"}]
-REC_JOBS=[{"Title":"Security Associate - AI & Cyber","Company":"TSUR Consultancy Services (UK) LTD","Exp":"0-2 Yrs","Salary":"2.5-3.5 Lacs PA","Loc":"Hybrid - Chennai, Tamil Nadu","Desc":"This is a rare and exciting opportunity for Freshers to join as AI & Cyber Security Associate. Training + live projects.","Skills":"Oscp • IT risk • Hacking • Cloud computing • Communication skills • Ccsp","Women":True,"Days":"2 Days Ago","Initial":"T","Match":"Recommended","Color":"#e9d5ff"},{"Title":"Cyber Security Specialist","Company":"Bonzer Business Solutions (BBS)","Exp":"0-1 Yrs","Salary":"3-3.5 Lacs PA","Loc":"Mumbai (All Areas)","Desc":"Monitor networks, systems, and applications to identify potential security threats and vulnerabilities.","Skills":"Information security • Cyber • Security • Cyber Security • IT security","Women":False,"Days":"2 Days Ago","Initial":"B","Match":"You might like","Color":"#fecaca"},{"Title":"SOC Analyst - Fresher","Company":"SecureNet India Pvt Ltd","Exp":"0-1 Yrs","Salary":"3-4 Lacs PA","Loc":"Mumbai, Pune","Desc":"Monitor security alerts, investigate incidents and escalate threats in a 24x7 SOC environment. Fresher friendly.","Skills":"SIEM • Networking • Cyber Security • Python • Incident Response","Women":True,"Days":"1 Day Ago","Initial":"S","Match":"You might like","Color":"#bfdbfe"},{"Title":"Python Developer - Fresher","Company":"TechLearn Pvt Ltd","Exp":"0-1 Yrs","Salary":"4-6 Lacs PA","Loc":"Remote","Desc":"Build web apps with Python, SQL and HTML. Work on live INTERSAFE type projects with mentorship.","Skills":"Python • SQL • HTML • CSS • Streamlit","Women":False,"Days":"3 Days Ago","Initial":"T","Match":"You might like","Color":"#bbf7d0"},{"Title":"IT Support - Cyber Security","Company":"HelpDesk Solutions","Exp":"0-2 Yrs","Salary":"2.5-3 Lacs PA","Loc":"Mumbai (All Areas)","Desc":"Provide IT support, handle security tickets and help users with safe browsing and account security.","Skills":"IT Support • Networking • Cyber Security • Communication","Women":True,"Days":"4 Days Ago","Initial":"H","Match":"You might like","Color":"#fde68a"}]
+JOB_DATA=[{"Company":"TechLearn Pvt Ltd","Role":"Python Developer","Skills":"Python, SQL, HTML","Mode":"Remote","Duration":"Full Time","Location":"Remote","Salary":"4-6 LPA","SalaryBand":"35000+","Rating":"4.8","Provider":"Portal A","Color":"#0ea5e9","Exp":"Fresher","Nature":"B2B","DateDays":2,"Dept":"Engineering - Software & QA"},{"Company":"DesignHub Studio","Role":"UI Designer","Skills":" Figma, HTML, CSS","Mode":"Hybrid","Duration":"Full Time","Location":"Mumbai","Salary":"3-5 LPA","SalaryBand":"20000-35000","Rating":"4.7","Provider":"Portal B","Color":"#f59e0b","Exp":"0-1 Yr","Nature":"B2C","DateDays":5,"Dept":"Engineering - Software & QA"},{"Company":"DataWise Labs","Role":"Data Analyst","Skills":"Python, SQL, Excel","Mode":"On-site","Duration":"Full Time","Location":"Pune","Salary":"5-7 LPA","SalaryBand":"35000+","Rating":"4.9","Provider":"Portal C","Color":"#2563eb","Exp":"1-3 Yr","Nature":"SaaS","DateDays":1,"Dept":"Finance & Accounting"},{"Company":"SafeKart Retail","Role":"Cyber Security Analyst","Skills":"Cyber Security, Networking","Mode":"On-site","Duration":"Full Time","Location":"Mumbai","Salary":"8-13 LPA","SalaryBand":"35000+","Rating":"4.5","Provider":"Portal B","Color":"#7c3aed","Exp":"0-5 Yr","Nature":"B2C","DateDays":1,"Dept":"Engineering - Software & QA"},{"Company":"EduPlus Learning","Role":"Content Writer","Skills":"Content, SEO, English","Mode":"Remote","Duration":"Full Time","Location":"Remote","Salary":"2-3 LPA","SalaryBand":"10000-20000","Rating":"4.2","Provider":"Portal A","Color":"#22c55e","Exp":"Fresher","Nature":"B2C","DateDays":10,"Dept":"Marketing"},{"Company":"PeopleFirst HR","Role":"HR Executive","Skills":"Communication, HR","Mode":"Hybrid","Duration":"Full Time","Location":"Bengaluru","Salary":"3-4 LPA","SalaryBand":"20000-35000","Rating":"4.0","Provider":"Portal C","Color":"#ec4899","Exp":"0-1 Yr","Nature":"B2B","DateDays":15,"Dept":"HR"},{"Company":"SellSmart Pvt Ltd","Role":"Sales Executive","Skills":"Sales, Communication","Mode":"On-site","Duration":"Full Time","Location":"Delhi","Salary":"2-4 LPA","SalaryBand":"10000-20000","Rating":"3.9","Provider":"Portal B","Color":"#f97316","Exp":"Fresher","Nature":"B2B","DateDays":3,"Dept":"Sales & Business Development"},{"Company":"FinCare Accounts","Role":"Accountant","Skills":"Tally, Excel, Accounts","Mode":"On-site","Duration":"Full Time","Location":"Ahmedabad","Salary":"2-3 LPA","SalaryBand":"10000-20000","Rating":"4.1","Provider":"Portal A","Color":"#14b8a6","Exp":"1-3 Yr","Nature":"B2B","DateDays":20,"Dept":"Finance & Accounting"}]
+REC_JOBS=[{"Title":"Security Associate - AI & Cyber","Company":"TSUR Consultancy Services (UK) LTD","Exp":"0-2 Yrs","Salary":"2.5-3.5 Lacs PA","Loc":"Hybrid - Chennai, Tamil Nadu","Desc":"This is a rare and exciting opportunity for Freshers to join as AI & Cyber Security Associate. Training + live projects.","Skills":"Oscp - IT risk - Hacking - Cloud computing - Communication skills - Ccsp","Women":True,"Days":"2 Days Ago","Initial":"T","Match":"Recommended","Color":"#e9d5ff"},{"Title":"Cyber Security Specialist","Company":"Bonzer Business Solutions (BBS)","Exp":"0-1 Yrs","Salary":"3-3.5 Lacs PA","Loc":"Mumbai (All Areas)","Desc":"Monitor networks, systems, and applications to identify potential security threats and vulnerabilities.","Skills":"Information security - Cyber - Security - Cyber Security - IT security","Women":False,"Days":"2 Days Ago","Initial":"B","Match":"You might like","Color":"#fecaca"},{"Title":"SOC Analyst - Fresher","Company":"SecureNet India Pvt Ltd","Exp":"0-1 Yrs","Salary":"3-4 Lacs PA","Loc":"Mumbai, Pune","Desc":"Monitor security alerts, investigate incidents and escalate threats in a 24x7 SOC environment. Fresher friendly.","Skills":"SIEM - Networking - Cyber Security - Python - Incident Response","Women":True,"Days":"1 Day Ago","Initial":"S","Match":"You might like","Color":"#bfdbfe"},{"Title":"Python Developer - Fresher","Company":"TechLearn Pvt Ltd","Exp":"0-1 Yrs","Salary":"4-6 Lacs PA","Loc":"Remote","Desc":"Build web apps with Python, SQL and HTML. Work on live INTERSAFE type projects with mentorship.","Skills":"Python - SQL - HTML - CSS - Streamlit","Women":False,"Days":"3 Days Ago","Initial":"T","Match":"You might like","Color":"#bbf7d0"},{"Title":"IT Support - Cyber Security","Company":"HelpDesk Solutions","Exp":"0-2 Yrs","Salary":"2.5-3 Lacs PA","Loc":"Mumbai (All Areas)","Desc":"Provide IT support, handle security tickets and help users with safe browsing and account security.","Skills":"IT Support - Networking - Cyber Security - Communication","Women":True,"Days":"4 Days Ago","Initial":"H","Match":"You might like","Color":"#fde68a"}]
 def live_collect(company_name):
  q=company_name.strip(); q_low=q.lower(); headers={"User-Agent":"Mozilla/5.0"}; proof=0; found=False; links=[]
  try:
@@ -114,7 +113,7 @@ def make_certificate(name,score_text):
  def font(sz):
   try: return ImageFont.truetype("arial.ttf",sz)
   except Exception: return ImageFont.load_default()
- d.text((W//2,90),"INTERSAFE",font=font(60),fill=(96,165,250),anchor="ma"); d.text((W//2,155),"CERTIFICATE OF ACHIEVEMENT",font=font(36),fill=(255,255,255),anchor="ma"); d.text((W//2,210),"Safety Champion",font=font(52),fill=(250,204,21),anchor="ma"); d.text((W//2,300),"This certificate is proudly presented to",font=font(28),fill=(203,213,225),anchor="ma"); d.text((W//2,360),name.upper(),font=font(58),fill=(255,255,255),anchor="ma"); d.line([(250,420),(W-250,420)],fill=(124,58,237),width=3); d.text((W//2,460),f"For scoring {score_text} in Cyber Safety Assessment",font=font(28),fill=(203,213,225),anchor="ma"); d.text((W//2,500),"Fake Jobs, Fake Companies & Website Scams se bachne ki",font=font(26),fill=(203,213,225),anchor="ma"); d.text((W//2,530),"complete knowledge ke liye.",font=font(26),fill=(203,213,225),anchor="ma"); date_str=datetime.now().strftime("%d %B %Y"); d.text((150,640),f"Date: {date_str}",font=font(24),fill=(255,255,255),anchor="la"); d.text((W-150,640),"INTERSAFE  •  Verified",font=font(24),fill=(96,165,250),anchor="ra"); d.text((W//2,690),"Be Aware. Be Secure. Be INTERSAFE.",font=font(22),fill=(148,163,184),anchor="ma"); buf=io.BytesIO(); img.save(buf,format="PNG"); buf.seek(0); return buf.getvalue()
+ d.text((W//2,90),"INTERSAFE",font=font(60),fill=(96,165,250),anchor="ma"); d.text((W//2,155),"CERTIFICATE OF ACHIEVEMENT",font=font(36),fill=(255,255,255),anchor="ma"); d.text((W//2,210),"Safety Champion",font=font(52),fill=(250,204,21),anchor="ma"); d.text((W//2,300),"This certificate is proudly presented to",font=font(28),fill=(203,213,225),anchor="ma"); d.text((W//2,360),name.upper(),font=font(58),fill=(255,255,255),anchor="ma"); d.line([(250,420),(W-250,420)],fill=(124,58,237),width=3); d.text((W//2,460),f"For scoring {score_text} in Cyber Safety Assessment",font=font(28),fill=(203,213,225),anchor="ma"); d.text((W//2,500),"Fake Jobs, Fake Companies & Website Scams se bachne ki",font=font(26),fill=(203,213,225),anchor="ma"); d.text((W//2,530),"complete knowledge ke liye.",font=font(26),fill=(203,213,225),anchor="ma"); date_str=datetime.now().strftime("%d %B %Y"); d.text((150,640),f"Date: {date_str}",font=font(24),fill=(255,255,255),anchor="la"); d.text((W-150,640),"INTERSAFE  -  Verified",font=font(24),fill=(96,165,250),anchor="ra"); d.text((W//2,690),"Be Aware. Be Secure. Be INTERSAFE.",font=font(22),fill=(148,163,184),anchor="ma"); buf=io.BytesIO(); img.save(buf,format="PNG"); buf.seek(0); return buf.getvalue()
 def db():
  c=sqlite3.connect(str(DB)); c.row_factory=sqlite3.Row; return c
 def init_db():
@@ -162,7 +161,7 @@ if not st.session_state.user and not st.session_state.show_login:
 if not st.session_state.user and st.session_state.show_login:
  if st.button("Back to Home",key="back_home"): st.session_state.show_login=False; st.rerun()
  left,right=st.columns([1,1.25],gap="medium")
- with left: st.markdown("""<div style="background:linear-gradient(180deg,#0a0a2e 0%,#0f172a 50%,#1e1b4b 100%);border:1px solid #312e81;border-radius:20px;padding:32px 24px;text-align:center;"><div style="font-size:56px;">🛡</div><div style="font-size:32px;font-weight:800;color:#38bdf8;">INTERSAFE</div><div style="color:#94a3b8;font-size:12px;">Secure • Verify • Stay Safe</div><div style="height:20px;"></div><div style="font-size:18px;font-weight:700;">Cyber Safety<br>is Everyone's Right</div><div style="font-size:78px;">🧑💻</div><div style="background:#0ea5e9;color:white;border-radius:10px;padding:6px 10px;font-size:13px;font-weight:700;display:inline-block;">Protected</div></div>""",unsafe_allow_html=True)
+ with left: st.markdown("""<div style="background:linear-gradient(180deg,#0a0a2e 0%,#0f172a 50%,#1e1b4b 100%);border:1px solid #312e81;border-radius:20px;padding:32px 24px;text-align:center;"><div style="font-size:56px;">🛡</div><div style="font-size:32px;font-weight:800;color:#38bdf8;">INTERSAFE</div><div style="color:#94a3b8;font-size:12px;">Secure - Verify - Stay Safe</div><div style="height:20px;"></div><div style="font-size:18px;font-weight:700;">Cyber Safety<br>is Everyone's Right</div><div style="font-size:78px;">🧑💻</div><div style="background:#0ea5e9;color:white;border-radius:10px;padding:6px 10px;font-size:13px;font-weight:700;display:inline-block;">Protected</div></div>""",unsafe_allow_html=True)
  with right:
   st.markdown("""<div style="text-align:center;"><div style="font-size:28px;font-weight:800;">Welcome Back!</div><div style="color:#94a3b8;font-size:13px;">Login to continue to INTERSAFE</div></div>""",unsafe_allow_html=True)
   t1,t2=st.columns(2)
@@ -244,11 +243,11 @@ def verdict_badge(v):
  return '<span class="badge badge-red">High Risk</span>'
 def show_result(res):
  if res["verdict"]=="No Company Detected":
-  st.error("No Company Detected — Is naam ki koi company exist nahi karti!"); st.warning("Agar koi is naam se tumhe job / offer de raha hai, to usko paise / OTP / documents MAT dena. Ye fake hai."); st.markdown(f"""<div class="card"><h3>{res['company']}</h3><p>Proof: 0/100 • Status: Not Found</p></div>""",unsafe_allow_html=True); st.subheader("Verification Reasons")
+  st.error("No Company Detected - Is naam ki koi company exist nahi karti!"); st.warning("Agar koi is naam se tumhe job / offer de raha hai, to usko paise / OTP / documents MAT dena. Ye fake hai."); st.markdown(f"""<div class="card"><h3>{res['company']}</h3><p>Proof: 0/100 - Status: Not Found</p></div>""",unsafe_allow_html=True); st.subheader("Verification Reasons")
   for r in res["reasons"]: st.write("•",r)
   return
  color="#14532d" if "Safe" in res["verdict"] else "#713f12" if "Needs" in res["verdict"] else "#7f1d1d"
- st.markdown(f"""<div class="card" style="border-left:6px solid {color};"><div style="display:flex;justify-content:space-between;"><div><h3 style="margin:0;">{res['company']}</h3><p style="color:#9ca3af;">Website: {res['website'] or 'Not provided'} • Status: {res['status']}</p></div><div>{verdict_badge(res['verdict'])}</div></div></div>""",unsafe_allow_html=True); st.divider(); c1,c2,c3=st.columns(3)
+ st.markdown(f"""<div class="card" style="border-left:6px solid {color};"><div style="display:flex;justify-content:space-between;"><div><h3 style="margin:0;">{res['company']}</h3><p style="color:#9ca3af;">Website: {res['website'] or 'Not provided'} - Status: {res['status']}</p></div><div>{verdict_badge(res['verdict'])}</div></div></div>""",unsafe_allow_html=True); st.divider(); c1,c2,c3=st.columns(3)
  with c1: st.markdown(f"""<div class="kpi"><p>SAFETY SCORE</p><h2>{res['score']}%</h2></div>""",unsafe_allow_html=True)
  with c2: st.markdown(f"""<div class="kpi"><p>GHOST RISK</p><h2>{res['ghost']}%</h2></div>""",unsafe_allow_html=True)
  with c3: st.markdown(f"""<div class="kpi"><p>VERDICT</p><h2 style="font-size:20px">{res['verdict']}</h2></div>""",unsafe_allow_html=True)
@@ -258,7 +257,7 @@ def show_result(res):
  else: st.success("No major red flags detected")
  st.subheader("Verification Reasons")
  for r in res["reasons"]: st.write("•",r)
- if res["intern_link"]: st.success(f"Internship Opportunity Available — {res['intern_link']}")
+ if res["intern_link"]: st.success(f"Internship Opportunity Available - {res['intern_link']}")
  st.info("This is an indicative screening assessment.")
 def verify_flow(company,website="",job_source="",job_role="",salary_offer=""):
  res=analyze(company,website,job_source,job_role,salary_offer); save_history(res); st.session_state.result=res; st.rerun(); return True
@@ -286,14 +285,14 @@ if page=="Dashboard":
   if st.button("Take Assessment",use_container_width=True): st.session_state.page="Assessments"; st.rerun()
   st.markdown("""<div class="card" style="margin-top:12px;background:linear-gradient(135deg,#4c1d95,#1e3a8a);text-align:center;"><div style="font-size:28px;">🛡</div><h3 style="margin:4px 0;">Be Aware.<br>Be Secure.</h3><p style="font-size:12px;color:#cbd5e1;">Together for a safer digital world.</p><p style="color:#60a5fa;font-size:13px;font-weight:700;">Learn More</p></div>""",unsafe_allow_html=True)
 elif page=="Check Website":
- st.markdown("""<div style="margin-bottom:4px;"><span style="font-size:12px;font-weight:700;letter-spacing:1px;color:#38bdf8;">INTERSAFE • WEBSITE SAFETY</span></div><h1 style="margin:0;font-size:34px;font-weight:800;">Check Website</h1><p style="color:#94a3b8;font-size:14px;margin:8px 0 0 0;">Link pe click karne se pehle 10 second me check karo — ye website real hai ya fake?</p>""",unsafe_allow_html=True); st.markdown("<div style='height:14px;'></div>",unsafe_allow_html=True); m1,m2,m3,m4=st.columns(4)
+ st.markdown("""<div style="margin-bottom:4px;"><span style="font-size:12px;font-weight:700;letter-spacing:1px;color:#38bdf8;">INTERSAFE - WEBSITE SAFETY</span></div><h1 style="margin:0;font-size:34px;font-weight:800;">Check Website</h1><p style="color:#94a3b8;font-size:14px;margin:8px 0 0 0;">Link pe click karne se pehle 10 second me check karo - ye website real hai ya fake?</p>""",unsafe_allow_html=True); st.markdown("<div style='height:14px;'></div>",unsafe_allow_html=True); m1,m2,m3,m4=st.columns(4)
  with m1: st.markdown("""<div class="pro-card" style="text-align:center;padding:16px;"><b>Live Check</b><p style="font-size:12px;color:#94a3b8;margin:4px 0 0 0;">Website + Company verify</p></div>""",unsafe_allow_html=True)
  with m2: st.markdown("""<div class="pro-card" style="text-align:center;padding:16px;"><b>Safety Score</b><p style="font-size:12px;color:#94a3b8;margin:4px 0 0 0;">0 - 100 clear score</p></div>""",unsafe_allow_html=True)
  with m3: st.markdown("""<div class="pro-card" style="text-align:center;padding:16px;"><b>Fake Pattern</b><p style="font-size:12px;color:#94a3b8;margin:4px 0 0 0;">Copy / phishing check</p></div>""",unsafe_allow_html=True)
  with m4: st.markdown("""<div class="pro-card" style="text-align:center;padding:16px;"><b>Instant Result</b><p style="font-size:12px;color:#94a3b8;margin:4px 0 0 0;">Safe / Check / High Risk</p></div>""",unsafe_allow_html=True)
  st.markdown("<div style='height:16px;'></div>",unsafe_allow_html=True); left,right=st.columns([1.55,1])
  with left:
-  st.markdown("""<div class="pro-card"><p class="pro-label">Step 1 — Website Details</p><h3 style="margin:0 0 4px 0;font-size:20px;">Website Link Check Karo</h3><p style="color:#94a3b8;font-size:13px;margin:0;">Jo link tumhe mila hai, wahi pura paste karo — spelling bhi same honi chahiye.</p></div>""",unsafe_allow_html=True); st.markdown("<div style='height:14px;'></div>",unsafe_allow_html=True); url=st.text_input("Website URL *",placeholder="example.com  ya  https://example.com",key="cw_url_pro"); st.caption("Example: google.com, amazon.in, ya koi bhi suspicious link"); c1,c2=st.columns(2)
+  st.markdown("""<div class="pro-card"><p class="pro-label">Step 1 - Website Details</p><h3 style="margin:0 0 4px 0;font-size:20px;">Website Link Check Karo</h3><p style="color:#94a3b8;font-size:13px;margin:0;">Jo link tumhe mila hai, wahi pura paste karo - spelling bhi same honi chahiye.</p></div>""",unsafe_allow_html=True); st.markdown("<div style='height:14px;'></div>",unsafe_allow_html=True); url=st.text_input("Website URL *",placeholder="example.com  ya  https://example.com",key="cw_url_pro"); st.caption("Example: google.com, amazon.in, ya koi bhi suspicious link"); c1,c2=st.columns(2)
   with c1: src=st.selectbox("Link Kaha Se Mila?",["WhatsApp / Telegram","Instagram / Facebook","SMS / Email","Google Search","Friend ne bheja","Pata Nahi"],key="cw_src_pro")
   with c2: purpose=st.selectbox("Kis Liye Khola Hai?",["Job / Offer","Shopping / Payment","Login / OTP","News / Info","Download"],key="cw_purpose_pro")
   st.markdown("<div style='height:10px;'></div>",unsafe_allow_html=True)
@@ -302,18 +301,18 @@ elif page=="Check Website":
    else: clean_url=url.strip().replace("https://","").replace("http://","").split("/")[0]; verify_flow(clean_url,url.strip())
   st.caption("Note: Koi bhi real website tumse OTP / password link pe nahi maangti.")
  with right:
-  st.markdown("""<div class="pro-card"><h3 style="margin:0;font-size:18px;">How Scanning Works</h3><p style="font-size:13px;color:#cbd5e1;line-height:1.9;margin:12px 0 0 0;">1. Website ko live internet pe verify karte hai<br>2. Company ka official record check karte hai<br>3. Fake / copy website ka pattern dekhte hai<br>4. Safety Score + Verdict dete hai</p></div>""",unsafe_allow_html=True); st.markdown("""<div class="pro-card" style="margin-top:14px;border-left:3px solid #ef4444;"><p style="font-size:12px;font-weight:700;color:#fca5a5;margin:0;">IMPORTANT WARNING</p><p style="font-size:13px;color:#cbd5e1;margin:8px 0 0 0;">Agar website OTP, bank details ya paise maange — turant band karo. Ye phishing ho sakta hai.</p></div>""",unsafe_allow_html=True)
+  st.markdown("""<div class="pro-card"><h3 style="margin:0;font-size:18px;">How Scanning Works</h3><p style="font-size:13px;color:#cbd5e1;line-height:1.9;margin:12px 0 0 0;">1. Website ko live internet pe verify karte hai<br>2. Company ka official record check karte hai<br>3. Fake / copy website ka pattern dekhte hai<br>4. Safety Score + Verdict dete hai</p></div>""",unsafe_allow_html=True); st.markdown("""<div class="pro-card" style="margin-top:14px;border-left:3px solid #ef4444;"><p style="font-size:12px;font-weight:700;color:#fca5a5;margin:0;">IMPORTANT WARNING</p><p style="font-size:13px;color:#cbd5e1;margin:8px 0 0 0;">Agar website OTP, bank details ya paise maange - turant band karo. Ye phishing ho sakta hai.</p></div>""",unsafe_allow_html=True)
  st.divider()
  if st.session_state.result: show_result(st.session_state.result)
 elif page=="Job Safety Checker":
- st.markdown("""<div style="margin-bottom:4px;"><span style="font-size:12px;font-weight:700;letter-spacing:1px;color:#38bdf8;">INTERSAFE • VERIFICATION TOOL</span></div><h1 style="margin:0;font-size:34px;font-weight:800;">Job Safety Checker</h1><p style="color:#94a3b8;font-size:14px;margin:8px 0 0 0;">Job offer real hai ya scam? Paise dene se pehle 10 second me verify karo.</p>""",unsafe_allow_html=True); st.markdown("<div style='height:14px;'></div>",unsafe_allow_html=True); m1,m2,m3,m4=st.columns(4)
+ st.markdown("""<div style="margin-bottom:4px;"><span style="font-size:12px;font-weight:700;letter-spacing:1px;color:#38bdf8;">INTERSAFE - VERIFICATION TOOL</span></div><h1 style="margin:0;font-size:34px;font-weight:800;">Job Safety Checker</h1><p style="color:#94a3b8;font-size:14px;margin:8px 0 0 0;">Job offer real hai ya scam? Paise dene se pehle 10 second me verify karo.</p>""",unsafe_allow_html=True); st.markdown("<div style='height:14px;'></div>",unsafe_allow_html=True); m1,m2,m3,m4=st.columns(4)
  with m1: st.markdown("""<div class="pro-card" style="text-align:center;padding:16px;"><b>Live Check</b><p style="font-size:12px;color:#94a3b8;margin:4px 0 0 0;">Company + Website verify</p></div>""",unsafe_allow_html=True)
  with m2: st.markdown("""<div class="pro-card" style="text-align:center;padding:16px;"><b>Safety Score</b><p style="font-size:12px;color:#94a3b8;margin:4px 0 0 0;">0 - 100 clear score</p></div>""",unsafe_allow_html=True)
  with m3: st.markdown("""<div class="pro-card" style="text-align:center;padding:16px;"><b>Scam Pattern</b><p style="font-size:12px;color:#94a3b8;margin:4px 0 0 0;">Salary + Source risk</p></div>""",unsafe_allow_html=True)
  with m4: st.markdown("""<div class="pro-card" style="text-align:center;padding:16px;"><b>Instant Result</b><p style="font-size:12px;color:#94a3b8;margin:4px 0 0 0;">Safe / Check / High Risk</p></div>""",unsafe_allow_html=True)
  st.markdown("<div style='height:16px;'></div>",unsafe_allow_html=True); left,right=st.columns([1.55,1])
  with left:
-  st.markdown("""<div class="pro-card"><p class="pro-label">Step 1 — Job Details</p><h3 style="margin:0 0 4px 0;font-size:20px;">Job Offer Details</h3><p style="color:#94a3b8;font-size:13px;margin:0;">Sari details sahi bhariye — result utna hi accurate aayega.</p></div>""",unsafe_allow_html=True); st.markdown("<div style='height:14px;'></div>",unsafe_allow_html=True); job_source=st.selectbox("Job Kaha Se Mila? *",SRC_LIST,index=0,key="js_source_pro"); comp_choice=st.selectbox("Company Name *",COMP_LIST,index=0,key="js_company_pro"); comp_custom=""
+  st.markdown("""<div class="pro-card"><p class="pro-label">Step 1 - Job Details</p><h3 style="margin:0 0 4px 0;font-size:20px;">Job Offer Details</h3><p style="color:#94a3b8;font-size:13px;margin:0;">Sari details sahi bhariye - result utna hi accurate aayega.</p></div>""",unsafe_allow_html=True); st.markdown("<div style='height:14px;'></div>",unsafe_allow_html=True); job_source=st.selectbox("Job Kaha Se Mila? *",SRC_LIST,index=0,key="js_source_pro"); comp_choice=st.selectbox("Company Name *",COMP_LIST,index=0,key="js_company_pro"); comp_custom=""
   if comp_choice==D("T3RoZXIgLyBLaHVkIExpa2hv"): comp_custom=st.text_input("Company Ka Naam Likho *",placeholder="Company ka pura naam likho",key="js_company_custom")
   job_role_choice=st.selectbox("Job Role *",ROLE_LIST,index=0,key="js_role_pro"); job_role_custom=""
   if job_role_choice==D("T3RoZXIgLyBLaHVkIExpa2hv"): job_role_custom=st.text_input("Job Role Likho *",placeholder="Apna job role likho",key="js_role_custom")
@@ -334,7 +333,7 @@ elif page=="Job Safety Checker":
    elif not final_role: st.warning("Job Role select karo ya likho.")
    else: verify_flow(final_company,"",job_source,final_role,salary_val)
   st.caption("Note: Koi bhi genuine company joining ke liye paise nahi maangti.")
- with right: st.markdown("""<div class="pro-card"><h3 style="margin:0;font-size:18px;">How Verification Works</h3><p style="font-size:13px;color:#cbd5e1;line-height:1.9;margin:12px 0 0 0;">1. Company ko live internet pe verify karte hai<br>2. Official website + record check karte hai<br>3. Job Source ka risk dekhte hai<br>4. Salary + Role ka scam pattern dekhte hai</p></div>""",unsafe_allow_html=True); st.markdown("""<div class="pro-card" style="margin-top:14px;border-left:3px solid #ef4444;"><p style="font-size:12px;font-weight:700;color:#fca5a5;margin:0;">IMPORTANT WARNING</p><p style="font-size:13px;color:#cbd5e1;margin:8px 0 0 0;">Agar HR paise, OTP ya bank details maange — turant ruk jao. Ye 100% scam hai.</p></div>""",unsafe_allow_html=True)
+ with right: st.markdown("""<div class="pro-card"><h3 style="margin:0;font-size:18px;">How Verification Works</h3><p style="font-size:13px;color:#cbd5e1;line-height:1.9;margin:12px 0 0 0;">1. Company ko live internet pe verify karte hai<br>2. Official website + record check karte hai<br>3. Job Source ka risk dekhte hai<br>4. Salary + Role ka scam pattern dekhte hai</p></div>""",unsafe_allow_html=True); st.markdown("""<div class="pro-card" style="margin-top:14px;border-left:3px solid #ef4444;"><p style="font-size:12px;font-weight:700;color:#fca5a5;margin:0;">IMPORTANT WARNING</p><p style="font-size:13px;color:#cbd5e1;margin:8px 0 0 0;">Agar HR paise, OTP ya bank details maange - turant ruk jao. Ye 100% scam hai.</p></div>""",unsafe_allow_html=True)
  st.divider()
  if st.session_state.result: show_result(st.session_state.result)
 elif page=="Company Verification":
@@ -348,7 +347,7 @@ elif page=="Company Verification":
  st.divider()
  if st.session_state.result: show_result(st.session_state.result)
 elif page=="Companies":
- st.markdown("""<h1 style="margin:0;">Companies</h1><p style="color:#94a3b8;">Top companies — rating, reviews, type aur industry ke saath.</p>""",unsafe_allow_html=True)
+ st.markdown("""<h1 style="margin:0;">Companies</h1><p style="color:#94a3b8;">Top companies - rating, reviews, type aur industry ke saath.</p>""",unsafe_allow_html=True)
  left,right=st.columns([1,2.2])
  with left:
   st.markdown("""<div class="pro-card"><h3 style="margin:0;">All Filters</h3></div>""",unsafe_allow_html=True); f_type=st.multiselect("Company type",["Corporate","Foreign MNC","Startup","Indian MNC"],key="comp_type_f"); f_loc=st.multiselect("Location",["Mumbai","Bengaluru","Delhi / NCR","Pune","Chennai","Hyderabad","Ahmedabad"],key="comp_loc_f"); f_ind=st.multiselect("Industry",["IT Services & Consulting","Internet","Retail","Medical Services / Hospital","Recruitment / Staffing","Software Product","Pharmaceutical & Life Sciences","Analytics / KPO / Research","e-Learning / EdTech","Industrial Equipment / Machinery","Petrochemical / Plastics / Rubber"],key="comp_ind_f"); f_nature=st.selectbox("Nature of Business",["All","B2B","B2C","SaaS"],key="comp_nat_f"); f_search=st.text_input("Search Company",placeholder="Company ka naam likho",key="comp_search_f")
@@ -364,10 +363,10 @@ elif page=="Companies":
   c1,c2=st.columns(2)
   for i,(nm,rt,rv,typ,ind,loc,nat) in enumerate(items):
    with [c1,c2][i%2]:
-    st.markdown(f"""<div class="pro-card" style="padding:16px;margin-bottom:14px;"><h3 style="margin:0;font-size:18px;">{nm}</h3><p>⭐ {rt} | {rv} reviews</p><p style="font-size:12px;color:#94a3b8;">📍 {loc} • {nat}</p><p><span style="background:#1e3a8a;padding:4px 10px;border-radius:999px;font-size:12px;">{typ}</span> &nbsp; <span style="background:#26263a;padding:4px 10px;border-radius:999px;font-size:12px;">{ind}</span></p></div>""",unsafe_allow_html=True)
+    st.markdown(f"""<div class="pro-card" style="padding:16px;margin-bottom:14px;"><h3 style="margin:0;font-size:18px;">{nm}</h3><p>⭐ {rt} | {rv} reviews</p><p style="font-size:12px;color:#94a3b8;">📍 {loc} - {nat}</p><p><span style="background:#1e3a8a;padding:4px 10px;border-radius:999px;font-size:12px;">{typ}</span> &nbsp; <span style="background:#26263a;padding:4px 10px;border-radius:999px;font-size:12px;">{ind}</span></p></div>""",unsafe_allow_html=True)
     if st.button("Verify Company",key=f"comp_verify_{nm}",use_container_width=True): st.session_state.pending_company=nm; st.session_state.page="Company Verification"; st.rerun()
 elif page=="Assessments":
- st.title("Assessments"); st.markdown("""<div class="pro-card" style="border:1px solid #facc15;"><h3 style="margin:0;">🏆 Safety Champion Certificate</h3><p style="color:#94a3b8;font-size:13px;margin:6px 0 0 0;">3/3 score lao → Naam wala Certificate download karo.</p></div>""",unsafe_allow_html=True); st.markdown("<div style='height:14px;'></div>",unsafe_allow_html=True)
+ st.title("Assessments"); st.markdown("""<div class="pro-card" style="border:1px solid #facc15;"><h3 style="margin:0;">🏆 Safety Champion Certificate</h3><p style="color:#94a3b8;font-size:13px;margin:6px 0 0 0;">3/3 score lao - Naam wala Certificate download karo.</p></div>""",unsafe_allow_html=True); st.markdown("<div style='height:14px;'></div>",unsafe_allow_html=True)
  q1=st.radio("1. HR paise maange to kya karna chahiye?",["Apply kar dena","Paise de dena","Turant report + verify karna","Ignore karna"]); q2=st.radio("2. Fake company ki pehchan kya hai?",["Website nahi hai","Bahut zyada salary + paise maangna","Email nahi hai","Sab sahi"]); q3=st.radio("3. Job apply karne se pehle kya karna chahiye?",["Direct apply","Company verify karna","Paise bhejna","Kuch nahi"])
  if st.button("Submit Assessment"):
   score=sum([1 if "Turant" in q1 else 0,1 if "Bahut" in q2 else 0,1 if "verify" in q3 else 0]); st.session_state.assessment_score=score; st.success(f"Tumhara Score: {score}/3"); st.rerun()
@@ -383,26 +382,23 @@ elif page=="Assessments":
    if st.session_state.cert_name:
     cert_bytes=make_certificate(st.session_state.cert_name,"3/3")
     if cert_bytes: st.image(cert_bytes,caption=f"Safety Champion Certificate - {st.session_state.cert_name}"); st.download_button("⬇ Download Certificate (PNG)",data=cert_bytes,file_name=f"INTERSAFE_Certificate_{st.session_state.cert_name.replace(' ','_')}.png",mime="image/png",use_container_width=True)
-  elif sc==2: st.warning("Bas 1 galat hai! Dobara try karo — 3/3 pe Certificate milega.")
+  elif sc==2: st.warning("Bas 1 galat hai! Dobara try karo - 3/3 pe Certificate milega.")
   else: st.error("Dobara try karo. Sahi answers: 1) Turant report + verify, 2) Bahut zyada salary + paise maangna, 3) Company verify karna")
  try:
   c=db(); certs=c.execute("SELECT * FROM certificates WHERE user_email=? ORDER BY id DESC",(user_email,)).fetchall(); c.close()
   if certs: st.divider(); st.subheader("My Certificates")
-  for cert in certs: st.markdown(f"""<div class="card" style="padding:12px 16px;margin-bottom:8px;">🏆 <b>Safety Champion</b> — {cert['name']} • Score {cert['score']} • {cert['created_at']}</div>""",unsafe_allow_html=True)
+  for cert in certs: st.markdown(f"""<div class="card" style="padding:12px 16px;margin-bottom:8px;">🏆 <b>Safety Champion</b> - {cert['name']} - Score {cert['score']} - {cert['created_at']}</div>""",unsafe_allow_html=True)
  except Exception: pass
 elif page=="Interview Practice":
- st.markdown("""<div style="margin-bottom:4px;"><span style="font-size:12px;font-weight:700;letter-spacing:1px;color:#38bdf8;">INTERSAFE • AI INTERVIEW</span></div><h1 style="margin:0;font-size:34px;font-weight:800;">🎤 AI Interview Practice</h1><p style="color:#94a3b8;font-size:14px;margin:8px 0 0 0;">Real interview se pehle yaha practice karo — ghabrahat khatam, confidence full.</p>""",unsafe_allow_html=True); st.markdown("<div style='height:14px;'></div>",unsafe_allow_html=True)
+ st.markdown("""<div style="margin-bottom:4px;"><span style="font-size:12px;font-weight:700;letter-spacing:1px;color:#38bdf8;">INTERSAFE - AI INTERVIEW</span></div><h1 style="margin:0;font-size:34px;font-weight:800;">🎤 AI Interview Practice</h1><p style="color:#94a3b8;font-size:14px;margin:8px 0 0 0;">Real interview se pehle yaha practice karo - ghabrahat khatam, confidence full.</p>""",unsafe_allow_html=True); st.markdown("<div style='height:14px;'></div>",unsafe_allow_html=True)
  left,right=st.columns([1.55,1])
  with left:
   role=st.selectbox("Interview Role *",list(INTERVIEW_Q.keys()),index=list(INTERVIEW_Q.keys()).index(st.session_state.interview_role) if st.session_state.interview_role in INTERVIEW_Q else 0,key="interview_role_sel")
   if st.button("Start Interview",use_container_width=True,key="start_interview"): st.session_state.interview_role=role; st.session_state.interview_started=True; st.session_state.interview_result=None
-  for i in range(5):
-   if f"ans_{i}" in st.session_state: del st.session_state[f"ans_{i}"]
-  st.rerun() if False else None
   if st.session_state.interview_started:
-   st.divider(); st.markdown(f"""<h3 style="margin:0;">{st.session_state.interview_role} — 5 Questions</h3><p style="color:#94a3b8;font-size:13px;">Har question ka answer 2-3 line me apne words me likho. Hinglish chalega.</p>""",unsafe_allow_html=True); qs=INTERVIEW_Q.get(st.session_state.interview_role,INTERVIEW_Q["Cyber Security"])
+   st.divider(); st.markdown(f"""<h3 style="margin:0;">{st.session_state.interview_role} - 5 Questions</h3><p style="color:#94a3b8;font-size:13px;">Har question ka answer 2-3 line me apne words me likho. Hinglish chalega.</p>""",unsafe_allow_html=True); qs=INTERVIEW_Q.get(st.session_state.interview_role,INTERVIEW_Q["Cyber Security"])
    for i,(q,kw,model) in enumerate(qs): st.markdown(f"""<div class="card" style="padding:16px;margin-bottom:10px;"><b>Q{i+1}. {q}</b></div>""",unsafe_allow_html=True); st.text_area(f"Your Answer Q{i+1}",placeholder="Apna answer yaha likho... 2-3 line",key=f"ans_{i}",height=80)
-   if st.button("Submit All Answers — Get Score",use_container_width=True,key="submit_interview"):
+   if st.button("Submit All Answers - Get Score",use_container_width=True,key="submit_interview"):
     total=0; details=[]
     for i,(q,kw,model) in enumerate(qs):
      ans=st.session_state.get(f"ans_{i}","") or ""; sc,fb=score_answer(ans,kw); total+=sc; details.append({"q":q,"ans":ans,"score":sc,"feedback":fb,"model":model})
@@ -413,25 +409,22 @@ elif page=="Interview Practice":
    if st.button("Restart Interview",use_container_width=True,key="restart_interview"): st.session_state.interview_started=False; st.session_state.interview_result=None; st.rerun()
   if st.session_state.interview_result:
    res=st.session_state.interview_result; total=res["total"]; st.divider()
-   if total>=40: st.balloons(); st.success(f"Excellent! Total Score: {total}/50 — Interview Ready! 🎉")
-   elif total>=30: st.success(f"Good Job! Total Score: {total}/50 — Bas thodi aur practice chahiye.")
-   elif total>=20: st.warning(f"Total Score: {total}/50 — Model answers padh kar dobara try karo.")
-   else: st.error(f"Total Score: {total}/50 — Ghabrao mat, model answers padh kar phir se try karo.")
+   if total>=40: st.balloons(); st.success(f"Excellent! Total Score: {total}/50 - Interview Ready! 🎉")
+   elif total>=30: st.success(f"Good Job! Total Score: {total}/50 - Bas thodi aur practice chahiye.")
+   elif total>=20: st.warning(f"Total Score: {total}/50 - Model answers padh kar dobara try karo.")
+   else: st.error(f"Total Score: {total}/50 - Ghabrao mat, model answers padh kar phir se try karo.")
    st.progress(total/50)
    for i,d in enumerate(res["details"]): st.markdown(f"""<div class="card" style="padding:16px;margin-bottom:12px;"><b>Q{i+1}. {d['q']}</b><p style="margin:8px 0 4px 0;"><b>Tumhara Answer:</b> {d['ans'] or '(Khali chhoda)'}</p><p style="margin:0;"><b>Score:</b> {d['score']}/10 | {d['feedback']}</p><p style="margin:8px 0 0 0;color:#bbf7d0;"><b>✅ Model Answer:</b> {d['model']}</p></div>""",unsafe_allow_html=True)
-   if st.button("Practice Again — Same Role",use_container_width=True,key="practice_again"): st.session_state.interview_result=None
-   for i in range(5):
-    if f"ans_{i}" in st.session_state: del st.session_state[f"ans_{i}"]
-   st.rerun()
+   if st.button("Practice Again - Same Role",use_container_width=True,key="practice_again"): st.session_state.interview_result=None; st.rerun()
  with right:
-  st.markdown("""<div class="pro-card"><h3 style="margin:0;font-size:18px;">How It Works</h3><p style="font-size:13px;color:#cbd5e1;line-height:1.9;margin:12px 0 0 0;">1. Role select karo<br>2. 5 questions ke answer likho<br>3. Submit karo — har answer ka score<br>4. Model answer se seekh kar dobara try karo</p></div>""",unsafe_allow_html=True); st.markdown("""<div class="pro-card" style="margin-top:14px;"><h3 style="margin:0;font-size:16px;">Interview Tips</h3><p style="font-size:13px;color:#cbd5e1;line-height:1.8;margin:8px 0 0 0;">• Pehle 1 line me seedha jawab do<br>• Phir 1 example do<br>• Ghabrao mat — Hinglish chalega<br>• 2-3 line se kam mat likho</p></div>""",unsafe_allow_html=True)
+  st.markdown("""<div class="pro-card"><h3 style="margin:0;font-size:18px;">How It Works</h3><p style="font-size:13px;color:#cbd5e1;line-height:1.9;margin:12px 0 0 0;">1. Role select karo<br>2. 5 questions ke answer likho<br>3. Submit karo - har answer ka score<br>4. Model answer se seekh kar dobara try karo</p></div>""",unsafe_allow_html=True); st.markdown("""<div class="pro-card" style="margin-top:14px;"><h3 style="margin:0;font-size:16px;">Interview Tips</h3><p style="font-size:13px;color:#cbd5e1;line-height:1.8;margin:8px 0 0 0;">- Pehle 1 line me seedha jawab do<br>- Phir 1 example do<br>- Ghabrao mat - Hinglish chalega<br>- 2-3 line se kam mat likho</p></div>""",unsafe_allow_html=True)
   try:
    c=db(); rows=c.execute("SELECT * FROM interviews WHERE user_email=? ORDER BY id DESC LIMIT 5",(user_email,)).fetchall(); c.close()
    if rows: st.markdown("""<div class="pro-card" style="margin-top:14px;"><h3 style="margin:0;font-size:16px;">My Last Scores</h3></div>""",unsafe_allow_html=True)
-   for r in rows: st.markdown(f"""<div class="card" style="padding:10px 14px;margin-top:8px;">🎤 <b>{r['role']}</b> — {r['score']}/50 • {r['created_at']}</div>""",unsafe_allow_html=True)
+   for r in rows: st.markdown(f"""<div class="card" style="padding:10px 14px;margin-top:8px;">🎤 <b>{r['role']}</b> - {r['score']}/50 - {r['created_at']}</div>""",unsafe_allow_html=True)
   except Exception: pass
 elif page=="Resume Score":
- st.markdown("""<div style="margin-bottom:4px;"><span style="font-size:12px;font-weight:700;letter-spacing:1px;color:#38bdf8;">INTERSAFE • AI RESUME</span></div><h1 style="margin:0;font-size:34px;font-weight:800;">📝 Resume Score + AI Resume Builder</h1><p style="color:#94a3b8;font-size:14px;margin:8px 0 0 0;">Tumhara CV kitna strong hai? 1 minute me pata karo aur 90+ banao.</p>""",unsafe_allow_html=True)
+ st.markdown("""<div style="margin-bottom:4px;"><span style="font-size:12px;font-weight:700;letter-spacing:1px;color:#38bdf8;">INTERSAFE - AI RESUME</span></div><h1 style="margin:0;font-size:34px;font-weight:800;">📝 Resume Score + AI Resume Builder</h1><p style="color:#94a3b8;font-size:14px;margin:8px 0 0 0;">Tumhara CV kitna strong hai? 1 minute me pata karo aur 90+ banao.</p>""",unsafe_allow_html=True)
  tab1,tab2=st.tabs(["📊 Check My Resume Score","✨ AI Resume Builder"])
  with tab1:
   cv_txt=st.text_area("CV Text Yaha Paste Karo",placeholder="Example: Bhakti Avhad, B.Sc IT Second Year, Skills: Python, SQL, HTML, CSS, Project: INTERSAFE...",height=180,key="resume_cv_txt")
@@ -439,10 +432,10 @@ elif page=="Resume Score":
    if len(cv_txt.strip())<30: st.warning("Thoda lamba text likho - kam se kam apna naam, skills aur project likho.")
    else:
     sc,det,tips,fnd=resume_score_calc(cv_txt,user.get('name','')); st.divider()
-    if sc>=80: st.success(f"Excellent! Resume Score: {sc}/100 — Interview Ready! 🎉")
-    elif sc>=60: st.success(f"Good! Resume Score: {sc}/100 — Bas 2-3 cheeze aur add karo.")
-    elif sc>=40: st.warning(f"Resume Score: {sc}/100 — Thoda kaam baaki hai, neeche tips padho.")
-    else: st.error(f"Resume Score: {sc}/100 — Ghabrao mat, Builder se naya resume banao.")
+    if sc>=80: st.success(f"Excellent! Resume Score: {sc}/100 - Interview Ready! 🎉")
+    elif sc>=60: st.success(f"Good! Resume Score: {sc}/100 - Bas 2-3 cheeze aur add karo.")
+    elif sc>=40: st.warning(f"Resume Score: {sc}/100 - Thoda kaam baaki hai, neeche tips padho.")
+    else: st.error(f"Resume Score: {sc}/100 - Ghabrao mat, Builder se naya resume banao.")
     st.progress(sc/100); st.subheader("Score Breakdown")
     for label,pts,msg in det: st.markdown(f"""<div class="card" style="padding:12px 16px;margin-bottom:8px;display:flex;justify-content:space-between;"><span><b>{label}</b><br><span style="font-size:13px;color:#94a3b8;">{msg}</span></span><b style="font-size:18px;">{pts}</b></div>""",unsafe_allow_html=True)
     st.subheader("AI Suggestions - Isko Follow Karo to 90+ Ho Jayega")
@@ -473,21 +466,21 @@ elif page=="Apply Tracker":
  if not apps: st.info("Abhi koi application nahi hai. Upar se add karo - ya Job Opportunities se Select karke yaha add karo.")
  for a in apps:
   col1,col2=st.columns([3,1])
-  with col1: st.markdown(f"""<div class="card" style="padding:14px 16px;margin-bottom:10px;"><b>{a['title']}</b> — {a['company']}<br><span style="font-size:12px;color:#94a3b8;">{a['created_at']} • Note: {a['note'] or 'Koi note nahi'}</span><br><b>Status: {a['status']}</b></div>""",unsafe_allow_html=True)
+  with col1: st.markdown(f"""<div class="card" style="padding:14px 16px;margin-bottom:10px;"><b>{a['title']}</b> - {a['company']}<br><span style="font-size:12px;color:#94a3b8;">{a['created_at']} - Note: {a['note'] or 'Koi note nahi'}</span><br><b>Status: {a['status']}</b></div>""",unsafe_allow_html=True)
   with col2:
    ns=st.selectbox("Change Status", ["Applied","Interview","Selected","Rejected"], index=["Applied","Interview","Selected","Rejected"].index(a['status']) if a['status'] in ["Applied","Interview","Selected","Rejected"] else 0, key=f"chg_{a['id']}")
    if st.button("Update",key=f"upd_{a['id']}"): c=db(); c.execute("UPDATE applications SET status=? WHERE id=?",(ns,a['id'])); c.commit(); c.close(); st.rerun()
    if st.button("Delete",key=f"del_{a['id']}"): c=db(); c.execute("DELETE FROM applications WHERE id=?",(a['id'],)); c.commit(); c.close(); st.rerun()
 elif page=="Scam Alert Wall":
     ensure_scam_table()
-    st.markdown("""<div style="margin-bottom:4px;"><span style="font-size:12px;font-weight:700;letter-spacing:1px;color:#ef4444;">INTERSAFE • COMMUNITY ALERT</span></div><h1 style="margin:0;font-size:34px;font-weight:800;">🚨 Scam Alert Wall</h1><p style="color:#94a3b8;font-size:14px;margin:8px 0 0 0;">Kisi ke saath scam hua? Yaha likho — taaki dusre log bach sake.</p>""",unsafe_allow_html=True)
+    st.markdown("""<div style="margin-bottom:4px;"><span style="font-size:12px;font-weight:700;letter-spacing:1px;color:#ef4444;">INTERSAFE - COMMUNITY ALERT</span></div><h1 style="margin:0;font-size:34px;font-weight:800;">🚨 Scam Alert Wall</h1><p style="color:#94a3b8;font-size:14px;margin:8px 0 0 0;">Kisi ke saath scam hua? Yaha likho - taaki dusre log bach sake.</p>""",unsafe_allow_html=True)
     st.markdown("<div style='height:14px;'></div>",unsafe_allow_html=True)
     left, right = st.columns([1.2, 1.5])
     with left:
-        st.markdown("""<div class="pro-card"><h3 style="margin:0;">Apna Scam Report Karo</h3><p style="color:#94a3b8;font-size:13px;">Number / Company / Link mat chhupao — jitna detail doge utne log bachenge.</p></div>""",unsafe_allow_html=True)
+        st.markdown("""<div class="pro-card"><h3 style="margin:0;">Apna Scam Report Karo</h3><p style="color:#94a3b8;font-size:13px;">Number / Company / Link mat chhupao - jitna detail doge utne log bachenge.</p></div>""",unsafe_allow_html=True)
         st.markdown("<div style='height:12px;'></div>",unsafe_allow_html=True)
         s_title = st.text_input("Scam Ka Title *", placeholder="e.g. Fake Job Call - 98765XXXXX se aaya", key="scam_title")
-        s_type = st.selectbox("Scam Ka Type", ["Fake Job Offer","Fake Company"," WhatsApp Scam","Email Scam","Payment / Fee Scam","OTP Scam","Fake Website / Link","Other"], key="scam_type")
+        s_type = st.selectbox("Scam Ka Type", ["Fake Job Offer","Fake Company","WhatsApp Scam","Email Scam","Payment / Fee Scam","OTP Scam","Fake Website / Link","Other"], key="scam_type")
         s_detail = st.text_area("Kya Hua? Poora Detail Likho *", placeholder="e.g. Mujhe WhatsApp pe message aaya, bola 5000 registration fee do, job pakki hai. Maine paise nahi diye...", height=120, key="scam_detail")
         if st.button("Post Scam Alert", use_container_width=True, key="post_scam"):
             if not s_title.strip() or not s_detail.strip(): st.warning("Title aur Detail dono likho.")
@@ -498,15 +491,15 @@ elif page=="Scam Alert Wall":
         try: c=db(); rows=c.execute("SELECT * FROM scam_alerts ORDER BY id DESC").fetchall(); c.close()
         except Exception: rows=[]
         if not rows:
-            st.info("Abhi koi alert nahi hai. Tum pehle report karo — sabse pehle tum bachaaogi.")
-            st.markdown("""<div class="card" style="padding:14px 16px;margin-top:10px;"><b>Example Alert:</b> Fake Job Call — 98765XXXXX<br><span style="font-size:13px;color:#94a3b8;">Mujhe bola Data Entry job ke liye 2000 fee do. Maine INTERSAFE pe check kiya to company hi nahi mili.</span><br><span class="badge badge-red">Fake Job Offer</span></div>""",unsafe_allow_html=True)
+            st.info("Abhi koi alert nahi hai. Tum pehle report karo - sabse pehle tum bachaaogi.")
+            st.markdown("""<div class="card" style="padding:14px 16px;margin-top:10px;"><b>Example Alert:</b> Fake Job Call - 98765XXXXX<br><span style="font-size:13px;color:#94a3b8;">Mujhe bola Data Entry job ke liye 2000 fee do. Maine INTERSAFE pe check kiya to company hi nahi mili.</span><br><span class="badge badge-red">Fake Job Offer</span></div>""",unsafe_allow_html=True)
         for r in rows:
-            st.markdown(f"""<div class="card" style="padding:14px 16px;margin-bottom:10px;border-left:4px solid #ef4444;"><b>🚨 {r['title']}</b><br><span style="font-size:13px;color:#cbd5e1;">{r['detail']}</span><br><span style="font-size:12px;color:#94a3b8;">{r['created_at']} • {r['scam_type']}</span></div>""",unsafe_allow_html=True)
+            st.markdown(f"""<div class="card" style="padding:14px 16px;margin-bottom:10px;border-left:4px solid #ef4444;"><b>🚨 {r['title']}</b><br><span style="font-size:13px;color:#cbd5e1;">{r['detail']}</span><br><span style="font-size:12px;color:#94a3b8;">{r['created_at']} - {r['scam_type']}</span></div>""",unsafe_allow_html=True)
             if st.button("Delete My Alert", key=f"del_scam_{r['id']}"):
                 if r['user_email'] == user_email: c=db(); c.execute("DELETE FROM scam_alerts WHERE id=?", (r['id'],)); c.commit(); c.close(); st.rerun()
                 else: st.warning("Ye alert tumhara nahi hai, isliye delete nahi kar sakte.")
 elif page=="Salary Predictor":
-    st.markdown("""<div style="margin-bottom:4px;"><span style="font-size:12px;font-weight:700;letter-spacing:1px;color:#22c55e;">INTERSAFE • SALARY CHECK</span></div><h1 style="margin:0;font-size:34px;font-weight:800;">💰 Salary Predictor</h1><p style="color:#94a3b8;font-size:14px;margin:8px 0 0 0;">Company ne jo salary boli hai, wo sahi hai ya scam wali zyada salary? Yaha check karo.</p>""",unsafe_allow_html=True)
+    st.markdown("""<div style="margin-bottom:4px;"><span style="font-size:12px;font-weight:700;letter-spacing:1px;color:#22c55e;">INTERSAFE - SALARY CHECK</span></div><h1 style="margin:0;font-size:34px;font-weight:800;">💰 Salary Predictor</h1><p style="color:#94a3b8;font-size:14px;margin:8px 0 0 0;">Company ne jo salary boli hai, wo sahi hai ya scam wali zyada salary? Yaha check karo.</p>""",unsafe_allow_html=True)
     st.markdown("<div style='height:14px;'></div>",unsafe_allow_html=True)
     left, right = st.columns([1.2, 1])
     with left:
@@ -518,35 +511,35 @@ elif page=="Salary Predictor":
         p_offer = st.text_input("Company Ne Kitni Salary Boli? (optional)", placeholder="e.g. 80000", key="sal_offer")
         if st.button("Predict My Salary", use_container_width=True, key="predict_sal"):
             low, high, base = salary_predict_logic(p_role, p_city, p_skills)
-            st.success(f"Tumhe {p_role} ke liye {p_city} me approx **₹ {low:,} - ₹ {high:,} / month** milni chahiye.")
+            st.success(f"Tumhe {p_role} ke liye {p_city} me approx Rs. {low:,} - Rs. {high:,} / month milni chahiye.")
             st.progress(75)
-            st.markdown(f"""<div class="card"><b>Breakdown:</b><br>• Base Salary (Fresher): ₹ {base:,}<br>• City: {p_city}<br>• Skills: {p_skills}<br>• Expected Range: <b>₹ {low:,} - ₹ {high:,}</b></div>""",unsafe_allow_html=True)
+            st.markdown(f"""<div class="card"><b>Breakdown:</b><br>- Base Salary (Fresher): Rs. {base:,}<br>- City: {p_city}<br>- Skills: {p_skills}<br>- Expected Range: <b>Rs. {low:,} - Rs. {high:,}</b></div>""",unsafe_allow_html=True)
             if p_offer.strip():
                 try:
                     off = int(re.sub(r"[^0-9]","", p_offer))
-                    if off > high * 1.8: st.error(f"⚠️ WARNING! Company ne ₹ {off:,} bola hai — ye tumhari expected salary se {int(off/high)}x zyada hai. Ye scam ka sabse bada sign hai! Pehle company ko INTERSAFE pe verify karo, paise mat dena.")
-                    elif off < low * 0.5: st.warning(f"Company ne ₹ {off:,} bola hai — ye bahut kam hai. Tumhe isse zyada milna chahiye.")
-                    else: st.success(f"Company ki offer ₹ {off:,} sahi range me hai. Phir bhi company verify karke hi haa bolo.")
+                    if off > high * 1.8: st.error(f"WARNING! Company ne Rs. {off:,} bola hai - ye tumhari expected salary se {int(off/high)}x zyada hai. Ye scam ka sabse bada sign hai! Pehle company ko INTERSAFE pe verify karo, paise mat dena.")
+                    elif off < low * 0.5: st.warning(f"Company ne Rs. {off:,} bola hai - ye bahut kam hai. Tumhe isse zyada milna chahiye.")
+                    else: st.success(f"Company ki offer Rs. {off:,} sahi range me hai. Phir bhi company verify karke hi haa bolo.")
                 except Exception: st.warning("Salary sirf number me likho, jaise 45000")
     with right:
-        st.markdown("""<div class="pro-card"><h3 style="margin:0;">Scam Salary Kaise Pehchane?</h3><p style="font-size:13px;color:#cbd5e1;line-height:1.9;margin:12px 0 0 0;">• Fresher ko 80,000 - 1 Lakh bole to 99% fake hai<br>• Data Entry ke liye 40,000+ bole to fake hai<br>• Pehle salary zyada batayenge, phir fee maangenge<br>• Real salary hamesha role + city ke hisaab se hoti hai</p></div>""",unsafe_allow_html=True)
+        st.markdown("""<div class="pro-card"><h3 style="margin:0;">Scam Salary Kaise Pehchane?</h3><p style="font-size:13px;color:#cbd5e1;line-height:1.9;margin:12px 0 0 0;">- Fresher ko 80,000 - 1 Lakh bole to 99% fake hai<br>- Data Entry ke liye 40,000+ bole to fake hai<br>- Pehle salary zyada batayenge, phir fee maangenge<br>- Real salary hamesha role + city ke hisaab se hoti hai</p></div>""",unsafe_allow_html=True)
         st.markdown("""<div class="pro-card" style="margin-top:14px;border-left:3px solid #22c55e;"><p style="font-size:13px;color:#cbd5e1;margin:0;">Tip: Salary Predictor se check karke hi kisi bhi offer pe haa bolo.</p></div>""",unsafe_allow_html=True)
 elif page=="Scam Message Checker":
-    st.markdown("""<div style="margin-bottom:4px;"><span style="font-size:12px;font-weight:700;letter-spacing:1px;color:#f59e0b;">INTERSAFE • MESSAGE SAFETY</span></div><h1 style="margin:0;font-size:34px;font-weight:800;">📩 WhatsApp / Email Scam Checker</h1><p style="color:#94a3b8;font-size:14px;margin:8px 0 0 0;">Jo message aaya hai, usko yaha paste karo — 5 second me pata chal jayega fake hai ya real.</p>""",unsafe_allow_html=True)
+    st.markdown("""<div style="margin-bottom:4px;"><span style="font-size:12px;font-weight:700;letter-spacing:1px;color:#f59e0b;">INTERSAFE - MESSAGE SAFETY</span></div><h1 style="margin:0;font-size:34px;font-weight:800;">📩 WhatsApp / Email Scam Checker</h1><p style="color:#94a3b8;font-size:14px;margin:8px 0 0 0;">Jo message aaya hai, usko yaha paste karo - 5 second me pata chal jayega fake hai ya real.</p>""",unsafe_allow_html=True)
     st.markdown("<div style='height:14px;'></div>",unsafe_allow_html=True)
     left, right = st.columns([1.55, 1])
     with left:
-        st.markdown("""<div class="pro-card"><h3 style="margin:0;">Message Yaha Paste Karo</h3><p style="color:#94a3b8;font-size:13px;">WhatsApp / SMS / Email — jo bhi aaya hai, pura copy-paste karo. Number / Link bhi saath me.</p></div>""",unsafe_allow_html=True)
+        st.markdown("""<div class="pro-card"><h3 style="margin:0;">Message Yaha Paste Karo</h3><p style="color:#94a3b8;font-size:13px;">WhatsApp / SMS / Email - jo bhi aaya hai, pura copy-paste karo. Number / Link bhi saath me.</p></div>""",unsafe_allow_html=True)
         st.markdown("<div style='height:12px;'></div>",unsafe_allow_html=True)
         msg_src = st.selectbox("Message Kaha Se Aaya?", ["WhatsApp","SMS","Email","Telegram","Instagram / Facebook","Call"], key="msg_src")
         msg_txt = st.text_area("Message Paste Karo *", placeholder="Example: Congratulations! You have won a job. Pay 5000 registration fee and share OTP to confirm...", height=160, key="msg_txt")
         if st.button("Check This Message", use_container_width=True, key="check_msg"):
-            if len(msg_txt.strip()) < 10: st.warning("Pura message paste karo — kam se kam 1 line to likho.")
+            if len(msg_txt.strip()) < 10: st.warning("Pura message paste karo - kam se kam 1 line to likho.")
             else:
                 sc, verdict, col, reasons = scam_message_check(msg_txt); st.divider()
-                if col == "red": st.error(f"Scam Score: {sc}/100 — {verdict}")
-                elif col == "yellow": st.warning(f"Scam Score: {sc}/100 — {verdict}")
-                else: st.success(f"Scam Score: {sc}/100 — {verdict}")
+                if col == "red": st.error(f"Scam Score: {sc}/100 - {verdict}")
+                elif col == "yellow": st.warning(f"Scam Score: {sc}/100 - {verdict}")
+                else: st.success(f"Scam Score: {sc}/100 - {verdict}")
                 st.progress(sc/100); st.subheader("Kyu Ye Result Aaya?")
                 for r in reasons: st.write("•", r)
                 st.subheader("Ab Kya Karu?")
@@ -554,7 +547,7 @@ elif page=="Scam Message Checker":
                 elif col == "yellow": st.write("• Link pe click karne se pehle Check Website pe check karo"); st.write("• Company ko official website se call karke verify karo")
                 else: st.write("• Phir bhi link pe click karne se pehle sender ka naam verify kar lo.")
     with right:
-        st.markdown("""<div class="pro-card"><h3 style="margin:0;">Fake Message Ki Pehchan</h3><p style="font-size:13px;color:#cbd5e1;line-height:1.9;margin:12px 0 0 0;">• OTP / Password maange<br>• Paise / Fee maange<br>• Account Block hone ki dhamki de<br>• Lottery / Prize jeetne ka bole<br>• Short link bheje - bit.ly<br>• Urgent - Abhi Karo bole</p></div>""",unsafe_allow_html=True)
+        st.markdown("""<div class="pro-card"><h3 style="margin:0;">Fake Message Ki Pehchan</h3><p style="font-size:13px;color:#cbd5e1;line-height:1.9;margin:12px 0 0 0;">- OTP / Password maange<br>- Paise / Fee maange<br>- Account Block hone ki dhamki de<br>- Lottery / Prize jeetne ka bole<br>- Short link bheje - bit.ly<br>- Urgent - Abhi Karo bole</p></div>""",unsafe_allow_html=True)
         st.markdown("""<div class="pro-card" style="margin-top:14px;border-left:3px solid #ef4444;"><p style="font-size:12px;font-weight:700;color:#fca5a5;margin:0;">GOLDEN RULE</p><p style="font-size:13px;color:#cbd5e1;margin:8px 0 0 0;">Koi bhi real company WhatsApp pe OTP ya paise nahi maangti.</p></div>""",unsafe_allow_html=True)
 elif page=="Reports":
  st.title("Reports"); hist=get_history()
@@ -568,12 +561,12 @@ elif page=="Resources":
 elif page=="Verification History":
  st.title("Verification History"); hist=get_history()
  if hist:
-  for h in hist: st.markdown(f"""<div class="card" style="padding:14px 16px;margin-bottom:10px;"><div style="display:flex;justify-content:space-between;"><div><b>{h['company']}</b><p style="color:#9ca3af;font-size:12px;">{h['website'] or 'Website not provided'} • {h['created_at']}</p></div><div>{verdict_badge(h['verdict'])}<p style="font-size:13px;">Safety {h['score']}% • Ghost {h['ghost']}%</p></div></div></div>""",unsafe_allow_html=True)
+  for h in hist: st.markdown(f"""<div class="card" style="padding:14px 16px;margin-bottom:10px;"><div style="display:flex;justify-content:space-between;"><div><b>{h['company']}</b><p style="color:#9ca3af;font-size:12px;">{h['website'] or 'Website not provided'} - {h['created_at']}</p></div><div>{verdict_badge(h['verdict'])}<p style="font-size:13px;">Safety {h['score']}% - Ghost {h['ghost']}%</p></div></div></div>""",unsafe_allow_html=True)
   if st.button("Clear My History"): c=db(); c.execute("DELETE FROM history WHERE user_email=?",(user_email,)); c.commit(); c.close(); st.session_state.result=None; st.rerun()
  else: st.info("No history yet.")
 if page in ["Job Opportunities","Internship Opportunities"]:
  st.markdown("""<div style="display:flex;justify-content:space-between;align-items:center;"><h1 style="margin:0;font-size:28px;">Recommended jobs for you</h1><div><span style="font-size:14px;color:#94a3b8;">You can select upto 5 jobs to apply &nbsp;</span></div></div>""",unsafe_allow_html=True); st.markdown("<div style='height:8px;'></div>",unsafe_allow_html=True); top1,top2=st.columns([3,1])
- with top1: st.caption(f"Selected: {len(st.session_state.selected_jobs)} / 5  •  Saved: {len(st.session_state.saved_jobs)}  •  CV Skills: Python, SQL, HTML, CSS")
+ with top1: st.caption(f"Selected: {len(st.session_state.selected_jobs)} / 5  -  Saved: {len(st.session_state.saved_jobs)}  -  CV Skills: Python, SQL, HTML, CSS")
  with top2:
   if st.button("Apply",use_container_width=True,key="rec_apply_top"):
    if not st.session_state.selected_jobs: st.warning("Pehle koi job select karo.")
@@ -588,7 +581,7 @@ if page in ["Job Opportunities","Internship Opportunities"]:
   if st.button("Recommended (1)",key="rec_tab1",use_container_width=True): st.session_state.rec_tab="Recommended"; st.rerun()
  with t2:
   if st.button("You might like (15)",key="rec_tab2",use_container_width=True): st.session_state.rec_tab="You might like"; st.rerun()
- st.caption(f"Showing: {st.session_state.rec_tab}  •  Based on your CV + Profile preferences"); st.divider(); left,right=st.columns([1.55,1],gap="large")
+ st.caption(f"Showing: {st.session_state.rec_tab}  -  Based on your CV + Profile preferences"); st.divider(); left,right=st.columns([1.55,1],gap="large")
  with left:
   show_list=[j for j in REC_JOBS if j["Match"]==st.session_state.rec_tab]
   for idx,j in enumerate(show_list):
@@ -623,7 +616,7 @@ if page in ["Job Opportunities","Internship Opportunities"]:
   st.markdown("""<p style="margin:14px 0 4px 0;font-size:14px;font-weight:700;">Preferred salary ✎</p>""",unsafe_allow_html=True); st.markdown(f"""<div style="background:#26263a;border-radius:999px;padding:8px 14px;display:inline-block;font-weight:600;">₹ {st.session_state.pref_sal}</div>""",unsafe_allow_html=True); sal_new=st.text_input("Preferred salary",value=st.session_state.pref_sal,placeholder="50,000",label_visibility="collapsed",key="pref_sal_in")
   if st.button("Update Salary",key="pref_sal_btn"): st.session_state.pref_sal=sal_new; st.rerun()
   st.markdown("""<p style="color:#94a3b8;font-size:12px;margin-top:14px;">Change karte hi matching jobs badal jayenge.</p></div>""",unsafe_allow_html=True)
- st.divider(); st.markdown("""<h3 style="margin:0;">All Jobs — Filters</h3>""",unsafe_allow_html=True); left2,right2=st.columns([1,2.2])
+ st.divider(); st.markdown("""<h3 style="margin:0;">All Jobs - Filters</h3>""",unsafe_allow_html=True); left2,right2=st.columns([1,2.2])
  with left2:
   st.markdown("""<div class="pro-card"><h3 style="margin:0;">All Filters</h3></div>""",unsafe_allow_html=True); jf_search=st.text_input("Search",placeholder="Role, skill ya company",key="jf_search"); jf_mode=st.multiselect("Work Mode",["Remote","Hybrid","On-site"],key="jf_mode"); jf_loc=st.multiselect("Location",["Remote","Mumbai","Pune","Bengaluru","Delhi","Ahmedabad"],key="jf_loc"); jf_exp=st.multiselect("Experience",["Fresher","0-1 Yr","0-5 Yr","1-3 Yr","3+ Yr"],key="jf_exp"); jf_nat=st.multiselect("Nature of Business",["B2B","B2C","SaaS"],key="jf_nat"); jf_dept=st.multiselect("Department",["Engineering - Software & QA","Sales & Business Development","Finance & Accounting","HR","Marketing"],key="jf_dept"); jf_sal=st.multiselect("Salary",["10000-20000","20000-35000","35000+"],key="jf_sal"); jf_date=st.selectbox("Job Posting Date",["All","Today","<7 Days","<15 Days","<30 Days"],key="jf_date"); jf_prov=st.multiselect("Platform",["Portal A","Portal B","Portal C"],key="jf_prov")
   if st.button("Clear All Filters",key="jf_clear"):
@@ -647,11 +640,11 @@ if page in ["Job Opportunities","Internship Opportunities"]:
   cols=st.columns(2)
   for idx,j in enumerate(filtered):
    with cols[idx%2]:
-    days_txt="Today" if j["DateDays"]<=1 else f"{j['DateDays']}d ago"; st.markdown(f"""<div class="course-card" style="margin-bottom:14px;"><div class="course-top" style="background:{j['Color']};">{j['Provider']} • ⭐ {j['Rating']} • {days_txt}</div><div class="course-body"><h3 style="margin:0;font-size:17px;">{j['Role']}</h3><p style="color:#9ca3af;font-size:13px;">{j['Company']}</p><p style="font-size:13px;">Skills: {j['Skills']}</p><p style="font-size:12px;color:#94a3b8;">{j['Exp']} • {j['Nature']} • {j['Dept']} • {j['Mode']} • {j['Location']}</p><p><b>{j['Salary']}</b> • {j['Duration']}</p></div></div>""",unsafe_allow_html=True); b1,b2=st.columns(2)
+    days_txt="Today" if j["DateDays"]<=1 else f"{j['DateDays']}d ago"; st.markdown(f"""<div class="course-card" style="margin-bottom:14px;"><div class="course-top" style="background:{j['Color']};">{j['Provider']} - ⭐ {j['Rating']} - {days_txt}</div><div class="course-body"><h3 style="margin:0;font-size:17px;">{j['Role']}</h3><p style="color:#9ca3af;font-size:13px;">{j['Company']}</p><p style="font-size:13px;">Skills: {j['Skills']}</p><p style="font-size:12px;color:#94a3b8;">{j['Exp']} - {j['Nature']} - {j['Dept']} - {j['Mode']} - {j['Location']}</p><p><b>{j['Salary']}</b> - {j['Duration']}</p></div></div>""",unsafe_allow_html=True); b1,b2=st.columns(2)
     with b1:
      if st.button("Verify",key=f"vj_{j['Company']}_{j['Role']}_{idx}",use_container_width=True): st.session_state.pending_company=j['Company']; st.session_state.page="Company Verification"; st.rerun()
     with b2:
-     if st.button("View Details",key=f"vd_{j['Company']}_{j['Role']}_{idx}",use_container_width=True): st.info(f"{j['Role']} at {j['Company']} — {j['Skills']}, {j['Salary']}, {j['Location']}")
+     if st.button("View Details",key=f"vd_{j['Company']}_{j['Role']}_{idx}",use_container_width=True): st.info(f"{j['Role']} at {j['Company']} - {j['Skills']}, {j['Salary']}, {j['Location']}")
 elif page=="CV Upload":
  st.title("CV Upload & Skill Matching"); st.info("CV upload karne ke baad Job Opportunities me tumhe Recommended jobs dikhenge."); up=st.file_uploader("Upload CV (PDF / DOCX / TXT)",type=["pdf","docx","txt"]); job_skills=st.text_input("Job Required Skills (comma se)",value="Python, SQL, HTML"); txt=""
  if up:
@@ -676,17 +669,18 @@ elif page=="CV Upload":
  manual_txt=st.text_area("CV Text Paste Karo (agar upar 0 aaye to yaha paste karo)",placeholder="Apne CV ka pura text yaha paste karo... Python, SQL, HTML...",height=150)
  if manual_txt.strip(): txt=manual_txt; st.success(f"Manual text mil gaya: {len(txt.strip())} characters")
  if txt.strip():
-  txt_low=txt.lower(); all_skills=["Python","Java","SQL","MySQL","React","HTML","CSS","Figma","Excel","JavaScript","C++","C","SEO","Communication","Power BI","Tableau","Machine Learning","Data Analysis","Django","Flask","Streamlit","Pandas","PowerPoint","Word"," 【entity-Canva¦canonical_name=Canva】"," 【entity-Photoshop¦canonical_name=Photoshop】"]; found=[s for s in all_skills if s.lower() in txt_low]
+  txt_low=txt.lower(); all_skills=["Python","Java","SQL","MySQL","React","HTML","CSS","Figma","Excel","JavaScript","C++","C","SEO","Communication","Power BI","Tableau","Machine Learning","Data Analysis","Django","Flask","Streamlit","Pandas","PowerPoint","Word"," Canva"," Photoshop"]; found=[s for s in all_skills if s.lower() in txt_low]
   if found: st.success(f"Detected Skills: {', '.join(found)}"); st.session_state.profile_skills=", ".join(found)
   else: st.error("Detected Skills: Koi skill detect nahi hui")
   req=[s.strip() for s in job_skills.split(",") if s.strip()]; rows=[{"Required Skill":r,"Status":"Matched" if r.lower() in [f.lower() for f in found] else "Missing"} for r in req]; st.dataframe(pd.DataFrame(rows),use_container_width=True,hide_index=True); match=int(len([r for r in rows if "Matched" in r["Status"]])/len(rows)*100) if rows else 0; st.progress(match/100); st.metric("Skill Match",f"{match}%")
   if st.button("See Recommended Jobs For Me",use_container_width=True): st.session_state.page="Job Opportunities"; st.rerun()
  elif up: st.error("CV se text nahi mila. Neeche wale box me apna CV text paste kar do.")
 elif page=="Bulk Verification":
- st.title("Bulk Verification```python
-elif page=="Bulk Verification":
- st.title("Bulk Verification"); st.download_button("Download Sample CSV","Company Name,Website\nSample Tech,https://example.com\n",file_name="sample.csv"); f=st.file_uploader("Upload CSV",type=["csv"])
+ st.title("Bulk Verification")
+ st.download_button("Download Sample CSV","Company Name,Website\nSample Tech,https://example.com\n",file_name="sample.csv")
+ f=st.file_uploader("Upload CSV",type=["csv"])
  if f:
+  df=pd.read_csv(f); st.dataframe(df,use_container_width```python
   df=pd.read_csv(f); st.dataframe(df,use_container_width=True)
   if st.button("Verify All"):
    out=[]
@@ -739,16 +733,16 @@ elif page=="Profile":
    elif st.session_state.profile_tab=="Education": st.markdown(f"""<div class="card"><h3>Education</h3><p><b>{P['course']}</b><br><span style="color:#94a3b8;">{P['college']}</span><br><span style="color:#22c55e;">Currently Studying</span></p><hr><p><b>12th - Science</b><br><span style="color:#94a3b8;">Completed</span></p></div>""",unsafe_allow_html=True)
    elif st.session_state.profile_tab=="Skills":
     skills_list=[s.strip() for s in P['skills'].split(",") if s.strip()]; chips=" ".join([f'<span style="background:#1e3a8a;color:#bfdbfe;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700;margin:3px;display:inline-block;">{s}</span>' for s in skills_list]); st.markdown(f"""<div class="card"><h3>My Skills</h3><div style="margin-top:10px;">{chips}</div></div>""",unsafe_allow_html=True)
-   elif st.session_state.profile_tab=="Achievements": hist2=get_history(); st.markdown(f"""<div class="card"><h3>Achievements</h3><p><b>{len(hist2)} Companies Verified</b> — INTERSAFE pe</p><p><b>Verified Student</b> — Account verified</p><p><b>B.Sc IT Student</b> — {UNI_NAME}</p></div>""",unsafe_allow_html=True)
+   elif st.session_state.profile_tab=="Achievements": hist2=get_history(); st.markdown(f"""<div class="card"><h3>Achievements</h3><p><b>{len(hist2)} Companies Verified</b> - INTERSAFE pe</p><p><b>Verified Student</b> - Account verified</p><p><b>B.Sc IT Student</b> - {UNI_NAME}</p></div>""",unsafe_allow_html=True)
    elif st.session_state.profile_tab=="Activity":
     hist2=get_history()
     if hist2:
-     for h in hist2[:5]: st.markdown(f"""<div class="card" style="padding:12px 16px;margin-bottom:8px;"><b>{h['company']}</b> — {h['verdict']} • Safety {h['score']}% • {h['created_at']}</div>""",unsafe_allow_html=True)
+     for h in hist2[:5]: st.markdown(f"""<div class="card" style="padding:12px 16px;margin-bottom:8px;"><b>{h['company']}</b> - {h['verdict']} - Safety {h['score']}% - {h['created_at']}</div>""",unsafe_allow_html=True)
     else: st.info("Abhi koi activity nahi hai. Pehle koi company verify karo.")
 elif page=="Settings":
  st.title("Settings"); npw=st.text_input("New Password",type="password"); cpw=st.text_input("Confirm New Password",type="password")
  if st.button("Change Password"):
   if not npw or npw!=cpw: st.error("Password match nahi ho raha.")
   else: c=db(); c.execute("UPDATE users SET password_hash=? WHERE email=?",(hash_pw(npw),user_email)); c.commit(); c.close(); st.success("Password change ho gaya.")
- st.divider(); st.subheader("Notifications"); st.toggle("Verification alerts",value=st.session_state.notif); st.toggle("New job / internship alerts",value=True); st.divider(); st.subheader("About & Help"); st.write("Version: 2.4.1 • Help Center • Privacy Policy • Terms • Contact Support")
+ st.divider(); st.subheader("Notifications"); st.toggle("Verification alerts",value=st.session_state.notif); st.toggle("New job / internship alerts",value=True); st.divider(); st.subheader("About & Help"); st.write("Version: 2.4.1 - Help Center - Privacy Policy - Terms - Contact Support")
  if st.button("Logout",key="settings_logout"): st.session_state.user=None; st.session_state.show_login=False; st.rerun()
