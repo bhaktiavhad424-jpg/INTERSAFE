@@ -1,5 +1,5 @@
 ﻿import streamlit as st
-import sys, hashlib, sqlite3, re, io
+import sys, hashlib, sqlite3, re, io, shutil
 from pathlib import Path
 from datetime import datetime
 import pandas as pd
@@ -12,6 +12,7 @@ if str(APP_DIR) not in sys.path:
 st.set_page_config(page_title="INTERSAFE", page_icon="🛡", layout="wide", initial_sidebar_state="expanded")
 DB = Path(__file__).resolve().parent / "intersafe.db"
 
+# ---------- LIVE CRAWLER - NO DATABASE ----------
 def live_collect(company_name):
     q = company_name.strip()
     q_low = q.lower()
@@ -82,7 +83,7 @@ def hash_pw(p):
 def norm(name):
     return re.sub(r'[^a-z0-9]', '', name.lower().strip())
 
-def analyze(company, website="", job_source=" 【entity-Naukri.com¦canonical_name=Naukri.com】", job_role="", salary_offer=""):
+def analyze(company, website="", job_source="【entity-Naukri.com¦canonical_name=Naukri.com】", job_role="", salary_offer=""):
     live = live_collect(company)
     proof = live["proof"]
     if not live["found"]:
@@ -95,7 +96,7 @@ def analyze(company, website="", job_source=" 【entity-Naukri.com¦canonical_na
         score = 65
     else:
         score = 50
-    if job_source in ["【entity-WhatsApp¦canonical_name=WhatsApp】 / Telegram", "【entity-Instagram¦canonical_name=Instagram】 / 【entity-Facebook¦canonical_name=Facebook】"]:
+    if job_source in ["【entity-WhatsApp¦canonical_name=WhatsApp】 / Telegram", "【entity-Instagram¦canonical_name=Instagram】 / Facebook"]:
         score = score - 20
     if salary_offer:
         nums = re.findall(r'\d+', salary_offer.replace(",", ""))
@@ -113,11 +114,79 @@ def analyze(company, website="", job_source=" 【entity-Naukri.com¦canonical_na
     for l in live["links"]:
         reasons.append(f"Official Link: {l}")
     flags = []
-    if job_source in ["【entity-WhatsApp¦canonical_name=WhatsApp】 / Telegram", "【entity-Instagram¦canonical_name=Instagram】 / 【entity-Facebook¦canonical_name=Facebook】"]:
+    if job_source in ["【entity-WhatsApp¦canonical_name=WhatsApp】 / Telegram", "【entity-Instagram¦canonical_name=Instagram】 / Facebook"]:
         flags.append(f"Offer {job_source} se aaya hai - scam chance zyada")
     if not website:
         flags.append("No official website provided")
     return {"company": company, "website": website, "score": score, "ghost": ghost, "status": "Found", "verdict": verdict, "flags": flags, "reasons": reasons, "intern_link": ""}
+
+# ---------- CV TEXT EXTRACT - CORRECT ----------
+def extract_cv_text(file_bytes, file_name):
+    txt = ""
+    # 1. TXT
+    if file_name.endswith(".txt"):
+        return file_bytes.decode(errors="ignore")
+    # 2. DOCX
+    if file_name.endswith(".docx"):
+        try:
+            import docx
+            d = docx.Document(io.BytesIO(file_bytes))
+            txt = "\n".join([p.text for p in d.paragraphs])
+            # tables bhi
+            for table in d.tables:
+                for row in table.rows:
+                    for cell in row.cells:
+                        txt += "\n" + cell.text
+            return txt
+        except Exception as e:
+            return ""
+    # 3. PDF - 3 tarike
+    if file_name.endswith(".pdf"):
+        # Tarika A - PyMuPDF
+        try:
+            import fitz
+            doc = fitz.open(stream=file_bytes, filetype="pdf")
+            txt = "\n".join([p.get_text() for p in doc])
+        except Exception:
+            txt = ""
+        # Tarika B - pdfplumber (agar A fail)
+        if len(txt.strip()) < 20:
+            try:
+                import pdfplumber
+                parts = []
+                with pdfplumber.open(io.BytesIO(file_bytes)) as pdf:
+                    for p in pdf.pages:
+                        parts.append(p.extract_text() or "")
+                txt = "\n".join(parts)
+            except Exception:
+                pass
+        # Tarika C - PyPDF2
+        if len(txt.strip()) < 20:
+            try:
+                from PyPDF2 import PdfReader
+                reader = PdfReader(io.BytesIO(file_bytes))
+                txt = "\n".join([(p.extract_text() or "") for p in reader.pages])
+            except Exception:
+                pass
+        # Tarika D - OCR (sirf jab upar wale fail)
+        if len(txt.strip()) < 20:
+            if not shutil.which("tesseract"):
+                return "___TESSERACT_MISSING___"
+            try:
+                import fitz
+                import pytesseract
+                from PIL import Image
+                doc = fitz.open(stream=file_bytes, filetype="pdf")
+                ocr_parts = []
+                for page in doc:
+                    pix = page.get_pixmap(dpi=300)
+                    img = Image.frombytes("RGB", [pix.width, pix.height], pix.samples)
+                    ocr_parts.append(pytesseract.image_to_string(img))
+                txt = "\n".join(ocr_parts)
+            except Exception as e:
+                txt = ""
+        return txt
+    return ""
 
 if "user" not in st.session_state:
     st.session_state.user = None
@@ -254,7 +323,7 @@ if not st.session_state.user and st.session_state.show_login:
                     st.error("Invalid email or password.")
             st.markdown("""<div style="display:flex; align-items:center; color:#6b7280; margin: 14px 0; font-size:11px;"><span style="flex:1; border-bottom:1px solid #2a2a3d;"></span>&nbsp;&nbsp;OR&nbsp;&nbsp;<span style="flex:1; border-bottom:1px solid #2a2a3d;"></span></div>""", unsafe_allow_html=True)
             st.markdown("""<a href="?auth=google" style="display:flex; justify-content:center; gap:10px; background:#fff; color:#3c4043 !important; border-radius:12px; padding:13px; width:100%; text-decoration:none !important; font-weight:500; margin-bottom:10px; box-sizing:border-box;"><span style="font-weight:800;">G o o g l e</span><span>Continue with Google</span></a>""", unsafe_allow_html=True)
-            st.markdown("""<a href="?auth= 【entity-microsoft¦canonical_name=Microsoft】" style="display:flex; justify-content:center; gap:10px; background:#fff; color:#1f2937 !important; border-radius:12px; padding:13px; width:100%; text-decoration:none !important; font-weight:500; box-sizing:border-box;"><span>🟦🟩🟥🟨</span><span>Continue with 【entity-Microsoft¦canonical_name=Microsoft】</span></a>""", unsafe_allow_html=True)
+            st.markdown("""<a href="?auth=【entity-microsoft¦canonical_name=Microsoft】" style="display:flex; justify-content:center; gap:10px; background:#fff; color:#1f2937 !important; border-radius:12px; padding:13px; width:100%; text-decoration:none !important; font-weight:500; box-sizing:border-box;"><span>🟦🟩🟥🟨</span><span>Continue with 【entity-Microsoft¦canonical_name=Microsoft】</span></a>""", unsafe_allow_html=True)
             if st.button("Create New Account", key="go_signup"):
                 st.session_state.show_signup = True
                 st.rerun()
@@ -434,8 +503,8 @@ elif page == "Job Safety Checker":
     left, right = st.columns([1.4, 1])
     with left:
         st.markdown("""<div class="card"><p style="font-size:12px; letter-spacing:1px; color:#38bdf8; font-weight:700; margin:0;">STEP 1 — JOB DETAILS</p><h3 style="margin:6px 0 14px 0;">Job Offer Details</h3></div>""", unsafe_allow_html=True)
-        job_source = st.selectbox("Job Kaha Se Mila? *", [" 【entity-Naukri.com¦canonical_name=Naukri.com】", "Job Hai App", " 【entity-Indeed¦canonical_name=Indeed】", "LinkedIn", " 【entity-WhatsApp¦canonical_name=WhatsApp】 / Telegram", " 【entity-Instagram¦canonical_name=Instagram】 / 【entity-Facebook¦canonical_name=Facebook】", "Company Website", "Other / Pata Nahi"], index=0)
-        jc = st.text_input("Company Name *", placeholder="e.g. Infosys, TCS, TechLearn Pvt Ltd")
+        job_source = st.selectbox("Job Kaha Se Mila? *", ["Naukri.com", "Job Hai App", "Indeed", "LinkedIn", "WhatsApp / Telegram", "Instagram / Facebook", "Company Website", "Other / Pata Nahi"], index=0)
+        jc = st.text_input("Company Name *", placeholder="e.g. 【entity-Infosys¦canonical_name=Infosys】, TCS, TechLearn Pvt Ltd")
         jr = st.text_input("Job Role *", placeholder="e.g. Data Entry, Customer Support, Work From Home")
         c1, c2 = st.columns(2)
         with c1:
@@ -451,7 +520,7 @@ elif page == "Job Safety Checker":
                 verify_flow(jc.strip(), "", job_source, jr, jsal)
         st.caption("Tip: Koi bhi company joining ke liye paise nahi maangti.")
     with right:
-        st.markdown("""<div class="card" style="background: linear-gradient(180deg, #0f172a, #1e3a8a);"><h3 style="margin:0;">Kaise Check Hota Hai?</h3><p style="font-size:13px; color:#cbd5e1; line-height:1.7;"><br>✅ 1. Company ko internet pe verify karte hai<br>✅ 2. Official website + Wikipedia check karte hai<br>✅ 3. Job Source ka risk dekhte hai<br>✅ 4. Salary + Role ka scam pattern dekhte hai<br><br><b>Result milega:</b><br>🟢 Safe Signs &nbsp; 🟡 Needs Checking &nbsp; 🔴 High Risk</p></div>""", unsafe_allow_html=True)
+        st.markdown("""<div class="card" style="background: linear-gradient(180deg, #0f172a, #1e3a8a);"><h3 style="margin:0;">Kaise Check Hota Hai?</h3><p style="font-size:13px; color:#cbd5e1; line-height:1.7;"><br>✅ 1. Company ko internet pe verify karte hai<br>✅ 2. Official website + 【entity-Wikipedia¦canonical_name=Wikipedia】 check karte hai<br>✅ 3. Job Source ka risk dekhte hai<br>✅ 4. Salary + Role ka scam pattern dekhte hai<br><br><b>Result milega:</b><br>🟢 Safe Signs &nbsp; 🟡 Needs Checking &nbsp; 🔴 High Risk</p></div>""", unsafe_allow_html=True)
         st.markdown("""<div class="card" style="margin-top:12px; border-left:4px solid #ef4444;"><b>⚠ Red Flag:</b><p style="font-size:13px; color:#cbd5e1; margin:6px 0 0 0;">Agar HR paise, OTP, ya bank details maange — turant ruk jao. Wo 100% scam hai.</p></div>""", unsafe_allow_html=True)
     st.divider()
     if st.session_state.result:
@@ -529,7 +598,7 @@ if page in ["Job Opportunities", "Internship Opportunities"]:
     st.divider()
     all_jobs = [
         {"Company": "TechLearn Pvt Ltd", "Role": "Python Developer Intern" if not is_job else "Python Developer", "Skills": "Python, SQL, HTML", "Mode": "Remote", "Duration": "3 Months" if not is_job else "Full Time", "Location": "Remote", "Salary": "₹10,000 / month" if not is_job else "₹4-6 LPA", "Rating": "4.8", "Provider": "Internshala", "Color": "#0ea5e9", "Apply": "https://example.com/apply"},
-        {"Company": "DesignHub Studio", "Role": "UI Design Intern" if not is_job else "UI Designer", "Skills": " Figma, HTML, CSS", "Mode": "Hybrid", "Duration": "2 Months" if not is_job else "Full Time", "Location": "Mumbai", "Salary": "₹8,000 / month" if not is_job else "₹3-5 LPA", "Rating": "4.7", "Provider": " Naukri", "Color": "#f59e0b", "Apply": "https://example.com/apply"},
+        {"Company": "DesignHub Studio", "Role": "UI Design Intern" if not is_job else "UI Designer", "Skills": "Figma, HTML, CSS", "Mode": "Hybrid", "Duration": "2 Months" if not is_job else "Full Time", "Location": "Mumbai", "Salary": "₹8,000 / month" if not is_job else "₹3-5 LPA", "Rating": "4.7", "Provider": "Naukri", "Color": "#f59e0b", "Apply": "https://example.com/apply"},
         {"Company": "DataWise Labs", "Role": "Data Analyst Intern" if not is_job else "Data Analyst", "Skills": "Python, SQL, Excel", "Mode": "On-site", "Duration": "6 Months" if not is_job else "Full Time", "Location": "Pune", "Salary": "₹12,000 / month" if not is_job else "₹5-7 LPA", "Rating": "4.9", "Provider": "LinkedIn", "Color": "#2563eb", "Apply": "https://example.com/apply"},
     ]
     filtered = all_jobs
@@ -552,49 +621,15 @@ elif page == "CV Upload":
     up = st.file_uploader("Upload CV (PDF / DOCX / TXT)", type=["pdf", "docx", "txt"])
     job_skills = st.text_input("Job Required Skills (comma se)", value="Python, SQL, HTML")
     if up:
-        txt = ""
-        if up.name.endswith(".txt"):
-            txt = up.getvalue().decode(errors="ignore")
-        if up.name.endswith(".pdf"):
-            pdf_bytes = up.getvalue()
-            try:
-                import fitz
-                doc = fitz.open(stream=pdf_bytes, filetype="pdf")
-                txt = " ".join([p.get_text() for p in doc])
-            except Exception:
-                txt = ""
-            if len(txt.strip()) < 20:
-                try:
-                    from PyPDF2 import PdfReader
-                    reader = PdfReader(io.BytesIO(pdf_bytes))
-                    txt = " ".join([(p.extract_text() or "") for p in reader.pages])
-                except Exception:
-                    pass
-            if len(txt.strip()) < 20:
-                st.warning("⚠ Ye PDF image/scan wali lag rahi hai, OCR se padh rahe hai...")
-                try:
-                    import fitz
-                    import pytesseract
-                    from PIL import Image
-                    doc = fitz.open(stream=pdf_bytes, filetype="pdf")
-                    ocr_text = ""
-                    for page in doc:
-                        pix = page.get_pixmap(dpi=200)
-                        img = Image.frombytes("RGB", [pix.width, pix.height], pix.samples)
-                        ocr_text += pytesseract.image_to_string(img) + " "
-                    txt = ocr_text
-                except Exception:
-                    txt = ""
-            st.caption(f"CV se mila text: {len(txt)} characters")
-            if len(txt.strip()) < 20:
-                st.error("Is PDF se text nahi nikal paya. Ek baar Word me khol ke dobara PDF bana ke upload karo, ya TXT me upload karo.")
-        if up.name.endswith(".docx"):
-            try:
-                import docx
-                d = docx.Document(io.BytesIO(up.getvalue()))
-                txt = " ".join([p.text for p in d.paragraphs])
-            except Exception:
-                txt = ""
+        file_bytes = up.getvalue()
+        txt = extract_cv_text(file_bytes, up.name.lower())
+        if txt == "___TESSERACT_MISSING___":
+            st.error("⚠ Is PDF me text nahi hai aur Streamlit me OCR install nahi hai. packages.txt add karo aur Reboot daba. Abhi ke liye DOCX / TXT upload kar do.")
+            txt = ""
+        st.caption(f"CV se mila text: {len(txt.strip())} characters")
+        if txt.strip():
+            with st.expander("CV se mila text dekho"):
+                st.write(txt[:3000])
         txt_low = txt.lower()
         all_skills = ["Python", "Java", "SQL", "MySQL", "React", "HTML", "CSS", "Figma", "Excel", "JavaScript", "C++", "C", "SEO", "Communication", "Power BI", "Tableau", "Machine Learning", "Data Analysis", "Django", "Flask", "Streamlit", "Pandas", "PowerPoint", "Word", "Canva", "Photoshop"]
         found = [s for s in all_skills if s.lower() in txt_low]
@@ -602,8 +637,6 @@ elif page == "CV Upload":
             st.success(f"Detected Skills: {', '.join(found)}")
         else:
             st.error("Detected Skills: Koi skill detect nahi hui")
-            if txt:
-                st.write("CV Preview:", txt[:1000])
         req = [s.strip() for s in job_skills.split(",") if s.strip()]
         rows = [{"Required Skill": r, "Status": "Matched ✅" if r.lower() in [f.lower() for f in found] else "Missing ❌"} for r in req]
         st.dataframe(pd.DataFrame(rows), use_container_width=True, hide_index=True)
