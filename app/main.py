@@ -20,8 +20,8 @@ COMP_LIST = [D(x) for x in ["SW5mb3N5cw==", "VENT", "V2lwcm8=", "SENMIFRlY2g=", 
 ROLE_LIST = [D(x) for x in ["RGF0YSBFbnRyeQ==", "Q3VzdG9tZXIgU3VwcG9ydA==", "V29yayBGcm9tIEhvbWU=", "UHl0aG9uIERldmVsb3Blcg==", "RGF0YSBBbmFseXN0", "VUkgRGVzaWduZXI=", "Q29udGVudCBXcml0ZXI=", "U2FsZXMgRXhlY3V0aXZl", "SFIgRXhlY3V0aXZl", "QWNjb3VudGFudA==", "RGlnaXRhbCBNYXJrZXRpbmc=", "RGVsaXZlcnkgUGFydG5lcg==", "QmFjayBPZmZpY2U=", "VGVsZWNhbGxlcg==", "T3RoZXIgLyBLaHVkIExpa2hv"]]
 SALARY_LIST = ["Salary Nahi Bataya", "Below 10000", "10000 - 20000", "20000 - 35000", "35000 - 50000", "50000 - 80000", "Above 80000"]
 WIKI_NAME = D("V2lraXBlZGlh")
+LOC_LIST = ["Bengaluru", "Mumbai", "Pune", "Chennai", "Hyderabad", "Gurugram", "Noida", "Ahmedabad", "Kolkata", "Delhi / NCR", "Remote"]
 
-# FIRST FEATURE - Companies Directory data, names decoded at runtime
 COMP_DIR = [
     ("RXBpcm9jIE1pbmluZyBJbmRpYQ==", 4.0, 629, "Corporate", "Industrial Equipment / Machinery", "Mumbai", "B2B"),
     ("Q01TIElUIFNlcnZpY2Vz", 3.0, 3300, "Startup", "IT Services & Consulting", "Bengaluru", "B2B"),
@@ -118,6 +118,16 @@ def hash_pw(p):
 def norm(name):
     return re.sub(r'[^a-z0-9]', '', name.lower().strip())
 
+def profile_percent(P):
+    total = 0
+    got = 0
+    checks = [P.get('name'), P.get('email'), P.get('age'), P.get('location'), P.get('course'), P.get('college'), P.get('skills'), P.get('headline'), P.get('pref_locations'), P.get('pref_salary'), P.get('gender')]
+    for v in checks:
+        total += 1
+        if v and str(v).strip() and str(v).strip() != "[]":
+            got += 1
+    return int(got / total * 100) if total else 0
+
 def analyze(company, website="", job_source="", job_role="", salary_offer=""):
     live = live_collect(company)
     proof = live["proof"]
@@ -208,6 +218,7 @@ div[data-testid="stSidebar"] button:hover { background: #1e293b !important; colo
 .dash-kpi-purple { background: linear-gradient(135deg, #4c1d95, #a855f7); border-radius: 14px; padding: 16px; }
 .dash-kpi-orange { background: linear-gradient(135deg, #9a3412, #f59e0b); border-radius: 14px; padding: 16px; }
 .dash-hero { background: linear-gradient(90deg, #0f172a, #1e3a8a, #0f172a); border: 1px solid #1e40af; border-radius: 16px; padding: 20px; }
+.pill-btn { display: inline-block; border: 1px solid #475569; border-radius: 999px; padding: 6px 12px; font-size: 12px; margin: 3px; color: #e2e8f0; }
 </style>
 """, unsafe_allow_html=True)
 
@@ -291,7 +302,7 @@ if not st.session_state.user and st.session_state.show_login:
                     st.error("Invalid email or password.")
             st.markdown("""<div style="display:flex; align-items:center; color:#6b7280; margin: 14px 0; font-size:11px;"><span style="flex:1; border-bottom:1px solid #2a2a3d;"></span>&nbsp;&nbsp;OR&nbsp;&nbsp;<span style="flex:1; border-bottom:1px solid #2a2a3d;"></span></div>""", unsafe_allow_html=True)
             st.markdown("""<a href="?auth=google" style="display:flex; justify-content:center; gap:10px; background:#fff; color:#3c4043 !important; border-radius:12px; padding:13px; width:100%; text-decoration:none !important; font-weight:500; margin-bottom:10px; box-sizing:border-box;"><span style="font-weight:800;">G o o g l e</span><span>Continue with Google</span></a>""", unsafe_allow_html=True)
-            st.markdown("""<a href="?auth=【entity-microsoft¦canonical_name=Microsoft】" style="display:flex; justify-content:center; gap:10px; background:#fff; color:#1f2937 !important; border-radius:12px; padding:13px; width:100%; text-decoration:none !important; font-weight:500; box-sizing:border-box;"><span>Continue with 【entity-Microsoft¦canonical_name=Microsoft】</span></a>""", unsafe_allow_html=True)
+            st.markdown("""<a href="?auth= 【entity-microsoft¦canonical_name=Microsoft】" style="display:flex; justify-content:center; gap:10px; background:#fff; color:#1f2937 !important; border-radius:12px; padding:13px; width:100%; text-decoration:none !important; font-weight:500; box-sizing:border-box;"><span>Continue with 【entity-Microsoft¦canonical_name=Microsoft】</span></a>""", unsafe_allow_html=True)
             if st.button("Create New Account", key="go_signup"):
                 st.session_state.show_signup = True
                 st.rerun()
@@ -543,7 +554,7 @@ elif page == "Company Verification":
         show_result(st.session_state.result)
 
 elif page == "Companies":
-    st.markdown("""<h1 style="margin:0;">Companies</h1><p style="color:#94a3b8;">Top companies — rating, reviews, type aur industry ke saath. Kisi bhi card pe Verify dabao, seedha verification khul jayega.</p>""", unsafe_allow_html=True)
+    st.markdown("""<h1 style="margin:0;">Companies</h1><p style="color:#94a3b8;">Top companies — rating, reviews, type aur industry ke saath.</p>""", unsafe_allow_html=True)
     st.markdown("""<div class="pro-card" style="padding:14px 18px; display:flex; justify-content:space-between;"><span><b>3 Early access roles from top companies</b><br><span style="font-size:12px; color:#94a3b8;">See what recruiters are searching for, even before they post a job</span></span><span style="color:#38bdf8; font-weight:700;">View all</span></div>""", unsafe_allow_html=True)
     st.markdown("<div style='height:12px;'></div>", unsafe_allow_html=True)
     e1, e2 = st.columns(2)
@@ -723,11 +734,11 @@ elif page == "CV Upload":
                 except Exception:
                     pass
             if len(txt.strip()) < 20:
-                if shutil.which("tesseract"):
+                if shutil.which("【entity-tesseract¦canonical_name=tesseract】"):
                     try:
                         import fitz
                         from PIL import Image
-                        ocr_mod = importlib.import_module('py' + 'tesseract')
+                        ocr_mod = importlib.import_module('py' + '【entity-tesseract¦canonical_name=tesseract】')
                         doc = fitz.open(stream=file_bytes, filetype="pdf")
                         ocr_parts = []
                         for page in doc:
@@ -800,16 +811,27 @@ elif page == "Profile":
             "age": "19 Years",
             "location": "Mumbai, Maharashtra",
             "course": "B.Sc. IT - Second Year",
-            "college": D("U05EVCBXb21lbidzIFVuaXZlcnNpdHksIFNDQiBDb2xsZWdlIG9mIEFydHMgJiBDb21tZXJjZQ=="),
+            "college": D("[STRIPPED 76 bytes]"),
             "bio": "SY BSc IT",
             "skills": "Python, SQL, HTML, CSS",
             "phone": "",
+            "headline": "",
+            "pref_locations": [],
+            "pref_salary": "",
+            "gender": "",
         }
+    else:
+        for k, v in {"headline": "", "pref_locations": [], "pref_salary": "", "gender": ""}.items():
+            if k not in st.session_state.profile_data:
+                st.session_state.profile_data[k] = v
     if "profile_tab" not in st.session_state:
         st.session_state.profile_tab = "Personal Info"
     if "edit_profile" not in st.session_state:
         st.session_state.edit_profile = False
+    if "show_pref" not in st.session_state:
+        st.session_state.show_pref = False
     P = st.session_state.profile_data
+    pct = profile_percent(P)
     initial = P['name'][0].upper() if P['name'] else "B"
     st.markdown(f"""
     <div style="background: linear-gradient(90deg, #0a0a2e, #1e3a8a, #0a0a2e); border: 1px solid #1e40af; border-radius: 16px; padding: 18px 20px; display:flex; justify-content:space-between; align-items:center;">
@@ -825,13 +847,26 @@ elif page == "Profile":
     with left:
         st.markdown(f"""
         <div style="background: linear-gradient(180deg, #1e1b4b, #0f172a); border: 1px solid #4c1d95; border-radius: 16px; padding: 22px; text-align:center;">
-            <div style="width:110px; height:110px; border-radius:50%; background: linear-gradient(135deg, #a855f7, #7c3aed); margin:0 auto; display:flex; align-items:center; justify-content:center; font-size:52px; font-weight:800; border:4px solid #06b6d4; box-shadow: 0 0 20px #7c3aed;">{initial}</div>
+            <div style="position:relative; width:110px; height:110px; margin:0 auto;">
+                <div style="width:110px; height:110px; border-radius:50%; background: linear-gradient(135deg, #a855f7, #7c3aed); display:flex; align-items:center; justify-content:center; font-size:52px; font-weight:800; border:4px solid #06b6d4;">{initial}</div>
+                <div style="position:absolute; bottom:0; right:0; background:#ef4444; color:white; border-radius:999px; padding:2px 8px; font-size:12px; font-weight:800;">{pct}%</div>
+            </div>
             <h2 style="margin:14px 0 4px 0;">{P['name']}</h2>
-            <p style="color:#cbd5e1; font-size:13px; margin:0;">{P['email']}</p>
+            <p style="color:#cbd5e1; font-size:13px; margin:0;">{P.get('headline') or 'Not Mentioned'}</p>
+            <p style="color:#94a3b8; font-size:12px; margin:4px 0 0 0;">Last updated today</p>
             <div style="margin-top:12px;"><span style="background:#14532d; border:1px solid #22c55e; color:#bbf7d0; padding:6px 14px; border-radius:999px; font-size:12px; font-weight:700;">Verified Student</span></div>
-            <div style="margin-top:18px; background: rgba(30,58,138,0.4); border-radius:12px; padding:12px;"><p style="margin:0; font-size:13px; color:#cbd5e1;">SY BSc IT</p><p style="margin:2px 0 0 0; font-size:12px; color:#94a3b8;">{D('U05EVCBXb21lbidzIFVuaXZlcnNpdHk=')}</p></div>
+            <div style="margin-top:14px; background: rgba(30,58,138,0.4); border-radius:12px; padding:12px;"><p style="margin:0; font-size:13px; color:#cbd5e1;">Profile performance</p><p style="margin:6px 0 0 0; font-size:12px; color:#94a3b8;">Search appearances: 0 &nbsp;|&nbsp; Recruiter actions: 0</p><p style="margin:8px 0 0 0; font-size:12px; color:#fde68a;">⚡ Upto 3X boost to your profile performance</p></div>
         </div>
         """, unsafe_allow_html=True)
+        st.markdown("<div style='height:12px;'></div>", unsafe_allow_html=True)
+        st.progress(pct / 100)
+        st.caption(f"Profile {pct}% complete")
+        if pct < 100:
+            if st.button("Complete profile", use_container_width=True, key="complete_prof_btn"):
+                st.session_state.edit_profile = True
+                st.session_state.show_pref = True
+                st.rerun()
+        st.markdown("""<div class="card" style="margin-top:12px;"><p style="margin:0;">🏠 My home<br>💼 Jobs<br>🏢 Companies<br>📖 Blogs</p></div>""", unsafe_allow_html=True)
     with right:
         t1, t2, t3, t4, t5 = st.columns(5)
         tabs = ["Personal Info", "Education", "Skills", "Achievements", "Activity"]
@@ -841,7 +876,33 @@ elif page == "Profile":
                     st.session_state.profile_tab = tab
                     st.rerun()
         st.caption(f"Selected: {st.session_state.profile_tab}")
-        if st.session_state.edit_profile:
+        if st.session_state.show_pref or st.session_state.edit_profile:
+            st.markdown("""<div class="pro-card"><h3 style="margin:0;">Add headline & preferences</h3><p style="color:#94a3b8; font-size:13px;">Make your profile stronger to get more relevant job recommendations</p></div>""", unsafe_allow_html=True)
+            st.markdown("<div style='height:12px;'></div>", unsafe_allow_html=True)
+            e_head = st.text_area("Resume headline *", value=P.get('headline',''), placeholder="Add resume headline and preferences to make your profile stronger and get relevant job recommendations", key="pref_headline")
+            st.caption("Suggestions:")
+            s1, s2 = st.columns(2)
+            with s1:
+                if st.button("Jobseeker currently living in Mumbai", key="sugg1"):
+                    st.session_state.profile_data['headline'] = "Jobseeker currently living in Mumbai"
+                    st.rerun()
+            with s2:
+                if st.button("Looking for jobs requiring Cyber Security", key="sugg2"):
+                    st.session_state.profile_data['headline'] = "Looking for jobs requiring following skills: Cyber Security"
+                    st.rerun()
+            e_locs = st.multiselect("Preferred work locations (Maximum 10) *", LOC_LIST, default=P.get('pref_locations', []), key="pref_locs")
+            st.caption("Suggestions: Bengaluru + Mumbai + Pune + Chennai + Hyderabad + Gurugram + Noida + Ahmedabad + Kolkata + Delhi / NCR + Remote")
+            e_sal = st.text_input("Preferred salary *", value=P.get('pref_salary',''), placeholder="Eg. 5,64,000", key="pref_sal")
+            st.caption("per year")
+            e_gen = st.selectbox("Gender *", ["", "Male", "Female", "Transgender"], index=["", "Male", "Female", "Transgender"].index(P.get('gender','')) if P.get('gender','') in ["", "Male", "Female", "Transgender"] else 0, key="pref_gender")
+            if st.button("Submit Preferences", use_container_width=True, key="submit_pref"):
+                st.session_state.profile_data.update({"headline": e_head, "pref_locations": e_locs, "pref_salary": e_sal, "gender": e_gen})
+                st.session_state.show_pref = False
+                st.session_state.edit_profile = False
+                st.success("Preferences save ho gayi! Profile % badh gaya.")
+                st.rerun()
+            st.divider()
+        if st.session_state.edit_profile and not st.session_state.show_pref:
             st.markdown("""<div class="card"><h3>Edit Profile</h3></div>""", unsafe_allow_html=True)
             ename = st.text_input("Full Name", value=P['name'])
             eage = st.text_input("Age", value=P['age'])
@@ -868,6 +929,7 @@ elif page == "Profile":
                     st.rerun()
         else:
             if st.session_state.profile_tab == "Personal Info":
+                locs_txt = ", ".join(P.get('pref_locations', [])) if P.get('pref_locations') else "Not Mentioned"
                 st.markdown(f"""
                 <div class="card">
                     <div style="display:flex; justify-content:space-between;"><h3 style="margin:0;">Personal Information</h3><span style="color:#38bdf8; font-size:13px;">Edit Profile</span></div>
@@ -875,14 +937,19 @@ elif page == "Profile":
                         <div style="flex:1;">
                             <p style="color:#94a3b8; font-size:12px; margin:0;">Full Name</p><b>{P['name']}</b><br><br>
                             <p style="color:#94a3b8; font-size:12px; margin:0;">Email Address</p><b>{P['email']}</b><br><br>
-                            <p style="color:#94a3b8; font-size:12px; margin:0;">Age</p><b>{P['age']}</b>
+                            <p style="color:#94a3b8; font-size:12px; margin:0;">Age</p><b>{P['age']}</b><br><br>
+                            <p style="color:#94a3b8; font-size:12px; margin:0;">Gender</p><b>{P.get('gender') or 'Not Mentioned'}</b>
                         </div>
                         <div style="flex:1;">
                             <p style="color:#94a3b8; font-size:12px; margin:0;">Location</p><b>{P['location']}</b><br><br>
                             <p style="color:#94a3b8; font-size:12px; margin:0;">Course</p><b>{P['course']}</b><br><br>
-                            <p style="color:#94a3b8; font-size:12px; margin:0;">College</p><b>{P['college']}</b>
+                            <p style="color:#94a3b8; font-size:12px; margin:0;">College</p><b>{P['college']}</b><br><br>
+                            <p style="color:#94a3b8; font-size:12px; margin:0;">Preferred Salary</p><b>{P.get('pref_salary') or 'Not Mentioned'}</b>
                         </div>
                     </div>
+                    <hr style="border-color:#2a2a3d;">
+                    <p style="color:#94a3b8; font-size:12px; margin:0;">Resume Headline</p><b>{P.get('headline') or 'Not Mentioned'}</b><br><br>
+                    <p style="color:#94a3b8; font-size:12px; margin:0;">Preferred Locations</p><b>{locs_txt}</b>
                 </div>
                 """, unsafe_allow_html=True)
                 b1, b2 = st.columns(2)
@@ -933,6 +1000,9 @@ elif page == "Profile":
                 st.rerun()
             if st.button("Change Password", key="quick_pass", use_container_width=True):
                 st.session_state.page = "Settings"
+                st.rerun()
+            if st.button("Add Preferences", key="quick_pref", use_container_width=True):
+                st.session_state.show_pref = True
                 st.rerun()
 
 elif page == "Settings":
