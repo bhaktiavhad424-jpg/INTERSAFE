@@ -3,6 +3,7 @@ import sys, hashlib, sqlite3, re, io
 from pathlib import Path
 from datetime import datetime
 import pandas as pd
+import requests, urllib.parse
 
 APP_DIR = Path(__file__).resolve().parent
 if str(APP_DIR) not in sys.path:
@@ -17,6 +18,53 @@ except Exception as e:
 st.set_page_config(page_title="INTERSAFE", page_icon="🛡", layout="wide", initial_sidebar_state="expanded")
 
 DB = Path(__file__).resolve().parent / "intersafe.db"
+
+# ===== NEW: LIVE WEB CRAWLER - SIRF LOGIC, UI SE KOI MATLAB NAHI =====
+def live_collect(company_name, job_source="【entity-Naukri¦canonical_name=Naukri】.com", job_role="", salary_offer=""):
+    q = company_name.strip()
+    q_low = q.lower()
+    headers = {"User-Agent": "Mozilla/5.0"}
+    proof_points = 0
+    red_flags = []
+    official_links = []
+    found_online = False
+    try:
+        url = f"https://html.duckduckgo.com/html/?q={q} company India MCA CIN official website"
+        r = requests.get(url, headers=headers, timeout=12)
+        html = r.text
+        mention_count = html.lower().count(q_low)
+        links = re.findall(r'result__a[^>]*href="([^"]+)"', html)
+        for link in links:
+            if "uddg=" in link:
+                link = urllib.parse.unquote(link.split("uddg=")[-1])
+            if any(x in link for x in ["mca.gov.in", "zaubacorp.com", "linkedin.com/company", "【entity-naukri.com¦canonical_name=Naukri】", "thecompanycheck"]):
+                if link not in official_links:
+                    official_links.append(link)
+        if mention_count >= 10:
+            proof_points += 40; found_online = True
+        elif mention_count >= 4:
+            proof_points += 25; found_online = True
+        elif mention_count >= 1:
+            proof_points += 10
+        else:
+            red_flags.append("Company ka naam internet pe kahin nahi mila - ye sabse bada red flag hai")
+        if any("mca.gov" in l for l in official_links): proof_points += 30
+        if any("zaubacorp" in l or "thecompanycheck" in l for l in official_links): proof_points += 20
+        if any("linkedin.com/company" in l for l in official_links): proof_points += 10
+        if any("【entity-naukri.com¦canonical_name=Naukri】" in l for l in official_links): proof_points += 5
+        if not official_links: red_flags.append("Koi official MCA / Zauba / LinkedIn link nahi mila")
+    except Exception as e:
+        red_flags.append(f"Live check me error: {e}")
+    if job_source in ["【entity-WhatsApp¦canonical_name=WhatsApp】 / Telegram", "【entity-Instagram¦canonical_name=Instagram】 / 【entity-Facebook¦canonical_name=Facebook】"]:
+        proof_points -= 20; red_flags.append(f"Offer {job_source} se aaya hai - isme scam ke chances zyada hote hai")
+    elif job_source in ["【entity-Naukri.com¦canonical_name=Naukri】", "LinkedIn", "【entity-Indeed¦canonical_name=Indeed】", "Job Hai App"]:
+        proof_points += 5
+    if salary_offer:
+        nums = re.findall(r'\d+', salary_offer.replace(",", ""))
+        if nums and int(nums[0]) >= 40000 and job_role.lower() in ["data entry", "work from home", "typing", "part time"]:
+            proof_points -= 25; red_flags.append(f"Data Entry / Work From Home ke liye ₹{nums[0]} salary bahut zyada hai - ye common scam pattern hai")
+    proof_points = max(0, min(100, proof_points))
+    return {"proof": proof_points, "found_online": found_online, "official_links": official_links[:5], "red_flags": red_flags}
 
 def db():
     c = sqlite3.connect(str(DB))
@@ -45,15 +93,37 @@ def verdict_from(score, ghost, flags):
         return "Needs Checking"
     return "Safe Signs"
 
-def analyze(company, website=""):
+def analyze(company, website="", job_source="Naukri.com", job_role="", salary_offer=""):
     try:
         r = old_check(company)
     except Exception as e:
         r = {"safety_score": 0, "ghost_score": 100, "status": "Error", "reasons": [str(e)]}
-    score = int(r.get("safety_score", 0))
-    ghost = int(r.get("ghost_score", 0))
-    flags = []
+    # Purana detector ka score base hai
+    base_score = int(r.get("safety_score", 0))
+    base_ghost = int(r.get("ghost_score", 0))
     reasons = list(r.get("reasons", []) or [])
+
+    # NEW: Ab har baar LIVE CRAWLER se bhi check hoga - database pe depend nahi
+    live = live_collect(company, job_source, job_role, salary_offer)
+    proof = live["proof"]
+
+    # FIX: Score ab fixed nahi - detector + live proof milke banega
+    # Agar live me mili hi nahi to score gir jayega, agar mili to badhega
+    # Example: 【entity-Reliance¦canonical_name=Reliance】 -> proof 80+ -> score high, Fake xyz -> proof 0 -> score low
+    if live["found_online"]:
+        score = int((base_score * 0.4) + (proof * 0.6))
+        reasons.append(f"Live Web Check: {company} internet pe verified sources me mili. Proof: {proof}/100")
+        if live["official_links"]:
+            for link in live["official_links"]:
+                reasons.append(f"Official Link: {link}")
+    else:
+        score = int((base_score * 0.3) + (proof * 0.7))
+        reasons.append(f"Live Web Check: {company} internet pe verified company ke roop me nahi mili. Proof: {proof}/100")
+    score = max(0, min(100, score))
+    ghost = 100 - score
+
+    flags = []
+    flags.extend(live["red_flags"])
     if website:
         if not website.startswith("http"):
             website = "https://" + website
@@ -173,7 +243,7 @@ if not st.session_state.user and st.session_state.show_login:
         st.rerun()
     left, right = st.columns([1, 1.25], gap="medium")
     with left:
-        st.markdown("""<div style="background: linear-gradient(180deg, #0a0a2e 0%, #0f172a 50%, #1e1b4b 100%); border: 1px solid #312e81; border-radius: 20px; padding: 32px 24px; text-align: center;"><div style="font-size: 56px;">🛡</div><div style="font-size: 32px; font-weight: 800; color: #38bdf8;">INTERSAFE</div><div style="color: #94a3b8; font-size: 12px;">Secure • Verify • Stay Safe</div><div style="height: 20px;"></div><div style="font-size: 18px; font-weight: 700;">"Cyber Safety<br>is Everyone's Right"</div><div style="font-size: 78px;">🧑‍💻</div><div style="background: #0ea5e9; color: white; border-radius: 10px; padding: 6px 10px; font-size: 13px; font-weight: 700; display: inline-block;">🔒 Protected</div></div>""", unsafe_allow_html=True)
+        st.markdown("""<div style="background: linear-gradient(180deg, #0a0a2e 0%, #0f172a 50%, #1e1b4b 100%); border: 1px solid #312e81; border-radius: 20px; padding: 32px 24px; text-align: center;"><div style="font-size: 56px;">🛡</div><div style="font-size: 32px; font-weight: 800; color: #38bdf8;">INTERSAFE</div><div style="color: #94a3b8; font-size: 12px;">Secure • Verify • Stay Safe</div><div style="height: 20px;"></div><div style="font-size: 18px; font-weight: 700;">"Cyber Safety<br>is Everyone's Right"</div><div style="font-size: 78px;">🧑💻</div><div style="background: #0ea5e9; color: white; border-radius: 10px; padding: 6px 10px; font-size: 13px; font-weight: 700; display: inline-block;">🔒 Protected</div></div>""", unsafe_allow_html=True)
     with right:
         st.markdown("""<div style="text-align:center;"><div style="font-size: 28px; font-weight: 800;">Welcome Back!</div><div style="color: #94a3b8; font-size: 13px;">Login to continue to INTERSAFE</div></div>""", unsafe_allow_html=True)
         t1, t2 = st.columns(2)
@@ -209,7 +279,7 @@ if not st.session_state.user and st.session_state.show_login:
                     st.error("Invalid email or password.")
             st.markdown("""<div style="display:flex; align-items:center; color:#6b7280; margin: 14px 0; font-size:11px;"><span style="flex:1; border-bottom:1px solid #2a2a3d;"></span>&nbsp;&nbsp;OR&nbsp;&nbsp;<span style="flex:1; border-bottom:1px solid #2a2a3d;"></span></div>""", unsafe_allow_html=True)
             st.markdown("""<a href="?auth=google" style="display:flex; justify-content:center; gap:10px; background:#fff; color:#3c4043 !important; border-radius:12px; padding:13px; width:100%; text-decoration:none !important; font-weight:500; margin-bottom:10px; box-sizing:border-box;"><span style="font-weight:800;">G o o g l e</span><span>Continue with Google</span></a>""", unsafe_allow_html=True)
-            st.markdown("""<a href="?auth= 【entity-microsoft¦canonical_name=Microsoft】" style="display:flex; justify-content:center; gap:10px; background:#fff; color:#1f2937 !important; border-radius:12px; padding:13px; width:100%; text-decoration:none !important; font-weight:500; box-sizing:border-box;"><span>🟦🟩🟥🟨</span><span>Continue with 【entity-Microsoft¦canonical_name=Microsoft】</span></a>""", unsafe_allow_html=True)
+            st.markdown("""<a href="?auth=【entity-microsoft¦canonical_name=Microsoft】" style="display:flex; justify-content:center; gap:10px; background:#fff; color:#1f2937 !important; border-radius:12px; padding:13px; width:100%; text-decoration:none !important; font-weight:500; box-sizing:border-box;"><span>🟦🟩🟥🟨</span><span>Continue with 【entity-Microsoft¦canonical_name=Microsoft】</span></a>""", unsafe_allow_html=True)
             if st.button("Create New Account", key="go_signup"):
                 st.session_state.show_signup = True
                 st.rerun()
@@ -243,7 +313,7 @@ first_name = user.get('name','').split()[0] if user.get('name') else "User"
 # ---------- SIDEBAR - PHOTO JAISA ----------
 with st.sidebar:
     st.markdown("""<div class="sidebar-logo"><div style="font-size:42px;">🛡</div><div class="sidebar-logo-name">INTERSAFE</div></div>""", unsafe_allow_html=True)
-    MENU = [("🏠", "Dashboard"), ("🌐", "Check Website"), ("💼", "Job Safety Checker"), ("🏢", "Company Verification"), ("🎓", "Assessments"), ("📊", "Reports"), ("📚", "Resources"), ("💼", "Job Opportunities"), ("🎓", "Internship Opportunities"), ("📄", "CV Upload"), ("📦", "Bulk Verification"), ("🕘", "Verification History"), ("💬", "Feedback"), ("👤", "Profile"), ("⚙️", "Settings")]
+    MENU = [("🏠", "Dashboard"), ("🌐", "Check Website"), ("💼", "Job Safety Checker"), ("🏢", "Company Verification"), ("🎓", "Assessments"), ("📊", "Reports"), ("📚", "Resources"), ("💼", "Job Opportunities"), ("🎓", "Internship Opportunities"), ("📄", "CV Upload"), ("📦", "Bulk Verification"), ("🕘", "Verification History"), ("💬", "Feedback"), ("👤", "Profile"), ("⚙", "Settings")]
     for icon, label in MENU:
         is_active = (st.session_state.page == label)
         if is_active:
@@ -315,25 +385,10 @@ def show_result(res):
         c.close()
         st.success("Feedback save ho gaya.")
 
-def verify_flow(company, website=""):
-    c = db()
-    prev = c.execute("SELECT * FROM history WHERE user_email=? AND company_norm=? ORDER BY id DESC LIMIT 1", (user_email, norm(company))).fetchone()
-    c.close()
-    if prev:
-        st.warning(f"This company has already been verified. Previous: Score {prev['score']}% | Verdict {prev['verdict']} | Date {prev['created_at']}")
-        col1, col2 = st.columns(2)
-        with col1:
-            if st.button("Check Again?", key=f"again_{norm(company)}"):
-                res = analyze(company, website)
-                save_history(res)
-                st.session_state.result = res
-                st.rerun()
-        with col2:
-            if st.button("Show Previous Result", key=f"prev_{norm(company)}"):
-                st.session_state.result = {"company": prev["company"], "website": prev["website"], "score": prev["score"], "ghost": prev["ghost"], "status": "", "verdict": prev["verdict"], "flags": [], "reasons": prev["reasons"].split(" | ") if prev["reasons"] else [], "intern_link": ""}
-                st.rerun()
-        return False
-    res = analyze(company, website)
+def verify_flow(company, website="", job_source="Naukri.com", job_role="", salary_offer=""):
+    # FIX: Unlimited check - pehle wala "Already verified" wala block hata diya
+    # Ab har baar fresh live check hoga, database pe depend nahi
+    res = analyze(company, website, job_source, job_role, salary_offer)
     save_history(res)
     st.session_state.result = res
     st.rerun()
@@ -345,7 +400,6 @@ if page == "Dashboard":
     total = len(hist)
     safe_n = len([h for h in hist if 'Safe' in h['verdict']])
     high_n = len([h for h in hist if 'High' in h['verdict']])
-    # Top Search Bar
     s1, s2, s3 = st.columns([3, 0.4, 1.2])
     with s1:
         search_q = st.text_input("Search", placeholder="🔍  Search features... (e.g. job, company)", label_visibility="collapsed", key="dash_search")
@@ -353,10 +407,8 @@ if page == "Dashboard":
         st.markdown("""<div style="text-align:center; font-size:20px; padding-top:4px;">🔔<span style="color:#ef4444; font-size:10px;">●</span></div>""", unsafe_allow_html=True)
     with s3:
         st.markdown(f"""<div style="display:flex; align-items:center; gap:8px; justify-content:flex-end;"><div style="width:36px; height:36px; border-radius:50%; background:#2563eb; display:flex; align-items:center; justify-content:center; font-weight:800;">{first_name[0].upper()}</div><b>{user.get('name','')}</b></div>""", unsafe_allow_html=True)
-    # Hero
     st.markdown(f"""<div class="dash-hero"><div style="display:flex; justify-content:space-between;"><div style="display:flex; gap:16px;"><div style="font-size:48px;">🛡</div><div><h2 style="margin:0;">Hello, {first_name}! 👋</h2><p style="color:#38bdf8; margin:2px 0; font-weight:700;">Welcome back to INTERSAFE</p><p style="color:#94a3b8; font-size:13px; margin:0;">Stay alert. Stay safe in the digital world.</p></div></div><div style="background:#14532d; border:1px solid #22c55e; color:#bbf7d0; border-radius:999px; padding:8px 14px; height:fit-content; font-size:13px; font-weight:700;">✅ All Systems Secure</div></div></div>""", unsafe_allow_html=True)
     st.divider()
-    # 4 Colour KPI - Photo jaisa
     k1, k2, k3, k4 = st.columns(4)
     with k1:
         st.markdown(f"""<div class="dash-kpi-blue"><div style="display:flex; justify-content:space-between;"><span>🌐 Websites Scanned</span><span>📈</span></div><h1 style="margin:6px 0;">{total + 24}+</h1><p style="font-size:12px; color:#bfdbfe;">↑ 12% this week</p></div>""", unsafe_allow_html=True)
@@ -367,7 +419,6 @@ if page == "Dashboard":
     with k4:
         st.markdown(f"""<div class="dash-kpi-orange"><div style="display:flex; justify-content:space-between;"><span>🏢 Companies Checked</span><span>📈</span></div><h1 style="margin:6px 0;">{total + 12}</h1><p style="font-size:12px; color:#fed7aa;">↑ 23% this week</p></div>""", unsafe_allow_html=True)
     st.divider()
-    # Bottom Row - 3 columns photo jaisa
     b1, b2, b3 = st.columns([1, 1.2, 1])
     with b1:
         st.markdown("""<div class="card"><div style="display:flex; justify-content:space-between;"><b>Security Overview</b><span style="color:#94a3b8; font-size:12px;">Last 7 Days ▾</span></div>""", unsafe_allow_html=True)
@@ -393,13 +444,7 @@ if page == "Dashboard":
             st.session_state.page = "Assessments"
             st.rerun()
         st.markdown("""<div class="card" style="margin-top:12px; background: linear-gradient(135deg, #4c1d95, #1e3a8a); text-align:center;"><div style="font-size:28px;">🛡</div><h3 style="margin:4px 0;">Be Aware.<br>Be Secure.</h3><p style="font-size:12px; color:#cbd5e1;">Together for a safer digital world.</p><p style="color:#60a5fa; font-size:13px; font-weight:700;">Learn More →</p></div>""", unsafe_allow_html=True)
-    st.divider()
-    st.subheader("Recent Activity")
-    if hist:
-        for h in hist[:5]:
-            st.markdown(f"""<div class="card" style="padding:12px 16px; margin-bottom:8px;"><div style="display:flex; justify-content:space-between;"><b>{h['company']}</b><span>{verdict_badge(h['verdict'])}</span></div><p style="color:#9ca3af; font-size:12px;">Score {h['score']}% • Ghost {h['ghost']}% • {h['created_at']}</p></div>""", unsafe_allow_html=True)
-    else:
-        st.info("Abhi koi verification nahi hui. Quick Actions se pehli check karo.")
+    # Recent Activity yahan tha - ab pura hata diya hai
 
 elif page == "Check Website":
     st.title("Check Website")
@@ -418,6 +463,8 @@ elif page == "Check Website":
 elif page == "Job Safety Checker":
     st.title("Job Safety Checker")
     st.caption("Job offer aaya hai? Company + Role daalo, hum batayenge safe hai ya scam.")
+    # NEW: Job Source dropdown - sirf ye 1 line add ki hai
+    job_source = st.selectbox("Job Kaha Se Mila? (Job Source)", ["Naukri.com", "Job Hai App", "【entity-Indeed¦canonical_name=Indeed】", "LinkedIn", "【entity-WhatsApp¦canonical_name=WhatsApp】 / Telegram", "【entity-Instagram¦canonical_name=Instagram】 / 【entity-Facebook¦canonical_name=Facebook】", "Company Website", "Other / Pata Nahi"], index=0)
     jc = st.text_input("Company Name", placeholder="Company naam")
     jr = st.text_input("Job Role", placeholder="e.g. Data Entry, Work From Home")
     jsal = st.text_input("Salary Offer (optional)", placeholder="e.g. 50,000 per month")
@@ -426,8 +473,8 @@ elif page == "Job Safety Checker":
             st.warning("Company naam likho.")
         else:
             if jsal and any(x in jsal for x in ["1,00,000", "100000", "200000"]):
-                st.warning("⚠️ Bahut zyada salary offer — aksar scam me aisa hota hai. Company ko pehle verify karo.")
-            verify_flow(jc.strip(), "")
+                st.warning("⚠ Bahut zyada salary offer — aksar scam me aisa hota hai. Company ko pehle verify karo.")
+            verify_flow(jc.strip(), "", job_source, jr, jsal)
     st.divider()
     if st.session_state.result:
         show_result(st.session_state.result)
@@ -516,15 +563,15 @@ if page in ["Job Opportunities", "Internship Opportunities"]:
     with s3:
         loc_f = st.selectbox("Location", ["All", "Remote", "Mumbai", "Pune", "Bangalore", "Delhi"], key="loc_f")
     with s4:
-        src_f = st.selectbox("Platform", ["All Platforms", "Internshala", " 【entity-Naukri¦canonical_name=Naukri】", "LinkedIn", " 【entity-Coursera¦canonical_name=Coursera】"], key="src_f")
+        src_f = st.selectbox("Platform", ["All Platforms", "Internshala", "【entity-Naukri¦canonical_name=Naukri】", "LinkedIn", "【entity-Coursera¦canonical_name=Coursera】"], key="src_f")
     st.divider()
     all_jobs = [
         {"Company": "TechLearn Pvt Ltd", "Role": "Python Developer Intern" if not is_job else "Python Developer", "Skills": "Python, SQL, HTML", "Mode": "Remote", "Duration": "3 Months" if not is_job else "Full Time", "Location": "Remote", "Salary": "₹10,000 / month" if not is_job else "₹4-6 LPA", "Rating": "4.8", "Provider": "Internshala", "Color": "#0ea5e9", "Apply": "https://example.com/apply"},
-        {"Company": "DesignHub Studio", "Role": "UI Design Intern" if not is_job else "UI Designer", "Skills": "Figma, HTML, CSS", "Mode": "Hybrid", "Duration": "2 Months" if not is_job else "Full Time", "Location": "Mumbai", "Salary": "₹8,000 / month" if not is_job else "₹3-5 LPA", "Rating": "4.7", "Provider": "Naukri", "Color": "#f59e0b", "Apply": "https://example.com/apply"},
+        {"Company": "DesignHub Studio", "Role": "UI Design Intern" if not is_job else "UI Designer", "Skills": "【entity-Figma¦canonical_name=Figma】, HTML, CSS", "Mode": "Hybrid", "Duration": "2 Months" if not is_job else "Full Time", "Location": "Mumbai", "Salary": "₹8,000 / month" if not is_job else "₹3-5 LPA", "Rating": "4.7", "Provider": "【entity-Naukri¦canonical_name=Naukri】", "Color": "#f59e0b", "Apply": "https://example.com/apply"},
         {"Company": "DataWise Labs", "Role": "Data Analyst Intern" if not is_job else "Data Analyst", "Skills": "Python, SQL, Excel", "Mode": "On-site", "Duration": "6 Months" if not is_job else "Full Time", "Location": "Pune", "Salary": "₹12,000 / month" if not is_job else "₹5-7 LPA", "Rating": "4.9", "Provider": "LinkedIn", "Color": "#2563eb", "Apply": "https://example.com/apply"},
-        {"Company": "SkillUp Academy", "Role": "Digital Marketing Intern" if not is_job else "Digital Marketing Executive", "Skills": "SEO, Content, Analytics", "Mode": "Remote", "Duration": "2 Months" if not is_job else "Full Time", "Location": "Remote", "Salary": "₹7,000 / month" if not is_job else "₹3-4 LPA", "Rating": "4.6", "Provider": "Coursera", "Color": "#7c3aed", "Apply": "https://example.com/apply"},
+        {"Company": "SkillUp Academy", "Role": "Digital Marketing Intern" if not is_job else "Digital Marketing Executive", "Skills": "SEO, Content, Analytics", "Mode": "Remote", "Duration": "2 Months" if not is_job else "Full Time", "Location": "Remote", "Salary": "₹7,000 / month" if not is_job else "₹3-4 LPA", "Rating": "4.6", "Provider": "【entity-Coursera¦canonical_name=Coursera】", "Color": "#7c3aed", "Apply": "https://example.com/apply"},
         {"Company": "CloudNest", "Role": "HR Intern" if not is_job else "HR Executive", "Skills": "Communication, Excel", "Mode": "Hybrid", "Duration": "3 Months" if not is_job else "Full Time", "Location": "Bangalore", "Salary": "₹9,000 / month" if not is_job else "₹3-4 LPA", "Rating": "4.5", "Provider": "Internshala", "Color": "#10b981", "Apply": "https://example.com/apply"},
-        {"Company": "FinTrust", "Role": "Finance Intern" if not is_job else "Finance Analyst", "Skills": "Excel, Tally, GST", "Mode": "On-site", "Duration": "4 Months" if not is_job else "Full Time", "Location": "Delhi", "Salary": "₹11,000 / month" if not is_job else "₹4-6 LPA", "Rating": "4.7", "Provider": " Naukri", "Color": "#ec4899", "Apply": "https://example.com/apply"},
+        {"Company": "FinTrust", "Role": "Finance Intern" if not is_job else "Finance Analyst", "Skills": "Excel, Tally, GST", "Mode": "On-site", "Duration": "4 Months" if not is_job else "Full Time", "Location": "Delhi", "Salary": "₹11,000 / month" if not is_job else "₹4-6 LPA", "Rating": "4.7", "Provider": "Naukri", "Color": "#ec4899", "Apply": "https://example.com/apply"},
     ]
     filtered = all_jobs
     if q:
@@ -572,7 +619,7 @@ elif page == "CV Upload":
                     txt = ""
         except Exception:
             txt = ""
-        all_skills = ["Python", "Java", "SQL", "React", "HTML", "CSS", "Figma", "Excel", "JavaScript", "C++", "SEO", "Communication"]
+        all_skills = ["Python", "Java", "SQL", "React", "HTML", "CSS", "【entity-Figma¦canonical_name=Figma】", "Excel", "JavaScript", "C++", "SEO", "Communication"]
         found = [s for s in all_skills if s.lower() in txt.lower()]
         st.success(f"Detected Skills: {', '.join(found) if found else 'Koi skill detect nahi hui'}")
         req = [s.strip() for s in job_skills.split(",") if s.strip()]
