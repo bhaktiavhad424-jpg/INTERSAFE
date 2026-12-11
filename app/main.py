@@ -9,9 +9,6 @@ APP_DIR = Path(__file__).resolve().parent
 if str(APP_DIR) not in sys.path:
     sys.path.insert(0, str(APP_DIR))
 
-# DETECTOR BAND - isi se TypeError aur same 51 score aa raha tha
-# from detector import check_company - HATA DIYA
-
 st.set_page_config(page_title="INTERSAFE", page_icon="🛡", layout="wide", initial_sidebar_state="expanded")
 DB = Path(__file__).resolve().parent / "intersafe.db"
 
@@ -22,7 +19,6 @@ def live_collect(company_name):
     proof = 0
     found = False
     links = []
-    # 1. 【entity-WIKIPEDIA¦canonical_name=Wikipedia】
     try:
         url = f"https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch={urllib.parse.quote(q)}&format=json"
         r = requests.get(url, headers=headers, timeout=10)
@@ -36,7 +32,6 @@ def live_collect(company_name):
                 break
     except Exception:
         pass
-    # 2. OPENCORPORATES - real registered company
     try:
         url = f"https://api.opencorporates.com/companies/search?q={urllib.parse.quote(q)}&per_page=3"
         r = requests.get(url, headers=headers, timeout=10)
@@ -49,7 +44,6 @@ def live_collect(company_name):
                 break
     except Exception:
         pass
-    # 3. WEBSITE CHECK
     try:
         clean = re.sub(r'[^a-z0-9]', '', q_low)
         if clean:
@@ -89,15 +83,10 @@ def norm(name):
     return re.sub(r'[^a-z0-9]', '', name.lower().strip())
 
 def analyze(company, website="", job_source=" 【entity-Naukri.com¦canonical_name=Naukri.com】", job_role="", salary_offer=""):
-    # SIRF LIVE - koi base_score, koi r.get nahi - isliye TypeError kabhi nahi aayega
     live = live_collect(company)
     proof = live["proof"]
-
-    # MADE-UP NAAM = NO SCORE, SIRF NO COMPANY DETECTED
     if not live["found"]:
         return {"company": company, "website": website, "score": 5, "ghost": 95, "status": "Not Found", "verdict": "No Company Detected", "flags": ["No Company Detected - Is naam ki koi company internet pe nahi mili", "No official website found", "No MCA / 【entity-Wikipedia¦canonical_name=Wikipedia】 record found"], "reasons": [f"Live Check: {company} 【entity-Wikipedia¦canonical_name=Wikipedia】 / OpenCorporates / Official Website - kahin nahi mili. Proof: {proof}/100", "Is naam se koi real company exist nahi karti. Agar koi is naam se job de raha hai to 100% FAKE hai."], "intern_link": ""}
-
-    # REAL COMPANY - proof ke hisaab se alag score
     if proof >= 80:
         score = 90
     elif proof >= 60:
@@ -106,7 +95,7 @@ def analyze(company, website="", job_source=" 【entity-Naukri.com¦canonical_na
         score = 65
     else:
         score = 50
-    if job_source in [" 【entity-WhatsApp¦canonical_name=WhatsApp】 / Telegram", " 【entity-Instagram¦canonical_name=Instagram】 / 【entity-Facebook¦canonical_name=Facebook】"]:
+    if job_source in ["【entity-WhatsApp¦canonical_name=WhatsApp】 / Telegram", "【entity-Instagram¦canonical_name=Instagram】 / 【entity-Facebook¦canonical_name=Facebook】"]:
         score = score - 20
     if salary_offer:
         nums = re.findall(r'\d+', salary_offer.replace(",", ""))
@@ -124,7 +113,7 @@ def analyze(company, website="", job_source=" 【entity-Naukri.com¦canonical_na
     for l in live["links"]:
         reasons.append(f"Official Link: {l}")
     flags = []
-    if job_source in [" 【entity-WhatsApp¦canonical_name=WhatsApp】 / Telegram", " 【entity-Instagram¦canonical_name=Instagram】 / 【entity-Facebook¦canonical_name=Facebook】"]:
+    if job_source in ["【entity-WhatsApp¦canonical_name=WhatsApp】 / Telegram", "【entity-Instagram¦canonical_name=Instagram】 / 【entity-Facebook¦canonical_name=Facebook】"]:
         flags.append(f"Offer {job_source} se aaya hai - scam chance zyada")
     if not website:
         flags.append("No official website provided")
@@ -445,7 +434,7 @@ elif page == "Job Safety Checker":
     left, right = st.columns([1.4, 1])
     with left:
         st.markdown("""<div class="card"><p style="font-size:12px; letter-spacing:1px; color:#38bdf8; font-weight:700; margin:0;">STEP 1 — JOB DETAILS</p><h3 style="margin:6px 0 14px 0;">Job Offer Details</h3></div>""", unsafe_allow_html=True)
-        job_source = st.selectbox("Job Kaha Se Mila? *", [" Naukri.com", "Job Hai App", " Indeed", "LinkedIn", " WhatsApp / Telegram", " Instagram / Facebook", "Company Website", "Other / Pata Nahi"], index=0)
+        job_source = st.selectbox("Job Kaha Se Mila? *", [" 【entity-Naukri.com¦canonical_name=Naukri.com】", "Job Hai App", " 【entity-Indeed¦canonical_name=Indeed】", "LinkedIn", " 【entity-WhatsApp¦canonical_name=WhatsApp】 / Telegram", " 【entity-Instagram¦canonical_name=Instagram】 / 【entity-Facebook¦canonical_name=Facebook】", "Company Website", "Other / Pata Nahi"], index=0)
         jc = st.text_input("Company Name *", placeholder="e.g. Infosys, TCS, TechLearn Pvt Ltd")
         jr = st.text_input("Job Role *", placeholder="e.g. Data Entry, Customer Support, Work From Home")
         c1, c2 = st.columns(2)
@@ -564,23 +553,63 @@ elif page == "CV Upload":
     job_skills = st.text_input("Job Required Skills (comma se)", value="Python, SQL, HTML")
     if up:
         txt = ""
-        try:
-            if up.name.endswith(".txt"): txt = up.read().decode(errors="ignore")
-            if up.name.endswith(".pdf"):
+        if up.name.endswith(".txt"):
+            txt = up.getvalue().decode(errors="ignore")
+        if up.name.endswith(".pdf"):
+            pdf_bytes = up.getvalue()
+            try:
                 import fitz
-                doc = fitz.open(stream=up.getvalue(), filetype="pdf")
+                doc = fitz.open(stream=pdf_bytes, filetype="pdf")
                 txt = " ".join([p.get_text() for p in doc])
-            if up.name.endswith(".docx"):
+            except Exception:
+                txt = ""
+            if len(txt.strip()) < 20:
+                try:
+                    from PyPDF2 import PdfReader
+                    reader = PdfReader(io.BytesIO(pdf_bytes))
+                    txt = " ".join([(p.extract_text() or "") for p in reader.pages])
+                except Exception:
+                    pass
+            if len(txt.strip()) < 20:
+                st.warning("⚠ Ye PDF image/scan wali lag rahi hai, OCR se padh rahe hai...")
+                try:
+                    import fitz
+                    import pytesseract
+                    from PIL import Image
+                    doc = fitz.open(stream=pdf_bytes, filetype="pdf")
+                    ocr_text = ""
+                    for page in doc:
+                        pix = page.get_pixmap(dpi=200)
+                        img = Image.frombytes("RGB", [pix.width, pix.height], pix.samples)
+                        ocr_text += pytesseract.image_to_string(img) + " "
+                    txt = ocr_text
+                except Exception:
+                    txt = ""
+            st.caption(f"CV se mila text: {len(txt)} characters")
+            if len(txt.strip()) < 20:
+                st.error("Is PDF se text nahi nikal paya. Ek baar Word me khol ke dobara PDF bana ke upload karo, ya TXT me upload karo.")
+        if up.name.endswith(".docx"):
+            try:
                 import docx
                 d = docx.Document(io.BytesIO(up.getvalue()))
                 txt = " ".join([p.text for p in d.paragraphs])
-        except Exception: txt = ""
-        all_skills = ["Python", "Java", "SQL", "React", "HTML", "CSS", " Figma", "Excel", "JavaScript", "C++", "SEO", "Communication"]
-        found = [s for s in all_skills if s.lower() in txt.lower()]
-        st.success(f"Detected Skills: {', '.join(found) if found else 'Koi skill detect nahi hui'}")
+            except Exception:
+                txt = ""
+        txt_low = txt.lower()
+        all_skills = ["Python", "Java", "SQL", "MySQL", "React", "HTML", "CSS", "Figma", "Excel", "JavaScript", "C++", "C", "SEO", "Communication", "Power BI", "Tableau", "Machine Learning", "Data Analysis", "Django", "Flask", "Streamlit", "Pandas", "PowerPoint", "Word", "Canva", "Photoshop"]
+        found = [s for s in all_skills if s.lower() in txt_low]
+        if found:
+            st.success(f"Detected Skills: {', '.join(found)}")
+        else:
+            st.error("Detected Skills: Koi skill detect nahi hui")
+            if txt:
+                st.write("CV Preview:", txt[:1000])
         req = [s.strip() for s in job_skills.split(",") if s.strip()]
-        rows = [{"Required Skill": r, "Status": "Matched" if r.lower() in [f.lower() for f in found] else "Missing"} for r in req]
+        rows = [{"Required Skill": r, "Status": "Matched ✅" if r.lower() in [f.lower() for f in found] else "Missing ❌"} for r in req]
         st.dataframe(pd.DataFrame(rows), use_container_width=True, hide_index=True)
+        match = int(len([r for r in rows if "Matched" in r["Status"]]) / len(rows) * 100) if rows else 0
+        st.progress(match / 100)
+        st.metric("Skill Match", f"{match}%")
 
 elif page == "Bulk Verification":
     st.title("Bulk Verification")
