@@ -82,7 +82,7 @@ def hash_pw(p):
 def norm(name):
     return re.sub(r'[^a-z0-9]', '', name.lower().strip())
 
-def analyze(company, website="", job_source=" 【entity-Naukri.com¦canonical_name=Naukri.com】", job_role="", salary_offer=""):
+def analyze(company, website="", job_source="【entity-Naukri.com¦canonical_name=Naukri.com】", job_role="", salary_offer=""):
     live = live_collect(company)
     proof = live["proof"]
     if not live["found"]:
@@ -416,17 +416,56 @@ if page == "Dashboard":
         st.markdown("""<div class="card" style="margin-top:12px; background: linear-gradient(135deg, #4c1d95, #1e3a8a); text-align:center;"><div style="font-size:28px;">🛡</div><h3 style="margin:4px 0;">Be Aware.<br>Be Secure.</h3><p style="font-size:12px; color:#cbd5e1;">Together for a safer digital world.</p><p style="color:#60a5fa; font-size:13px; font-weight:700;">Learn More →</p></div>""", unsafe_allow_html=True)
 
 elif page == "Check Website":
-    st.title("Check Website")
-    url = st.text_input("Website URL", placeholder="example.com")
-    if st.button("Scan Website", use_container_width=True):
-        if not url.strip():
-            st.warning("Website link likho.")
-        else:
-            comp = url.replace("https://", "").replace("http://", "").split("/")[0]
-            verify_flow(comp, url.strip())
+    st.markdown("""<div style="display:flex; gap:14px; align-items:flex-start;"><div style="font-size:42px;">🌐</div><div><h1 style="margin:0; font-size:32px;">Check Website</h1><p style="color:#94a3b8; font-size:14px; margin:4px 0 0 0;">Link kholne se pehle check karo — ye website real hai ya fake / scam?</p></div></div>""", unsafe_allow_html=True)
     st.divider()
-    if st.session_state.result:
-        show_result(st.session_state.result)
+    t1, t2, t3 = st.columns(3)
+    with t1:
+        st.markdown("""<div class="card" style="text-align:center; padding:14px;"><div style="font-size:22px;">🛡</div><b>Live Verification</b><p style="font-size:12px; color:#94a3b8; margin:4px 0 0 0;">Real-time company + domain check</p></div>""", unsafe_allow_html=True)
+    with t2:
+        st.markdown("""<div class="card" style="text-align:center; padding:14px;"><div style="font-size:22px;">⚡</div><b>10 Second Result</b><p style="font-size:12px; color:#94a3b8; margin:4px 0 0 0;">Safety Score + Ghost Risk turant</p></div>""", unsafe_allow_html=True)
+    with t3:
+        st.markdown("""<div class="card" style="text-align:center; padding:14px;"><div style="font-size:22px;">🔒</div><b>Safe Browsing</b><p style="font-size:12px; color:#94a3b8; margin:4px 0 0 0;">Paise / OTP dene se pehle verify karo</p></div>""", unsafe_allow_html=True)
+    st.markdown("<div style='height:12px;'></div>", unsafe_allow_html=True)
+    left, right = st.columns([1.5, 1])
+    with left:
+        st.markdown("""<div class="card"><p style="font-size:12px; letter-spacing:1px; color:#38bdf8; font-weight:700; margin:0;">STEP 1 — WEBSITE DETAILS</p><h3 style="margin:6px 0 4px 0;">Website Scan Karo</h3><p style="color:#94a3b8; font-size:13px; margin:0;">Jis link pe doubt hai, wo yaha paste karo.</p></div>""", unsafe_allow_html=True)
+        url = st.text_input("Website URL *", placeholder="example.com  ya  https://example.com", key="web_url_new")
+        st.caption("Example: 【entity-infosys¦canonical_name=Infosys】.com , tcs.com , 【entity-amazon¦canonical_name=Amazon】.in — http / https likhna zaroori nahi hai.")
+        c1, c2 = st.columns(2)
+        with c1:
+            if st.button("🔍  Scan Website  →", use_container_width=True, key="scan_web_pro"):
+                if not url.strip():
+                    st.warning("Pehle Website URL likho.")
+                else:
+                    comp = url.strip().replace("https://", "").replace("http://", "").replace("www.", "").split("/")[0].split(".")[0]
+                    verify_flow(comp, url.strip())
+        with c2:
+            if st.button("↺  Clear", use_container_width=True, key="clear_web"):
+                st.session_state.result = None
+                st.rerun()
+        st.markdown("""<div style="margin-top:14px;"><p style="font-size:13px; color:#94a3b8; margin-bottom:8px;">Quick Try:</p></div>""", unsafe_allow_html=True)
+        q1, q2, q3 = st.columns(3)
+        with q1:
+            if st.button("【entity-Infosys¦canonical_name=Infosys】", use_container_width=True, key="try_infosys"):
+                verify_flow("【entity-Infosys¦canonical_name=Infosys】", "【entity-infosys¦canonical_name=Infosys】.com")
+        with q2:
+            if st.button("TCS", use_container_width=True, key="try_tcs"):
+                verify_flow("TCS", "tcs.com")
+        with q3:
+            if st.button("【entity-Amazon¦canonical_name=Amazon】", use_container_width=True, key="try_amazon"):
+                verify_flow("【entity-Amazon¦canonical_name=Amazon】", "【entity-amazon¦canonical_name=Amazon】.in")
+        st.divider()
+        if st.session_state.result:
+            show_result(st.session_state.result)
+    with right:
+        st.markdown("""<div class="card" style="background: linear-gradient(180deg, #0f172a, #1e3a8a);"><h3 style="margin:0;">Kaise Check Hota Hai?</h3><p style="font-size:13px; color:#cbd5e1; line-height:1.7;"><br>✅ 1. Website ka domain nikalte hai<br>✅ 2. Company ko Wikipedia + OpenCorporates pe verify karte hai<br>✅ 3. Official website live hai ya nahi — check karte hai<br>✅ 4. Safety Score + Ghost Risk nikalte hai<br><br><b>Result milega:</b><br>🟢 Safe Signs &nbsp; 🟡 Needs Checking &nbsp; 🔴 High Risk &nbsp; ❌ No Company</p></div>""", unsafe_allow_html=True)
+        st.markdown("""<div class="card" style="margin-top:12px; border-left:4px solid #ef4444;"><b>⚠ Red Flag:</b><p style="font-size:13px; color:#cbd5e1; margin:6px 0 0 0;">Agar website naya hai, spelling galat hai (jaise amaz0n, infosys-jobs), ya OTP / paise maang raha hai — turant band karo.</p></div>""", unsafe_allow_html=True)
+        st.markdown("""<div class="card" style="margin-top:12px;"><b>🛡 Safe Browsing Tips</b><p style="font-size:13px; color:#cbd5e1; line-height:1.7; margin:6px 0 0 0;">• Link pe click karne se pehle URL dhyan se padho<br>• https + lock icon hona hi kaafi nahi hai<br>• Koi bhi site OTP / bank details na maange<br>• Doubt ho to pehle INTERSAFE pe scan karo</p></div>""", unsafe_allow_html=True)
+        hist_web = get_history()
+        if hist_web:
+            st.markdown("""<div class="card" style="margin-top:12px;"><b>🕘 Recent Scans</b></div>""", unsafe_allow_html=True)
+            for h in hist_web[:3]:
+                st.markdown(f"""<div style="background:#0f172a; border:1px solid #2a2a3d; border-radius:10px; padding:10px 12px; margin-bottom:8px; display:flex; justify-content:space-between;"><span><b>{h['company']}</b><br><span style="font-size:11px; color:#94a3b8;">{h['created_at']}</span></span><span style="font-size:12px;">Safety {h['score']}%</span></div>""", unsafe_allow_html=True)
 
 elif page == "Job Safety Checker":
     st.markdown("""<div style="display:flex; gap:14px; align-items:flex-start;"><div style="font-size:42px;">💼</div><div><h1 style="margin:0; font-size:32px;">Job Safety Checker</h1><p style="color:#94a3b8; font-size:14px; margin:4px 0 0 0;">Job offer real hai ya scam? 10 second me verify karo — paise dene se pehle.</p></div></div>""", unsafe_allow_html=True)
@@ -435,7 +474,7 @@ elif page == "Job Safety Checker":
     with left:
         st.markdown("""<div class="card"><p style="font-size:12px; letter-spacing:1px; color:#38bdf8; font-weight:700; margin:0;">STEP 1 — JOB DETAILS</p><h3 style="margin:6px 0 14px 0;">Job Offer Details</h3></div>""", unsafe_allow_html=True)
         job_source = st.selectbox("Job Kaha Se Mila? *", ["Naukri.com", "Job Hai App", "Indeed", "LinkedIn", "WhatsApp / Telegram", "Instagram / Facebook", "Company Website", "Other / Pata Nahi"], index=0)
-        jc = st.text_input("Company Name *", placeholder="e.g. 【entity-Infosys¦canonical_name=Infosys】, TCS, TechLearn Pvt Ltd")
+        jc = st.text_input("Company Name *", placeholder="e.g. Infosys, TCS, TechLearn Pvt Ltd")
         jr = st.text_input("Job Role *", placeholder="e.g. Data Entry, Customer Support, Work From Home")
         c1, c2 = st.columns(2)
         with c1:
