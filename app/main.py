@@ -8,7 +8,7 @@ if str(APP_DIR) not in sys.path: sys.path.insert(0,str(APP_DIR))
 st.set_page_config(page_title="INTERSAFE",page_icon="🛡",layout="wide")
 DB=Path(__file__).resolve().parent/"intersafe.db"
 COLLEGE="Women's University, SCB College of Arts & Commerce"
-SRC=["Naukri.com","Job Hai App","Indeed","LinkedIn","WhatsApp / Telegram","Instagram / Facebook","Company Website","Other / Pata Nahi"]
+SRC=["Naukri.com","Job Hai App","Indeed","LinkedIn","【entity-WhatsApp¦canonical_name=WhatsApp】 / Telegram","【entity-Instagram¦canonical_name=Instagram】 / 【entity-Facebook¦canonical_name=Facebook】","Company Website","Other / Pata Nahi"]
 COMP=["Infosys","TCS","Wipro","HCLTech","Tech Mahindra","Accenture","Capgemini","IBM","Microsoft","Google","Amazon","Flipkart","Zomato","Swiggy","Paytm","HDFC Bank","ICICI Bank","Reliance","Tata","Adani","Jio","Airtel","Deloitte","Cognizant","TechLearn Pvt Ltd","DesignHub Studio","Other / Khud Likho"]
 ROLE=["Data Entry","Customer Support","Work From Home","Python Developer","Data Analyst","UI Designer","Content Writer","Sales Executive","HR Executive","Accountant","Digital Marketing","Delivery Partner","Back Office","Telecaller","Other / Khud Likho"]
 SAL=["Salary Nahi Bataya","Below 10000","10000 - 20000","20000 - 35000","35000 - 50000","50000 - 80000","Above 80000"]
@@ -26,7 +26,7 @@ def resume_calc(t):
  t=t.lower(); s=0; det=[]; tips=[]
  if "@" in t or "phone" in t or "mumbai" in t: s+=10; det.append(("Contact",10,"Mil gaya"))
  else: det.append(("Contact",0,"Missing")); tips.append("Email/Phone/LinkedIn upar add karo.")
- sk=["python","sql","html","css","java","excel","figma","javascript","communication","cyber"]; f=[x for x in sk if x in t]; sc=min(25,len(f)*5); s+=sc; det.append(("Skills",sc,"Mili: "+", ".join(f) if f else "Koi nahi"))
+ sk=["python","sql","html","css","java","excel","【entity-figma¦canonical_name=Figma】","javascript","communication","cyber"]; f=[x for x in sk if x in t]; sc=min(25,len(f)*5); s+=sc; det.append(("Skills",sc,"Mili: "+", ".join(f) if f else "Koi nahi"))
  if len(f)<4: tips.append("Kam se kam 5-6 skills likho.")
  if "project" in t or "intersafe" in t: s+=25; det.append(("Projects",25,"Mil gaya"))
  else: det.append(("Projects",0,"Nahi likha")); tips.append("INTERSAFE project add karo.")
@@ -61,8 +61,10 @@ def scam_msg_check(msg):
  if not rs: rs.append("Koi bada scam word nahi mila. Phir bhi link pe click se pehle verify karo.")
  return sc,v,col,rs
 COMP_DIR=[("Biron Mining India",4.0,629,"Corporate","Industrial Equipment","Mumbai","B2B"),("CMS IT Services",3.0,3300,"Startup","IT Services","Bengaluru","B2B"),("FirstCry Com",3.5,2600,"Corporate","Retail","Pune","B2C"),("Kahr Technologies",4.0,795,"Corporate","IT Services","Chennai","B2B"),("Tata IQ",3.2,73,"Corporate","Analytics","Mumbai","B2B"),("ParentPay",2.9,122,"Startup","EdTech","Bengaluru","B2C"),("TeamLease Digital",3.2,799,"Corporate","Recruitment","Bengaluru","B2B"),("JAGGAR",4.1,22,"Foreign MNC","Software Product","Mumbai","SaaS"),("Shalby Hospitals",4.1,881,"Corporate","Medical","Ahmedabad","B2C"),("Appdan",4.1,124,"Foreign MNC","IT Services","Pune","B2B"),("Food Hub Software",3.3,100,"Startup","Internet","Mumbai","B2C"),("Swiggy",3.6,6900,"Corporate","Internet","Bengaluru","B2C"),("Infosys",4.3,12500,"Corporate","IT Services","Bengaluru","B2B"),("TCS",4.1,9800,"Corporate","IT Services","Mumbai","B2B"),("Wipro",3.9,7600,"Corporate","IT Services","Bengaluru","B2B"),("Flipkart",4.0,8900,"Corporate","Internet","Bengaluru","B2C")]
-JOB_DATA=[{"Company":"TechLearn Pvt Ltd","Role":"Python Developer","Skills":"Python, SQL, HTML","Mode":"Remote","Location":"Remote","Salary":"4-6 LPA","Band":"35000+","Rating":"4.8","Provider":"Portal A","Color":"#0ea5e9","Exp":"Fresher","Nature":"B2B","Days":2,"Dept":"Engineering"},{"Company":"DesignHub Studio","Role":"UI Designer","Skills":"Figma, HTML, CSS","Mode":"Hybrid","Location":"Mumbai","Salary":"3-5 LPA","Band":"20000-35000","Rating":"4.7","Provider":"Portal B","Color":"#f59e0b","Exp":"0-1 Yr","Nature":"B2C","Days":5,"Dept":"Engineering"},{"Company":"DataWise Labs","Role":"Data Analyst","Skills":"Python, SQL, Excel","Mode":"On-site","Location":"Pune","Salary":"5-7 LPA","Band":"35000+","Rating":"4.9","Provider":"Portal C","Color":"#2563eb","Exp":"1-3 Yr","Nature":"SaaS","Days":1,"Dept":"Finance"},{"Company":"SafeKart Retail","Role":"Cyber Security Analyst","Skills":"Cyber Security, Networking","Mode":"On-site","Location":"Mumbai","Salary":"8-13 LPA","Band":"35000+","Rating":"4.5","Provider":"Portal B","Color":"#7c3aed","Exp":"0-5 Yr","Nature":"B2C","Days":1,"Dept":"Engineering"},{"Company":"EduPlus Learning","Role":"Content Writer","Skills":"Content, SEO, English","Mode":"Remote","Location":"Remote","Salary":"2-3 LPA","Band":"10000-20000","Rating":"4.2","Provider":"Portal A","Color":"#22c55e","Exp":"Fresher","Nature":"B2C","Days":10,"Dept":"Marketing"},{"Company":"PeopleFirst HR","Role":"HR Executive","Skills":"Communication, HR","Mode":"Hybrid","Location":"Bengaluru","Salary":"3-4 LPA","Band":"20000-35000","Rating":"4.0","Provider":"Portal C","Color":"#ec4899","Exp":"0-1 Yr","Nature":"B2B","Days":15,"Dept":"HR"}]
+JOB_DATA=[{"Company":"TechLearn Pvt Ltd","Role":"Python Developer","Skills":"Python, SQL, HTML","Mode":"Remote","Location":"Remote","Salary":"4-6 LPA","Band":"35000+","Rating":"4.8","Provider":"Portal A","Color":"#0ea5e9","Exp":"Fresher","Nature":"B2B","Days":2,"Dept":"Engineering"},{"Company":"DesignHub Studio","Role":"UI Designer","Skills":"【entity-Figma¦canonical_name=Figma】, HTML, CSS","Mode":"Hybrid","Location":"Mumbai","Salary":"3-5 LPA","Band":"20000-35000","Rating":"4.7","Provider":"Portal B","Color":"#f59e0b","Exp":"0-1 Yr","Nature":"B2C","Days":5,"Dept":"Engineering"},{"Company":"DataWise Labs","Role":"Data Analyst","Skills":"Python, SQL, Excel","Mode":"On-site","Location":"Pune","Salary":"5-7 LPA","Band":"35000+","Rating":"4.9","Provider":"Portal C","Color":"#2563eb","Exp":"1-3 Yr","Nature":"SaaS","Days":1,"Dept":"Finance"},{"Company":"SafeKart Retail","Role":"Cyber Security Analyst","Skills":"Cyber Security, Networking","Mode":"On-site","Location":"Mumbai","Salary":"8-13 LPA","Band":"35000+","Rating":"4.5","Provider":"Portal B","Color":"#7c3aed","Exp":"0-5 Yr","Nature":"B2C","Days":1,"Dept":"Engineering"},{"Company":"EduPlus Learning","Role":"Content Writer","Skills":"Content, SEO, English","Mode":"Remote","Location":"Remote","Salary":"2-3 LPA","Band":"10000-20000","Rating":"4.2","Provider":"Portal A","Color":"#22c55e","Exp":"Fresher","Nature":"B2C","Days":10,"Dept":"Marketing"},{"Company":"PeopleFirst HR","Role":"HR Executive","Skills":"Communication, HR","Mode":"Hybrid","Location":"Bengaluru","Salary":"3-4 LPA","Band":"20000-35000","Rating":"4.0","Provider":"Portal C","Color":"#ec4899","Exp":"0-1 Yr","Nature":"B2B","Days":15,"Dept":"HR"}]
 REC=[{"Title":"Security Associate - AI & Cyber","Company":"TSUR Consultancy Services (UK) LTD","Exp":"0-2 Yrs","Salary":"2.5-3.5 Lacs PA","Loc":"Hybrid - Chennai","Desc":"Freshers ke liye AI & Cyber Security Associate. Training + live projects.","Skills":"IT risk - Hacking - Cloud - Communication","Women":True,"Days":"2 Days Ago","Initial":"T","Match":"Recommended","Color":"#e9d5ff"},{"Title":"Cyber Security Specialist","Company":"Bonzer Business Solutions (BBS)","Exp":"0-1 Yrs","Salary":"3-3.5 Lacs PA","Loc":"Mumbai","Desc":"Networks aur systems monitor karke threats identify karo.","Skills":"Information security - Cyber - Security","Women":False,"Days":"2 Days Ago","Initial":"B","Match":"You might like","Color":"#fecaca"},{"Title":"SOC Analyst - Fresher","Company":"SecureNet India Pvt Ltd","Exp":"0-1 Yrs","Salary":"3-4 Lacs PA","Loc":"Mumbai, Pune","Desc":"24x7 SOC me alerts monitor karo. Fresher friendly.","Skills":"SIEM - Networking - Cyber Security - Python","Women":True,"Days":"1 Day Ago","Initial":"S","Match":"You might like","Color":"#bfdbfe"},{"Title":"Python Developer - Fresher","Company":"TechLearn Pvt Ltd","Exp":"0-1 Yrs","Salary":"4-6 Lacs PA","Loc":"Remote","Desc":"Python, SQL, HTML se web apps banao. Live projects.","Skills":"Python - SQL - HTML - CSS","Women":False,"Days":"3 Days Ago","Initial":"T","Match":"You might like","Color":"#bbf7d0"}]
+COURSES=[{"Title":"Python for Beginners","Cat":"Python","Level":"Beginner","Dur":"6 Hours","Lessons":12,"Rating":"4.9","Color":"#2563eb","Desc":"Python zero se sikho - variables, loops, functions aur live project.","Topics":["Python Basics","Loops & Functions","File Handling","Mini Project - INTERSAFE"]},{"Title":"Cyber Security Basics","Cat":"Cyber Security","Level":"Beginner","Dur":"5 Hours","Lessons":10,"Rating":"4.8","Color":"#7c3aed","Desc":"Phishing, OTP scam, fake jobs aur safe browsing - sab practical ke saath.","Topics":["Phishing Kya Hai?","Fake Jobs Pehchano","Safe Browsing","Password Security"]},{"Title":"Data Analyst - Excel + SQL","Cat":"Data Analyst","Level":"Beginner","Dur":"8 Hours","Lessons":15,"Rating":"4.9","Color":"#0ea5e9","Desc":"Excel + SQL se data clean karke report banana sikho.","Topics":["Excel Basics","SQL Queries","Data Cleaning","Final Project"]},{"Title":"UI Design with Figma","Cat":"UI Designer","Level":"Beginner","Dur":"4 Hours","Lessons":8,"Rating":"4.7","Color":"#f59e0b","Desc":"Figma me sundar app screens banana sikho.","Topics":["Design Basics","Figma Tools","Colour & Font","Portfolio Project"]}]
+ROADMAPS={"Cyber Security Analyst":["Week 1-2: Computer + Networking Basics sikho","Week 3-4: Cyber Security Basics + Phishing, OTP scam samjho","Week 5-6: Python Basics + Linux Commands","Week 7-8: INTERSAFE jaisa 1 live project banao","Week 9-10: SOC Analyst jobs pe apply karo","Week 11-12: Interview Practice + Resume Score 90+ karo"],"Python Developer":["Week 1-2: Python Basics - Variables, Loops, Functions","Week 3-4: SQL + HTML + CSS sikho","Week 5-6: Streamlit se 2 live projects banao","Week 7-8: GitHub pe projects daalo + Portfolio banao","Week 9-10: Python Developer jobs pe apply karo","Week 11-12: Interview + Resume 90+ karo"],"Data Analyst":["Week 1-2: Excel Basics - VLOOKUP, Pivot Table","Week 3-4: SQL - SELECT, WHERE, JOIN","Week 5-6: Python + Pandas Basics","Week 7-8: 2 Data Projects - Sales + Student Data","Week 9-10: Data Analyst jobs pe apply karo","Week 11-12: Interview + Portfolio ready karo"],"UI Designer":["Week 1-2: Design Basics - Colour, Font, Layout","Week 3-4: Figma Tools sikho","Week 5-6: 3 App Screens design karo","Week 7-8: Portfolio + Behance pe daalo","Week 9-10: UI Designer jobs pe apply karo","Week 11-12: Interview + Resume ready karo"]}
 def live_collect(q):
  ql=q.strip().lower(); proof=0; found=False; links=[]
  headers={"User-Agent":"Mozilla/5.0"}
@@ -107,7 +109,7 @@ def pct_calc(P):
  checks=[P.get("name"),P.get("email"),P.get("age"),P.get("location"),P.get("course"),P.get("college"),P.get("skills"),P.get("headline"),P.get("pref_locations"),P.get("pref_salary"),P.get("gender")]; got=sum(1 for v in checks if v and str(v).strip() and str(v).strip()!="[]"); return int(got/len(checks)*100)
 def analyze(company,website="",job_source="",job_role="",salary_offer=""):
  live=live_collect(company); proof=live["proof"]
- if not live["found"]: return {"company":company,"website":website,"score":5,"ghost":95,"status":"Not Found","verdict":"No Company Detected","flags":["No Company Detected - Is naam ki koi company internet pe nahi mili","No official website found"],"reasons":["Live Check: "+company+" Wikipedia / OpenCorporates / Official Website - kahin nahi mili. Proof: "+str(proof)+"/100","Is naam se koi real company exist nahi karti. Agar koi is naam se job de raha hai to 100% FAKE hai."],"intern_link":""}
+ if not live["found"]: return {"company":company,"website":website,"score":5,"ghost":95,"status":"Not Found","verdict":"No Company Detected","flags":["No Company Detected - Is naam ki koi company internet pe nahi mili","No official website found"],"reasons":["Live Check: "+company+" 【entity-Wikipedia¦canonical_name=Wikipedia】 / OpenCorporates / Official Website - kahin nahi mili. Proof: "+str(proof)+"/100","Is naam se koi real company exist nahi karti. Agar koi is naam se job de raha hai to 100% FAKE hai."],"intern_link":""}
  score=90 if proof>=80 else 82 if proof>=60 else 65 if proof>=40 else 50
  if job_source in ["WhatsApp / Telegram","Instagram / Facebook"]: score-=20
  if salary_offer:
@@ -117,7 +119,7 @@ def analyze(company,website="",job_source="",job_role="",salary_offer=""):
  if job_source in ["WhatsApp / Telegram","Instagram / Facebook"]: flags.append("Offer "+job_source+" se aaya hai - scam chance zyada")
  if not website: flags.append("No official website provided")
  return {"company":company,"website":website,"score":score,"ghost":ghost,"status":"Found","verdict":verdict,"flags":flags,"reasons":reasons,"intern_link":""}
-for k,v in {"user":None,"page":"Dashboard","result":None,"pending_company":"","profile_skills":"Python, SQL, HTML","show_login":False,"login_mode":"User Login","show_signup":False,"rec_tab":"Recommended","selected_jobs":[],"hidden_jobs":[],"saved_jobs":[],"pref_role":"","pref_loc":"Mumbai","pref_sal":"50,000","sidebar_search":"","assessment_score":None,"cert_name":"","interview_role":"Cyber Security","interview_started":False,"interview_result":None}.items():
+for k,v in {"user":None,"page":"Dashboard","result":None,"pending_company":"","profile_skills":"Python, SQL, HTML","show_login":False,"login_mode":"User Login","show_signup":False,"rec_tab":"Recommended","selected_jobs":[],"hidden_jobs":[],"saved_jobs":[],"pref_role":"","pref_loc":"Mumbai","pref_sal":"50,000","sidebar_search":"","assessment_score":None,"cert_name":"","interview_role":"Cyber Security","interview_started":False,"interview_result":None,"detail_job":None,"open_course":None,"show_roadmap":None,"my_courses":[],"done_topics":[],"roadmap_done":[]}.items():
  if k not in st.session_state: st.session_state[k]=v
 st.markdown("<style>.stApp{background:#050510;color:white}header{visibility:hidden}.block-container{padding-top:.5rem;max-width:1450px}h1,h2,h3,p,label{color:white!important}h1 a,h2 a,h3 a{display:none!important}.kpi{background:#151522;border:1px solid #2a2a3d;border-radius:14px;padding:16px}.kpi p{color:#9ca3af!important;font-size:12px;margin:0!important}.kpi h2{margin:6px 0!important}.card{background:#151522;border:1px solid #2a2a3d;border-radius:14px;padding:18px}.pro-card{background:#10101d;border:1px solid #26263a;border-radius:16px;padding:22px}.pro-label{font-size:12px;font-weight:700;letter-spacing:.6px;color:#94a3b8!important;text-transform:uppercase;margin-bottom:6px}.badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:700}.badge-green{background:#14532d;color:#bbf7d0}.badge-yellow{background:#713f12;color:#fde68a}.badge-red{background:#7f1d1d;color:#fecaca}div[data-testid='stButton']>button{border-radius:10px!important;background:linear-gradient(90deg,#7c3aed,#6366f1)!important;color:white!important;border:1px solid #4f46e5!important;font-weight:700!important}div[data-testid='stSidebar']{background:linear-gradient(180deg,#0b1226 0%,#0a0a1a 100%)!important;border-right:1px solid #1e293b}div[data-testid='stSidebar'] button{background:linear-gradient(90deg,#7c3aed,#6366f1)!important;border:none!important;color:white!important;text-align:center!important;padding:12px 16px!important;font-size:15px!important;font-weight:600!important;border-radius:12px!important;margin-bottom:8px!important}.sidebar-group{font-size:11px;font-weight:800;letter-spacing:1.5px;color:#94a3b8!important;padding:14px 8px 6px 8px;text-transform:uppercase}.rec-card{background:#fff;border:1px solid #e5e7eb;border-radius:16px;padding:20px;color:#111827}.rec-card h3,.rec-card span{color:#111827!important}.rec-card p{color:#4b5563!important}</style>",unsafe_allow_html=True)
 if not st.session_state.user and not st.session_state.show_login:
@@ -197,6 +199,9 @@ with st.sidebar:
  if _show("Resources"): _nav("📚","Resources")
  if _show("Job Opportunities"): _nav("💼","Job Opportunities")
  if _show("Internship Opportunities"): _nav("🎓","Internship Opportunities")
+ if _show("Job Detail"): _nav("📋","Job Detail")
+ if _show("Learning Hub"): _nav("📚","Learning Hub")
+ if _show("Career Roadmap"): _nav("🗺️","Career Roadmap")
  st.markdown("<div class='sidebar-group'>My Account</div>",unsafe_allow_html=True)
  if _show("CV Upload"): _nav("📄","CV Upload")
  if _show("Bulk Verification"): _nav("📦","Bulk Verification")
@@ -260,7 +265,7 @@ if page=="Dashboard":
   if st.button("Take Assessment",use_container_width=True): st.session_state.page="Assessments"; st.rerun()
   st.markdown("<div class='card' style='margin-top:12px;background:linear-gradient(135deg,#4c1d95,#1e3a8a);text-align:center;'><div style='font-size:28px;'>🛡</div><h3>Be Aware.<br>Be Secure.</h3><p style='font-size:12px;color:#cbd5e1;'>Together for a safer digital world.</p></div>",unsafe_allow_html=True)
 elif page=="Check Website":
- st.markdown("<div style='margin-bottom:4px;'><span style='font-size:12px;font-weight:700;color:#38bdf8;'>INTERSAFE - WEBSITE SAFETY</span></div><h1 style='font-size:34px;'>Check Website</h1><p style='color:#94a3b8;'>Link pe click karne se pehle 10 second me check karo.</p>",unsafe_allow_html=True); url=st.text_input("Website URL *",placeholder="example.com ya https://example.com",key="cw_url"); src=st.selectbox("Link Kaha Se Mila?",["WhatsApp / Telegram","Instagram / Facebook","SMS / Email","Google Search","Friend ne bheja","Pata Nahi"],key="cw_src"); pur=st.selectbox("Kis Liye Khola Hai?",["Job / Offer","Shopping / Payment","Login / OTP","News / Info","Download"],key="cw_pur")
+ st.markdown("<div><span style='font-size:12px;font-weight:700;color:#38bdf8;'>INTERSAFE - WEBSITE SAFETY</span></div><h1 style='font-size:34px;'>Check Website</h1><p style='color:#94a3b8;'>Link pe click karne se pehle 10 second me check karo.</p>",unsafe_allow_html=True); url=st.text_input("Website URL *",placeholder="example.com ya https://example.com",key="cw_url"); src=st.selectbox("Link Kaha Se Mila?",["WhatsApp / Telegram","Instagram / Facebook","SMS / Email","Google Search","Friend ne bheja","Pata Nahi"],key="cw_src"); pur=st.selectbox("Kis Liye Khola Hai?",["Job / Offer","Shopping / Payment","Login / OTP","News / Info","Download"],key="cw_pur")
  if st.button("Scan Website",use_container_width=True,key="cw_scan"):
   if not url.strip(): st.warning("Website link likho.")
   else: clean=url.strip().replace("https://","").replace("http://","").split("/")[0]; verify_flow(clean,url.strip())
@@ -461,6 +466,61 @@ elif page=="Verification History":
   for h in hist: st.markdown("<div class='card' style='padding:14px;margin-bottom:10px;'><div style='display:flex;justify-content:space-between;'><div><b>"+h["company"]+"</b><p style='color:#9ca3af;font-size:12px;'>"+(h["website"] or "Website not provided")+" - "+h["created_at"]+"</p></div><div>"+badge(h["verdict"])+"<p>Safety "+str(h["score"])+"% - Ghost "+str(h["ghost"])+"%</p></div></div></div>",unsafe_allow_html=True)
   if st.button("Clear My History"): c=db(); c.execute("DELETE FROM history WHERE user_email=?",(user_email,)); c.commit(); c.close(); st.session_state.result=None; st.rerun()
  else: st.info("No history yet.")
+elif page=="Job Detail":
+ st.markdown("<h1>📋 Job Detail</h1><p style='color:#94a3b8;'>Job ki full detail - pehle verify karo, phir apply karo.</p>",unsafe_allow_html=True)
+ if st.session_state.detail_job is None:
+  st.info("Pehle Job Opportunities page se kisi bhi job pe View Details dabao, phir yaha uski full detail dikhegi.")
+  if st.button("Go to Job Opportunities",use_container_width=True): st.session_state.page="Job Opportunities"; st.rerun()
+ else:
+  j=st.session_state.detail_job
+  st.markdown("<div class='pro-card'><h2 style='margin:0;'>"+j["Role"]+"</h2><p style='color:#94a3b8;font-size:14px;'>"+j["Company"]+" - "+j["Location"]+"</p><p>⭐ "+j["Rating"]+" | "+j["Provider"]+" | "+j["Salary"]+"</p><p><b>Skills:</b> "+j["Skills"]+"</p><p><b>Mode:</b> "+j["Mode"]+" | <b>Experience:</b> "+j["Exp"]+" | <b>Nature:</b> "+j["Nature"]+" | <b>Department:</b> "+j["Dept"]+"</p><hr><h3>Job Description</h3><p style='font-size:14px;line-height:1.8;'>Is role me tumhe "+j["Skills"]+" ka use karke real projects pe kaam karna hoga. Team ke saath daily tasks, learning aur growth ka full chance milega. Fresher friendly hai - mentorship ke saath sikha kar kaam karwayenge.</p><h3>Kya Chahiye?</h3><p style='font-size:14px;line-height:1.8;'>- Skills: "+j["Skills"]+"<br>- Good Communication<br>- Learning Attitude<br>- B.Sc IT / Any Graduate chalega</p></div>",unsafe_allow_html=True); st.markdown("<div style='height:12px;'></div>",unsafe_allow_html=True); b1,b2,b3=st.columns(3)
+  with b1:
+   if st.button("Verify Company",use_container_width=True,key="jd_verify"): st.session_state.pending_company=j["Company"]; st.session_state.page="Company Verification"; st.rerun()
+  with b2:
+   if st.button("Apply Now",use_container_width=True,key="jd_apply"):
+    try: c=db(); c.execute("INSERT INTO applications (user_email,title,company,status,note,created_at) VALUES (?,?,?,?,?,?)",(user_email,j["Role"],j["Company"],"Applied","Applied from Job Detail",datetime.now().strftime("%Y-%m-%d %H:%M"))); c.commit(); c.close(); st.success("Apply ho gaya! Apply Tracker me dekho.")
+    except Exception: st.error("Pehle se applied hai.")
+  with b3:
+   if st.button("Back to Jobs",use_container_width=True,key="jd_back"): st.session_state.page="Job Opportunities"; st.rerun()
+elif page=="Learning Hub":
+ st.markdown("<h1>📚 Learning Hub</h1><p style='color:#94a3b8;'>Free courses - seekho, practice karo, certificate lo.</p>",unsafe_allow_html=True); f_cat=st.selectbox("Category Filter",["All","Python","Cyber Security","Data Analyst","UI Designer"],key="lh_cat"); show_c=[c for c in COURSES if f_cat=="All" or c["Cat"]==f_cat]; st.markdown("<p style='font-weight:700;'>Showing "+str(len(show_c))+" courses - My Courses: "+str(len(st.session_state.my_courses))+"</p>",unsafe_allow_html=True); cols=st.columns(2)
+ for idx,c in enumerate(show_c):
+  with cols[idx%2]:
+   done=len([t for t in c["Topics"] if (c["Title"]+"_"+t) in st.session_state.done_topics]); prog=int(done/len(c["Topics"])*100) if c["Topics"] else 0; st.markdown("<div style='background:#151522;border:1px solid #2a2a3d;border-radius:16px;overflow:hidden;margin-bottom:14px;'><div style='padding:16px;color:white;font-weight:800;background:"+c["Color"]+";'>"+c["Cat"]+" - ⭐ "+c["Rating"]+"</div><div style='padding:16px;'><h3 style='font-size:18px;'>"+c["Title"]+"</h3><p style='color:#94a3b8;font-size:13px;'>"+c["Level"]+" | "+c["Dur"]+" | "+str(c["Lessons"])+" Lessons</p><p style='font-size:13px;'>"+c["Desc"]+"</p><p><b>Progress: "+str(prog)+"%</b></p></div></div>",unsafe_allow_html=True); st.progress(prog/100); b1,b2=st.columns(2)
+   with b1:
+    if st.button("Start Course",key="lh_start_"+c["Title"],use_container_width=True):
+     if c["Title"] not in st.session_state.my_courses: st.session_state.my_courses.append(c["Title"])
+     st.session_state.open_course=c["Title"]; st.rerun()
+   with b2:
+    if st.button("Topics Dekho",key="lh_top_"+c["Title"],use_container_width=True): st.session_state.open_course=c["Title"]; st.rerun()
+ st.divider()
+ if st.session_state.get("open_course"):
+  oc=[c for c in COURSES if c["Title"]==st.session_state.open_course]
+  if oc:
+   c=oc[0]; st.markdown("<div class='pro-card'><h2>"+c["Title"]+"</h2><p style='color:#94a3b8;'>"+c["Desc"]+"</p><h3>Topics - Tick karke complete karo</h3></div>",unsafe_allow_html=True)
+   for t in c["Topics"]:
+    k=c["Title"]+"_"+t; chk=st.checkbox(t,value=(k in st.session_state.done_topics),key="chk_"+k)
+    if chk and k not in st.session_state.done_topics: st.session_state.done_topics.append(k)
+    if not chk and k in st.session_state.done_topics: st.session_state.done_topics.remove(k)
+   done2=len([t for t in c["Topics"] if (c["Title"]+"_"+t) in st.session_state.done_topics]); prog2=int(done2/len(c["Topics"])*100) if c["Topics"] else 0; st.progress(prog2/100); st.caption("Progress: "+str(prog2)+"%")
+   if prog2==100:
+    st.balloons(); st.success("Course Complete! Ab Certificate lo.")
+    if st.button("Download Course Certificate",use_container_width=True,key="lh_cert"):
+     cb=make_cert(user.get("name",""),c["Title"]+" - Completed")
+     if cb: st.image(cb); st.download_button("⬇ Download Certificate",data=cb,file_name="Course_Certificate.png",mime="image/png",use_container_width=True)
+elif page=="Career Roadmap":
+ st.markdown("<h1>🗺️ AI Career Roadmap</h1><p style='color:#94a3b8;'>Dream Job select karo - AI pura 12 week ka rasta bata dega.</p>",unsafe_allow_html=True); dream=st.selectbox("Tumhara Dream Job Kya Hai?",list(ROADMAPS.keys()),key="dream_job")
+ if st.button("Mera Roadmap Banao",use_container_width=True,key="make_road"): st.session_state.show_roadmap=dream; st.rerun()
+ if st.session_state.get("show_roadmap"):
+  steps=ROADMAPS.get(st.session_state.show_roadmap,[]); st.markdown("<div class='pro-card'><h2>"+st.session_state.show_roadmap+" - 12 Week Roadmap</h2><p style='color:#94a3b8;'>Har step complete hone pe tick karo.</p></div>",unsafe_allow_html=True)
+  for i,s in enumerate(steps):
+   k=st.session_state.show_roadmap+"_"+str(i); chk=st.checkbox(s,value=(k in st.session_state.roadmap_done),key="road_"+k)
+   if chk and k not in st.session_state.roadmap_done: st.session_state.roadmap_done.append(k)
+   if not chk and k in st.session_state.roadmap_done: st.session_state.roadmap_done.remove(k)
+  done=len([x for x in st.session_state.roadmap_done if x.startswith(st.session_state.show_roadmap)]); prog=int(done/len(steps)*100) if steps else 0; st.progress(prog/100); st.markdown("<h3>Progress: "+str(prog)+"% - "+str(done)+" / "+str(len(steps))+" steps done</h3>",unsafe_allow_html=True)
+  if prog==100: st.balloons(); st.success("Wow! Roadmap Complete! Ab tum job ke liye fully ready ho. Ab Job Opportunities se apply karo.")
+  if st.button("Reset Roadmap",key="road_reset"): st.session_state.roadmap_done=[x for x in st.session_state.roadmap_done if not x.startswith(st.session_state.show_roadmap)]; st.rerun()
+  st.divider(); st.markdown("<div class='pro-card'><h3>Next Step Kya Hai?</h3><p style='font-size:14px;line-height:1.8;'>1. Learning Hub se course start karo<br>2. Interview Practice me 5 questions try karo<br>3. Resume Score 90+ banao<br>4. Job Opportunities se apply karo</p></div>",unsafe_allow_html=True)
 if page in ["Job Opportunities","Internship Opportunities"]:
  st.markdown("<div style='display:flex;justify-content:space-between;'><h1 style='font-size:28px;'>Recommended jobs for you</h1><div><span style='font-size:14px;color:#94a3b8;'>You can select upto 5 jobs</span></div></div>",unsafe_allow_html=True); top1,top2=st.columns([3,1])
  with top1: st.caption("Selected: "+str(len(st.session_state.selected_jobs))+" / 5 - Saved: "+str(len(st.session_state.saved_jobs))+" - CV Skills: Python, SQL, HTML, CSS")
@@ -541,7 +601,7 @@ if page in ["Job Opportunities","Internship Opportunities"]:
     with b1:
      if st.button("Verify",key="vj_"+str(idx),use_container_width=True): st.session_state.pending_company=j["Company"]; st.session_state.page="Company Verification"; st.rerun()
     with b2:
-     if st.button("View Details",key="vd_"+str(idx),use_container_width=True): st.info(j["Role"]+" at "+j["Company"]+" - "+j["Skills"]+", "+j["Salary"]+", "+j["Location"])
+     if st.button("View Details",key="vd_"+str(idx),use_container_width=True): st.session_state.detail_job=j; st.session_state.page="Job Detail"; st.rerun()
 elif page=="CV Upload":
  st.title("CV Upload & Skill Matching"); st.info("CV upload karne ke baad Job Opportunities me Recommended jobs dikhenge."); up=st.file_uploader("Upload CV (PDF / DOCX / TXT)",type=["pdf","docx","txt"]); job_skills=st.text_input("Job Required Skills (comma se)",value="Python, SQL, HTML"); txt=""
  if up:
@@ -566,7 +626,7 @@ elif page=="CV Upload":
  manual_txt=st.text_area("CV Text Paste Karo (agar upar 0 aaye to yaha paste karo)",placeholder="Apne CV ka pura text yaha paste karo... Python, SQL, HTML...",height=150)
  if manual_txt.strip(): txt=manual_txt; st.success("Manual text mil gaya: " + str(len(txt.strip())) + " characters")
  if txt.strip():
-  txt_low=txt.lower(); all_skills=["Python","Java","SQL","MySQL","React","HTML","CSS","Figma","Excel","JavaScript","C++","C","SEO","Communication","Power BI","Tableau","Machine Learning","Data Analysis","Django","Flask","Streamlit","Pandas","PowerPoint","Word","Canva","Photoshop"]; found=[s for s in all_skills if s.lower() in txt_low]
+  txt_low=txt.lower(); all_skills=["Python","Java","SQL","MySQL","React","HTML","CSS","Figma","Excel","JavaScript","C++","C","SEO","Communication","Power BI","Tableau","Machine Learning","Data Analysis","Django","Flask","Streamlit","Pandas","PowerPoint","Word","【entity-Canva¦canonical_name=Canva】","【entity-Photoshop¦canonical_name=Photoshop】"]; found=[s for s in all_skills if s.lower() in txt_low]
   if found:
    skills_txt=", ".join(found); st.success("Detected Skills: " + skills_txt); st.session_state.profile_skills=skills_txt
   else: st.error("Detected Skills: Koi skill detect nahi hui")
