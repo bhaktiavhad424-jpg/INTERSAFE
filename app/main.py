@@ -49,7 +49,6 @@ COMP_DIR = [
     ("RmxpcGthcnQ=", 4.0, 8900, "Corporate", "Internet", "Bengaluru", "B2C"),
 ]
 
-# 3RD FEATURE - Jobs data with filter fields: exp, nature, date_days, dept, salary_band
 JOB_DATA = [
     {"Company": "TechLearn Pvt Ltd", "Role": "Python Developer", "Skills": "Python, SQL, HTML", "Mode": "Remote", "Duration": "Full Time", "Location": "Remote", "Salary": "4-6 LPA", "SalaryBand": "35000+", "Rating": "4.8", "Provider": "Portal A", "Color": "#0ea5e9", "Exp": "Fresher", "Nature": "B2B", "DateDays": 2, "Dept": "Engineering - Software & QA"},
     {"Company": "DesignHub Studio", "Role": "UI Designer", "Skills": "Figma, HTML, CSS", "Mode": "Hybrid", "Duration": "Full Time", "Location": "Mumbai", "Salary": "3-5 LPA", "SalaryBand": "20000-35000", "Rating": "4.7", "Provider": "Portal B", "Color": "#f59e0b", "Exp": "0-1 Yr", "Nature": "B2C", "DateDays": 5, "Dept": "Engineering - Software & QA"},
@@ -478,14 +477,37 @@ if page == "Dashboard":
         st.markdown("""<div class="card" style="margin-top:12px; background: linear-gradient(135deg, #4c1d95, #1e3a8a); text-align:center;"><div style="font-size:28px;">🛡</div><h3 style="margin:4px 0;">Be Aware.<br>Be Secure.</h3><p style="font-size:12px; color:#cbd5e1;">Together for a safer digital world.</p><p style="color:#60a5fa; font-size:13px; font-weight:700;">Learn More</p></div>""", unsafe_allow_html=True)
 
 elif page == "Check Website":
-    st.title("Check Website")
-    url = st.text_input("Website URL", placeholder="example.com")
-    if st.button("Scan Website", use_container_width=True):
-        if not url.strip():
-            st.warning("Website link likho.")
-        else:
-            comp = url.replace("https://", "").replace("http://", "").split("/")[0]
-            verify_flow(comp, url.strip())
+    st.markdown("""<div style="margin-bottom:4px;"><span style="font-size:12px; font-weight:700; letter-spacing:1px; color:#38bdf8;">INTERSAFE &nbsp;•&nbsp; WEBSITE SAFETY</span></div><h1 style="margin:0; font-size:34px; font-weight:800;">Check Website</h1><p style="color:#94a3b8; font-size:14px; margin:8px 0 0 0;">Link pe click karne se pehle 10 second me check karo — ye website real hai ya fake?</p>""", unsafe_allow_html=True)
+    st.markdown("<div style='height:14px;'></div>", unsafe_allow_html=True)
+    m1, m2, m3, m4 = st.columns(4)
+    with m1: st.markdown("""<div class="pro-card" style="text-align:center; padding:16px;"><b>Live Check</b><p style="font-size:12px; color:#94a3b8; margin:4px 0 0 0;">Website + Company verify</p></div>""", unsafe_allow_html=True)
+    with m2: st.markdown("""<div class="pro-card" style="text-align:center; padding:16px;"><b>Safety Score</b><p style="font-size:12px; color:#94a3b8; margin:4px 0 0 0;">0 - 100 clear score</p></div>""", unsafe_allow_html=True)
+    with m3: st.markdown("""<div class="pro-card" style="text-align:center; padding:16px;"><b>Fake Pattern</b><p style="font-size:12px; color:#94a3b8; margin:4px 0 0 0;">Copy / phishing check</p></div>""", unsafe_allow_html=True)
+    with m4: st.markdown("""<div class="pro-card" style="text-align:center; padding:16px;"><b>Instant Result</b><p style="font-size:12px; color:#94a3b8; margin:4px 0 0 0;">Safe / Check / High Risk</p></div>""", unsafe_allow_html=True)
+    st.markdown("<div style='height:16px;'></div>", unsafe_allow_html=True)
+    left, right = st.columns([1.55, 1])
+    with left:
+        st.markdown("""<div class="pro-card"><p class="pro-label">Step 1 — Website Details</p><h3 style="margin:0 0 4px 0; font-size:20px;">Website Link Check Karo</h3><p style="color:#94a3b8; font-size:13px; margin:0;">Jo link tumhe mila hai, wahi pura paste karo — spelling bhi same honi chahiye.</p></div>""", unsafe_allow_html=True)
+        st.markdown("<div style='height:14px;'></div>", unsafe_allow_html=True)
+        url = st.text_input("Website URL *", placeholder="example.com  ya  https://example.com", key="cw_url_pro")
+        st.caption("Example: google.com, amazon.in, ya koi bhi suspicious link")
+        c1, c2 = st.columns(2)
+        with c1:
+            src = st.selectbox("Link Kaha Se Mila?", ["WhatsApp / Telegram", "Instagram / Facebook", "SMS / Email", "Google Search", "Friend ne bheja", "Pata Nahi"], key="cw_src_pro")
+        with c2:
+            purpose = st.selectbox("Kis Liye Khola Hai?", ["Job / Offer", "Shopping / Payment", "Login / OTP", "News / Info", "Download"], key="cw_purpose_pro")
+        st.markdown("<div style='height:10px;'></div>", unsafe_allow_html=True)
+        if st.button("Scan Website", use_container_width=True, key="cw_scan_pro"):
+            if not url.strip():
+                st.warning("Website link likho.")
+            else:
+                clean_url = url.strip().replace("https://", "").replace("http://", "").split("/")[0]
+                verify_flow(clean_url, url.strip())
+        st.caption("Note: Koi bhi real website tumse OTP / password link pe nahi maangti.")
+    with right:
+        st.markdown("""<div class="pro-card"><h3 style="margin:0; font-size:18px;">How Scanning Works</h3><p style="font-size:13px; color:#cbd5e1; line-height:1.9; margin:12px 0 0 0;">1. Website ko live internet pe verify karte hai<br>2. Company ka official record check karte hai<br>3. Fake / copy website ka pattern dekhte hai<br>4. Safety Score + Verdict dete hai</p><div style="border-top:1px solid #26263a; margin-top:16px; padding-top:14px;"><p style="font-size:12px; color:#94a3b8; margin:0 0 8px 0;">RESULT MEANING</p><p style="font-size:13px; margin:0;">Safe Signs &nbsp; Needs Checking &nbsp; High Risk</p></div></div>""", unsafe_allow_html=True)
+        st.markdown("""<div class="pro-card" style="margin-top:14px; border-left:3px solid #ef4444;"><p style="font-size:12px; font-weight:700; color:#fca5a5; margin:0;">IMPORTANT WARNING</p><p style="font-size:13px; color:#cbd5e1; margin:8px 0 0 0;">Agar website OTP, bank details ya paise maange — turant band karo. Ye phishing ho sakta hai.</p></div>""", unsafe_allow_html=True)
+        st.markdown("""<div class="pro-card" style="margin-top:14px;"><p style="font-size:12px; font-weight:700; color:#94a3b8; margin:0;">BEFORE YOU CLICK</p><p style="font-size:13px; color:#cbd5e1; line-height:1.8; margin:8px 0 0 0;">• Spelling check karo — go0gle, amaz0n jaisa to nahi?<br>• https hai ya http?<br>• Link bahut lamba / ajeeb to nahi?<br>• Offer bahut zyada to nahi lag raha?</p></div>""", unsafe_allow_html=True)
     st.divider()
     if st.session_state.result:
         show_result(st.session_state.result)
