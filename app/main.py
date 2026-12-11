@@ -49,6 +49,18 @@ COMP_DIR = [
     ("RmxpcGthcnQ=", 4.0, 8900, "Corporate", "Internet", "Bengaluru", "B2C"),
 ]
 
+# 3RD FEATURE - Jobs data with filter fields: exp, nature, date_days, dept, salary_band
+JOB_DATA = [
+    {"Company": "TechLearn Pvt Ltd", "Role": "Python Developer", "Skills": "Python, SQL, HTML", "Mode": "Remote", "Duration": "Full Time", "Location": "Remote", "Salary": "4-6 LPA", "SalaryBand": "35000+", "Rating": "4.8", "Provider": "Portal A", "Color": "#0ea5e9", "Exp": "Fresher", "Nature": "B2B", "DateDays": 2, "Dept": "Engineering - Software & QA"},
+    {"Company": "DesignHub Studio", "Role": "UI Designer", "Skills": "Figma, HTML, CSS", "Mode": "Hybrid", "Duration": "Full Time", "Location": "Mumbai", "Salary": "3-5 LPA", "SalaryBand": "20000-35000", "Rating": "4.7", "Provider": "Portal B", "Color": "#f59e0b", "Exp": "0-1 Yr", "Nature": "B2C", "DateDays": 5, "Dept": "Engineering - Software & QA"},
+    {"Company": "DataWise Labs", "Role": "Data Analyst", "Skills": "Python, SQL, Excel", "Mode": "On-site", "Duration": "Full Time", "Location": "Pune", "Salary": "5-7 LPA", "SalaryBand": "35000+", "Rating": "4.9", "Provider": "Portal C", "Color": "#2563eb", "Exp": "1-3 Yr", "Nature": "SaaS", "DateDays": 1, "Dept": "Finance & Accounting"},
+    {"Company": "SafeKart Retail", "Role": "Cyber Security Analyst", "Skills": "Cyber Security, Networking", "Mode": "On-site", "Duration": "Full Time", "Location": "Mumbai", "Salary": "8-13 LPA", "SalaryBand": "35000+", "Rating": "4.5", "Provider": "Portal B", "Color": "#7c3aed", "Exp": "0-5 Yr", "Nature": "B2C", "DateDays": 1, "Dept": "Engineering - Software & QA"},
+    {"Company": "EduPlus Learning", "Role": "Content Writer", "Skills": "Content, SEO, English", "Mode": "Remote", "Duration": "Full Time", "Location": "Remote", "Salary": "2-3 LPA", "SalaryBand": "10000-20000", "Rating": "4.2", "Provider": "Portal A", "Color": "#22c55e", "Exp": "Fresher", "Nature": "B2C", "DateDays": 10, "Dept": "Marketing"},
+    {"Company": "PeopleFirst HR", "Role": "HR Executive", "Skills": "Communication, HR", "Mode": "Hybrid", "Duration": "Full Time", "Location": "Bengaluru", "Salary": "3-4 LPA", "SalaryBand": "20000-35000", "Rating": "4.0", "Provider": "Portal C", "Color": "#ec4899", "Exp": "0-1 Yr", "Nature": "B2B", "DateDays": 15, "Dept": "HR"},
+    {"Company": "SellSmart Pvt Ltd", "Role": "Sales Executive", "Skills": "Sales, Communication", "Mode": "On-site", "Duration": "Full Time", "Location": "Delhi", "Salary": "2-4 LPA", "SalaryBand": "10000-20000", "Rating": "3.9", "Provider": "Portal B", "Color": "#f97316", "Exp": "Fresher", "Nature": "B2B", "DateDays": 3, "Dept": "Sales & Business Development"},
+    {"Company": "FinCare Accounts", "Role": "Accountant", "Skills": "Tally, Excel, Accounts", "Mode": "On-site", "Duration": "Full Time", "Location": "Ahmedabad", "Salary": "2-3 LPA", "SalaryBand": "10000-20000", "Rating": "4.1", "Provider": "Portal A", "Color": "#14b8a6", "Exp": "1-3 Yr", "Nature": "B2B", "DateDays": 20, "Dept": "Finance & Accounting"},
+]
+
 def live_collect(company_name):
     q = company_name.strip()
     q_low = q.lower()
@@ -663,31 +675,73 @@ elif page == "Verification History":
 if page in ["Job Opportunities", "Internship Opportunities"]:
     is_job = "Job" in page
     st.title(page)
-    s1, s2, s3, s4 = st.columns([2, 1, 1, 1])
-    with s1: q = st.text_input("Search", placeholder="Role, skill ya company", key="job_search")
-    with s2: mode_f = st.selectbox("Work Mode", ["All", "Remote", "Hybrid", "On-site"], key="mode_f")
-    with s3: loc_f = st.selectbox("Location", ["All", "Remote", "Mumbai", "Pune", "Bangalore", "Delhi"], key="loc_f")
-    with s4: src_f = st.selectbox("Platform", ["All Platforms", D("SW50ZXJuc2hhbGE="), D("TmF1a3Jp"), D("TGlua2VkSW4="), D("Q291cnNlcmE=")], key="src_f")
-    st.divider()
-    all_jobs = [
-        {"Company": "TechLearn Pvt Ltd", "Role": "Python Developer Intern" if not is_job else "Python Developer", "Skills": "Python, SQL, HTML", "Mode": "Remote", "Duration": "3 Months" if not is_job else "Full Time", "Location": "Remote", "Salary": "₹10,000 / month" if not is_job else "₹4-6 LPA", "Rating": "4.8", "Provider": D("SW50ZXJuc2hhbGE="), "Color": "#0ea5e9", "Apply": "https://example.com/apply"},
-        {"Company": "DesignHub Studio", "Role": "UI Design Intern" if not is_job else "UI Designer", "Skills": "Figma, HTML, CSS", "Mode": "Hybrid", "Duration": "2 Months" if not is_job else "Full Time", "Location": "Mumbai", "Salary": "₹8,000 / month" if not is_job else "₹3-5 LPA", "Rating": "4.7", "Provider": D("TmF1a3Jp"), "Color": "#f59e0b", "Apply": "https://example.com/apply"},
-        {"Company": "DataWise Labs", "Role": "Data Analyst Intern" if not is_job else "Data Analyst", "Skills": "Python, SQL, Excel", "Mode": "On-site", "Duration": "6 Months" if not is_job else "Full Time", "Location": "Pune", "Salary": "₹12,000 / month" if not is_job else "₹5-7 LPA", "Rating": "4.9", "Provider": D("TGlua2VkSW4="), "Color": "#2563eb", "Apply": "https://example.com/apply"},
-    ]
-    filtered = all_jobs
-    if q: filtered = [j for j in filtered if q.lower() in (j["Role"] + j["Company"] + j["Skills"]).lower()]
-    if mode_f != "All": filtered = [j for j in filtered if j["Mode"] == mode_f]
-    if loc_f != "All": filtered = [j for j in filtered if j["Location"] == loc_f]
-    if src_f != "All Platforms": filtered = [j for j in filtered if j["Provider"] == src_f]
-    st.caption(f"{len(filtered)} opportunities found")
-    cols = st.columns(3)
-    for idx, j in enumerate(filtered):
-        with cols[idx % 3]:
-            st.markdown(f"""<div class="course-card"><div class="course-top" style="background:{j['Color']};">{j['Provider']} • ⭐ {j['Rating']}</div><div class="course-body"><h3 style="margin:0; font-size:17px;">{j['Role']}</h3><p style="color:#9ca3af; font-size:13px;">{j['Company']}</p><p style="font-size:13px;">Skills: {j['Skills']}</p><p><b>{j['Salary']}</b> • {j['Duration']}</p></div></div>""", unsafe_allow_html=True)
-            if st.button("Verify", key=f"vj_{j['Company']}_{j['Role']}"):
-                st.session_state.pending_company = j['Company']
-                st.session_state.page = "Company Verification"
-                st.rerun()
+    st.caption("Left se filter lagao — Experience, Nature, Posting Date, Department, Salary sab kaam karega.")
+    left, right = st.columns([1, 2.2])
+    with left:
+        st.markdown("""<div class="pro-card"><h3 style="margin:0;">All Filters</h3><p style="font-size:12px; color:#94a3b8;">Filter lagate hi right side ki list badal jayegi.</p></div>""", unsafe_allow_html=True)
+        jf_search = st.text_input("Search", placeholder="Role, skill ya company", key="jf_search")
+        jf_mode = st.multiselect("Work Mode", ["Remote", "Hybrid", "On-site"], key="jf_mode")
+        jf_loc = st.multiselect("Location", ["Remote", "Mumbai", "Pune", "Bengaluru", "Delhi", "Ahmedabad"], key="jf_loc")
+        jf_exp = st.multiselect("Experience", ["Fresher", "0-1 Yr", "0-5 Yr", "1-3 Yr", "3+ Yr"], key="jf_exp")
+        jf_nat = st.multiselect("Nature of Business", ["B2B", "B2C", "SaaS"], key="jf_nat")
+        jf_dept = st.multiselect("Department", ["Engineering - Software & QA", "Sales & Business Development", "Finance & Accounting", "HR", "Marketing"], key="jf_dept")
+        jf_sal = st.multiselect("Salary", ["10000-20000", "20000-35000", "35000+"], key="jf_sal")
+        jf_date = st.selectbox("Job Posting Date", ["All", "Today", "<7 Days", "<15 Days", "<30 Days"], key="jf_date")
+        jf_prov = st.multiselect("Platform", ["Portal A", "Portal B", "Portal C"], key="jf_prov")
+        if st.button("Clear All Filters", key="jf_clear"):
+            for k in ["jf_search", "jf_mode", "jf_loc", "jf_exp", "jf_nat", "jf_dept", "jf_sal", "jf_prov"]:
+                st.session_state[k] = [] if k != "jf_search" else ""
+            st.session_state.jf_date = "All"
+            st.rerun()
+    with right:
+        filtered = list(JOB_DATA)
+        if not is_job:
+            for j in filtered:
+                j2 = dict(j)
+                j2["Role"] = j["Role"] + " Intern"
+                j2["Duration"] = "3 Months"
+                j2["Salary"] = "10000 / month"
+        if jf_search:
+            filtered = [j for j in filtered if jf_search.lower() in (j["Role"] + j["Company"] + j["Skills"]).lower()]
+        if jf_mode:
+            filtered = [j for j in filtered if j["Mode"] in jf_mode]
+        if jf_loc:
+            filtered = [j for j in filtered if j["Location"] in jf_loc]
+        if jf_exp:
+            filtered = [j for j in filtered if j["Exp"] in jf_exp]
+        if jf_nat:
+            filtered = [j for j in filtered if j["Nature"] in jf_nat]
+        if jf_dept:
+            filtered = [j for j in filtered if j["Dept"] in jf_dept]
+        if jf_sal:
+            filtered = [j for j in filtered if j["SalaryBand"] in jf_sal]
+        if jf_prov:
+            filtered = [j for j in filtered if j["Provider"] in jf_prov]
+        if jf_date == "Today":
+            filtered = [j for j in filtered if j["DateDays"] <= 1]
+        elif jf_date == "<7 Days":
+            filtered = [j for j in filtered if j["DateDays"] < 7]
+        elif jf_date == "<15 Days":
+            filtered = [j for j in filtered if j["DateDays"] < 15]
+        elif jf_date == "<30 Days":
+            filtered = [j for j in filtered if j["DateDays"] < 30]
+        st.markdown(f"""<p style="font-weight:700;">Showing {len(filtered)} opportunities</p>""", unsafe_allow_html=True)
+        if not filtered:
+            st.info("Is filter me koi job nahi mili. Filter clear karke dobara try karo.")
+        cols = st.columns(2)
+        for idx, j in enumerate(filtered):
+            with cols[idx % 2]:
+                days_txt = "Today" if j["DateDays"] <= 1 else f"{j['DateDays']}d ago"
+                st.markdown(f"""<div class="course-card" style="margin-bottom:14px;"><div class="course-top" style="background:{j['Color']};">{j['Provider']} • ⭐ {j['Rating']} • {days_txt}</div><div class="course-body"><h3 style="margin:0; font-size:17px;">{j['Role']}</h3><p style="color:#9ca3af; font-size:13px;">{j['Company']}</p><p style="font-size:13px;">Skills: {j['Skills']}</p><p style="font-size:12px; color:#94a3b8;">{j['Exp']} • {j['Nature']} • {j['Dept']} • {j['Mode']} • {j['Location']}</p><p><b>{j['Salary']}</b> • {j['Duration']}</p></div></div>""", unsafe_allow_html=True)
+                b1, b2 = st.columns(2)
+                with b1:
+                    if st.button("Verify", key=f"vj_{j['Company']}_{j['Role']}_{idx}", use_container_width=True):
+                        st.session_state.pending_company = j['Company']
+                        st.session_state.page = "Company Verification"
+                        st.rerun()
+                with b2:
+                    if st.button("View Details", key=f"vd_{j['Company']}_{j['Role']}_{idx}", use_container_width=True):
+                        st.info(f"{j['Role']} at {j['Company']} — {j['Skills']}, {j['Salary']}, {j['Location']}")
 
 elif page == "CV Upload":
     st.title("CV Upload & Skill Matching")
