@@ -119,6 +119,40 @@ def live_collect(company_name):
     proof = max(0, min(100, proof))
     return {"proof": proof, "found": found, "links": links}
 
+# ===== FEATURE 7 - CERTIFICATE GENERATOR =====
+def make_certificate(name, score_text):
+    try:
+        from PIL import Image, ImageDraw, ImageFont
+    except Exception:
+        return None
+    W, H = 1200, 750
+    img = Image.new("RGB", (W, H), (10, 10, 30))
+    d = ImageDraw.Draw(img)
+    d.rectangle([20, 20, W-20, H-20], outline=(124, 58, 237), width=6)
+    d.rectangle([35, 35, W-35, H-35], outline=(59, 130, 246), width=2)
+    def font(sz, bold=False):
+        try:
+            return ImageFont.truetype("arial.ttf", sz)
+        except Exception:
+            return ImageFont.load_default()
+    d.text((W//2, 90), "INTERSAFE", font=font(60), fill=(96, 165, 250), anchor="ma")
+    d.text((W//2, 155), "CERTIFICATE OF ACHIEVEMENT", font=font(36), fill=(255,255,255), anchor="ma")
+    d.text((W//2, 210), "Safety Champion", font=font(52), fill=(250, 204, 21), anchor="ma")
+    d.text((W//2, 300), "This certificate is proudly presented to", font=font(28), fill=(203, 213, 225), anchor="ma")
+    d.text((W//2, 360), name.upper(), font=font(58), fill=(255,255,255), anchor="ma")
+    d.line([(250, 420), (W-250, 420)], fill=(124, 58, 237), width=3)
+    d.text((W//2, 460), f"For scoring {score_text} in Cyber Safety Assessment", font=font(28), fill=(203, 213, 225), anchor="ma")
+    d.text((W//2, 500), "Fake Jobs, Fake Companies & Website Scams se bachne ki", font=font(26), fill=(203, 213, 225), anchor="ma")
+    d.text((W//2, 530), "complete knowledge ke liye.", font=font(26), fill=(203, 213, 225), anchor="ma")
+    date_str = datetime.now().strftime("%d %B %Y")
+    d.text((150, 640), f"Date: {date_str}", font=font(24), fill=(255,255,255), anchor="la")
+    d.text((W-150, 640), "INTERSAFE  •  Verified", font=font(24), fill=(96, 165, 250), anchor="ra")
+    d.text((W//2, 690), "Be Aware. Be Secure. Be INTERSAFE.", font=font(22), fill=(148, 163, 184), anchor="ma")
+    buf = io.BytesIO()
+    img.save(buf, format="PNG")
+    buf.seek(0)
+    return buf.getvalue()
+
 def db():
     c = sqlite3.connect(str(DB))
     c.row_factory = sqlite3.Row
@@ -130,6 +164,7 @@ def init_db():
     c.execute("CREATE TABLE IF NOT EXISTS history (id INTEGER PRIMARY KEY, user_email TEXT, company TEXT, company_norm TEXT, website TEXT, score INTEGER, ghost INTEGER, verdict TEXT, reasons TEXT, created_at TEXT)")
     c.execute("CREATE TABLE IF NOT EXISTS feedback (id INTEGER PRIMARY KEY, user_email TEXT, company TEXT, type TEXT, message TEXT, created_at TEXT)")
     c.execute("CREATE TABLE IF NOT EXISTS saved (id INTEGER PRIMARY KEY, user_email TEXT, title TEXT, company TEXT, created_at TEXT)")
+    c.execute("CREATE TABLE IF NOT EXISTS certificates (id INTEGER PRIMARY KEY, user_email TEXT, name TEXT, score TEXT, created_at TEXT)")
     c.commit()
     c.close()
 init_db()
@@ -220,6 +255,10 @@ if "pref_sal" not in st.session_state:
     st.session_state.pref_sal = "50,000"
 if "sidebar_search" not in st.session_state:
     st.session_state.sidebar_search = ""
+if "assessment_score" not in st.session_state:
+    st.session_state.assessment_score = None
+if "cert_name" not in st.session_state:
+    st.session_state.cert_name = ""
 
 st.markdown("""
 <style>
@@ -259,6 +298,7 @@ div[data-testid="stSidebar"] button:hover { background: linear-gradient(90deg, #
 .rec-card { background: #ffffff; border: 1px solid #e5e7eb; border-radius: 16px; padding: 20px; color: #111827; }
 .rec-card h3, .rec-card p, .rec-card span { color: #111827 !important; }
 .rec-card p { color: #4b5563 !important; }
+.cert-card { background: linear-gradient(135deg, #0a0a2e, #1e1b4b, #0f172a); border: 2px solid #facc15; border-radius: 18px; padding: 26px; text-align: center; }
 </style>
 """, unsafe_allow_html=True)
 
@@ -373,7 +413,6 @@ user = st.session_state.user
 user_email = user.get("email", "")
 first_name = user.get('name','').split()[0] if user.get('name') else "User"
 
-# ===== PROFESSIONAL SIDEBAR - SAME PURPLE COLOUR =====
 with st.sidebar:
     st.markdown("""<div class="sidebar-logo"><div style="font-size:42px;">🛡</div><div class="sidebar-logo-name">INTERSAFE</div></div>""", unsafe_allow_html=True)
     _s = st.text_input("Search features", placeholder="🔍 Search features...", label_visibility="collapsed", key="sidebar_search")
@@ -709,6 +748,8 @@ elif page == "Companies":
 
 elif page == "Assessments":
     st.title("Assessments")
+    st.markdown("""<div class="pro-card" style="border:1px solid #facc15;"><h3 style="margin:0;">🏆 Safety Champion Certificate</h3><p style="color:#94a3b8; font-size:13px; margin:6px 0 0 0;">3/3 score lao → Naam wala Certificate download karo. Teacher ko dikhane ke liye best hai.</p></div>""", unsafe_allow_html=True)
+    st.markdown("<div style='height:14px;'></div>", unsafe_allow_html=True)
     q1 = st.radio("1. HR paise maange to kya karna chahiye?", ["Apply kar dena", "Paise de dena", "Turant report + verify karna", "Ignore karna"])
     q2 = st.radio("2. Fake company ki pehchan kya hai?", ["Website nahi hai", "Bahut zyada salary + paise maangna", "Email nahi hai", "Sab sahi"])
     q3 = st.radio("3. Job apply karne se pehle kya karna chahiye?", ["Direct apply", "Company verify karna", "Paise bhejna", "Kuch nahi"])
@@ -717,7 +758,47 @@ elif page == "Assessments":
         if "Turant" in q1: score += 1
         if "Bahut" in q2: score += 1
         if "verify" in q3: score += 1
+        st.session_state.assessment_score = score
         st.success(f"Tumhara Score: {score}/3")
+        st.rerun()
+    if st.session_state.assessment_score is not None:
+        sc = st.session_state.assessment_score
+        st.info(f"Last Score: {sc}/3")
+        if sc == 3:
+            st.balloons()
+            st.markdown(f"""<div class="cert-card"><div style="font-size:48px;">🏆</div><h2 style="margin:8px 0;">Congratulations, {user.get('name','')}!</h2><p style="color:#fde68a; font-weight:700;">You are a SAFETY CHAMPION</p><p style="color:#cbd5e1; font-size:13px;">Tumne Cyber Safety Assessment me 3/3 score kiya hai.<br>Ab tumhara naam wala Certificate download karo.</p></div>""", unsafe_allow_html=True)
+            st.markdown("<div style='height:12px;'></div>", unsafe_allow_html=True)
+            cert_name_input = st.text_input("Certificate pe naam kya likhu?", value=st.session_state.cert_name or user.get('name',''), key="cert_name_input")
+            if st.button("Generate My Certificate", use_container_width=True, key="gen_cert"):
+                st.session_state.cert_name = cert_name_input
+                try:
+                    c = db()
+                    c.execute("INSERT INTO certificates (user_email,name,score,created_at) VALUES (?,?,?,?)", (user_email, cert_name_input, "3/3", datetime.now().strftime("%Y-%m-%d %H:%M")))
+                    c.commit(); c.close()
+                except Exception:
+                    pass
+                st.rerun()
+            if st.session_state.cert_name:
+                cert_bytes = make_certificate(st.session_state.cert_name, "3/3")
+                if cert_bytes:
+                    st.image(cert_bytes, caption=f"Safety Champion Certificate - {st.session_state.cert_name}")
+                    st.download_button("⬇ Download Certificate (PNG)", data=cert_bytes, file_name=f"INTERSAFE_Certificate_{st.session_state.cert_name.replace(' ','_')}.png", mime="image/png", use_container_width=True)
+        elif sc == 2:
+            st.warning("Bas 1 galat hai! Dobara try karo — 3/3 pe Certificate milega.")
+        else:
+            st.error("Dobara try karo. Sahi answers: 1) Turant report + verify, 2) Bahut zyada salary + paise maangna, 3) Company verify karna")
+    # My Certificates
+    try:
+        c = db()
+        certs = c.execute("SELECT * FROM certificates WHERE user_email=? ORDER BY id DESC", (user_email,)).fetchall()
+        c.close()
+        if certs:
+            st.divider()
+            st.subheader("My Certificates")
+            for cert in certs:
+                st.markdown(f"""<div class="card" style="padding:12px 16px; margin-bottom:8px;">🏆 <b>Safety Champion</b> — {cert['name']} • Score {cert['score']} • {cert['created_at']}</div>""", unsafe_allow_html=True)
+    except Exception:
+        pass
 
 elif page == "Reports":
     st.title("Reports")
@@ -776,7 +857,6 @@ if page in ["Job Opportunities", "Internship Opportunities"]:
             st.rerun()
     st.caption(f"Showing: {st.session_state.rec_tab}  •  Based on your CV + Profile preferences")
     st.divider()
-    # FIXED LAYOUT - pehle [2.1,1] tha isliye right kata tha, ab [1.55,1]
     left, right = st.columns([1.55, 1], gap="large")
     with left:
         show_list = [j for j in REC_JOBS if j["Match"] == st.session_state.rec_tab]
