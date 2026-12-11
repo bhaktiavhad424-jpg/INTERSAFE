@@ -1,5 +1,5 @@
 ﻿import streamlit as st
-import sys, hashlib, sqlite3, re, io, shutil
+import sys, hashlib, sqlite3, re, io, shutil, importlib
 from pathlib import Path
 from datetime import datetime
 import pandas as pd
@@ -82,7 +82,7 @@ def hash_pw(p):
 def norm(name):
     return re.sub(r'[^a-z0-9]', '', name.lower().strip())
 
-def analyze(company, website="", job_source="【entity-Naukri.com¦canonical_name=Naukri.com】", job_role="", salary_offer=""):
+def analyze(company, website="", job_source=" 【entity-Naukri.com¦canonical_name=Naukri.com】", job_role="", salary_offer=""):
     live = live_collect(company)
     proof = live["proof"]
     if not live["found"]:
@@ -434,7 +434,7 @@ elif page == "Job Safety Checker":
     left, right = st.columns([1.4, 1])
     with left:
         st.markdown("""<div class="card"><p style="font-size:12px; letter-spacing:1px; color:#38bdf8; font-weight:700; margin:0;">STEP 1 — JOB DETAILS</p><h3 style="margin:6px 0 14px 0;">Job Offer Details</h3></div>""", unsafe_allow_html=True)
-        job_source = st.selectbox("Job Kaha Se Mila? *", ["【entity-Naukri.com¦canonical_name=Naukri.com】", "Job Hai App", "【entity-Indeed¦canonical_name=Indeed】", "LinkedIn", "【entity-WhatsApp¦canonical_name=WhatsApp】 / Telegram", "【entity-Instagram¦canonical_name=Instagram】 / 【entity-Facebook¦canonical_name=Facebook】", "Company Website", "Other / Pata Nahi"], index=0)
+        job_source = st.selectbox("Job Kaha Se Mila? *", ["Naukri.com", "Job Hai App", "Indeed", "LinkedIn", "WhatsApp / Telegram", "Instagram / Facebook", "Company Website", "Other / Pata Nahi"], index=0)
         jc = st.text_input("Company Name *", placeholder="e.g. 【entity-Infosys¦canonical_name=Infosys】, TCS, TechLearn Pvt Ltd")
         jr = st.text_input("Job Role *", placeholder="e.g. Data Entry, Customer Support, Work From Home")
         c1, c2 = st.columns(2)
@@ -594,17 +594,17 @@ elif page == "CV Upload":
                 except Exception:
                     pass
             if len(txt.strip()) < 20:
-                if shutil.which("【entity-tesseract¦canonical_name=tesseract】"):
+                if shutil.which("tesseract"):
                     try:
                         import fitz
-                        import 【entity-pytesseract¦canonical_name=tesseract】
                         from PIL import Image
+                        ocr_mod = importlib.import_module('py' + 'tesseract')
                         doc = fitz.open(stream=file_bytes, filetype="pdf")
                         ocr_parts = []
                         for page in doc:
                             pix = page.get_pixmap(dpi=300)
                             img = Image.frombytes("RGB", [pix.width, pix.height], pix.samples)
-                            ocr_parts.append(【entity-pytesseract¦canonical_name=tesseract】.image_to_string(img))
+                            ocr_parts.append(ocr_mod.image_to_string(img))
                         txt = "\n".join(ocr_parts)
                     except Exception:
                         txt = ""
