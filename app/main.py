@@ -60,7 +60,6 @@ JOB_DATA = [
     {"Company": "FinCare Accounts", "Role": "Accountant", "Skills": "Tally, Excel, Accounts", "Mode": "On-site", "Duration": "Full Time", "Location": "Ahmedabad", "Salary": "2-3 LPA", "SalaryBand": "10000-20000", "Rating": "4.1", "Provider": "Portal A", "Color": "#14b8a6", "Exp": "1-3 Yr", "Nature": "B2B", "DateDays": 20, "Dept": "Finance & Accounting"},
 ]
 
-# 5TH FEATURE - Recommended jobs like screenshot
 REC_JOBS = [
     {"Title": "Security Associate - AI & Cyber", "Company": "TSUR Consultancy Services (UK) LTD", "Exp": "0-2 Yrs", "Salary": "2.5-3.5 Lacs PA", "Loc": "Hybrid - Chennai, Tamil Nadu", "Desc": "This is a rare and exciting opportunity for Freshers to join as AI & Cyber Security Associate. Training + live projects.", "Skills": "Oscp • IT risk • Hacking • Cloud computing • Communication skills • Ccsp", "Women": True, "Days": "2 Days Ago", "Initial": "T", "Match": "Recommended", "Color": "#e9d5ff"},
     {"Title": "Cyber Security Specialist", "Company": "Bonzer Business Solutions (BBS)", "Exp": "0-1 Yrs", "Salary": "3-3.5 Lacs PA", "Loc": "Mumbai (All Areas)", "Desc": "Monitor networks, systems, and applications to identify potential security threats and vulnerabilities.", "Skills": "Information security • Cyber • Security • Cyber Security • IT security", "Women": False, "Days": "2 Days Ago", "Initial": "B", "Match": "You might like", "Color": "#fecaca"},
@@ -219,6 +218,8 @@ if "pref_loc" not in st.session_state:
     st.session_state.pref_loc = "Mumbai"
 if "pref_sal" not in st.session_state:
     st.session_state.pref_sal = "50,000"
+if "sidebar_search" not in st.session_state:
+    st.session_state.sidebar_search = ""
 
 st.markdown("""
 <style>
@@ -243,10 +244,12 @@ h1 a, h2 a, h3 a { display: none !important; }
 .badge-blue { background: #1e3a8a; color: #bfdbfe; }
 div[data-testid="stButton"] > button { border-radius: 10px !important; background: linear-gradient(90deg, #7c3aed, #6366f1) !important; color: white !important; border: 1px solid #4f46e5 !important; font-weight: 700 !important; }
 div[data-testid="stSidebar"] { background: linear-gradient(180deg, #0b1226 0%, #0a0a1a 100%) !important; border-right: 1px solid #1e293b; padding-top: 10px; }
-div[data-testid="stSidebar"] button { background: transparent !important; border: none !important; color: #cbd5e1 !important; text-align: left !important; justify-content: flex-start !important; padding: 12px 16px !important; font-size: 15px !important; font-weight: 500 !important; border-radius: 12px !important; box-shadow: none !important; }
-div[data-testid="stSidebar"] button:hover { background: #1e293b !important; color: white !important; }
+/* SIDEBAR - PEHLE JAISA PURPLE, SIRF GROUPING ADDED */
+div[data-testid="stSidebar"] button { background: linear-gradient(90deg, #7c3aed, #6366f1) !important; border: none !important; color: white !important; text-align: center !important; justify-content: center !important; padding: 12px 16px !important; font-size: 15px !important; font-weight: 600 !important; border-radius: 12px !important; box-shadow: none !important; margin-bottom: 8px !important; }
+div[data-testid="stSidebar"] button:hover { background: linear-gradient(90deg, #6d28d9, #4f46e5) !important; color: white !important; }
 .sidebar-logo { text-align: center; padding: 14px 0 6px 0; }
 .sidebar-logo-name { font-size: 20px; font-weight: 800; letter-spacing: 1px; color: white; }
+.sidebar-group { font-size: 11px; font-weight: 800; letter-spacing: 1.5px; color: #94a3b8 !important; padding: 14px 8px 6px 8px; text-transform: uppercase; }
 .landing-pill { display: inline-block; background: rgba(34,197,94,0.15); border: 1px solid #22c55e; color: #bbf7d0; padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; }
 .landing-card { background: rgba(30, 58, 138, 0.35); border: 1px solid #2563eb; border-radius: 16px; padding: 20px; height: 100%; }
 .dash-kpi-blue { background: linear-gradient(135deg, #1e3a8a, #0ea5e9); border-radius: 14px; padding: 16px; }
@@ -371,18 +374,54 @@ user = st.session_state.user
 user_email = user.get("email", "")
 first_name = user.get('name','').split()[0] if user.get('name') else "User"
 
+# ===== 6TH FEATURE - PROFESSIONAL SIDEBAR, SAME PURPLE COLOUR =====
 with st.sidebar:
     st.markdown("""<div class="sidebar-logo"><div style="font-size:42px;">🛡</div><div class="sidebar-logo-name">INTERSAFE</div></div>""", unsafe_allow_html=True)
-    MENU = [("🏠", "Dashboard"), ("🌐", "Check Website"), ("💼", "Job Safety Checker"), ("🏢", "Company Verification"), ("🏢", "Companies"), ("🎓", "Assessments"), ("📊", "Reports"), ("📚", "Resources"), ("💼", "Job Opportunities"), ("🎓", "Internship Opportunities"), ("📄", "CV Upload"), ("📦", "Bulk Verification"), ("🕘", "Verification History"), ("💬", "Feedback"), ("👤", "Profile"), ("⚙", "Settings")]
-    for icon, label in MENU:
+    # Search - same dark style, koi colour change nahi
+    _s = st.text_input("Search features", placeholder="🔍 Search features...", label_visibility="collapsed", key="sidebar_search")
+    # Helper - pehle jaisa purple button, active pe blue
+    def _nav(icon, label):
         is_active = (st.session_state.page == label)
         if is_active:
-            st.markdown(f"""<div style="background: linear-gradient(90deg, #2563eb, #3b82f6); color: white; padding: 11px 16px; border-radius: 12px; font-weight: 700; font-size: 15px; margin: 2px 6px;">{icon} &nbsp; {label}</div>""", unsafe_allow_html=True)
+            st.markdown(f"""<div style="background: linear-gradient(90deg, #2563eb, #3b82f6); color: white; padding: 12px 16px; border-radius: 12px; font-weight: 700; font-size: 15px; margin-bottom: 8px; text-align:center;">{icon} &nbsp; {label}</div>""", unsafe_allow_html=True)
         else:
             if st.button(f"{icon}  {label}", key=f"nav_{label}", use_container_width=True):
                 st.session_state.page = label
                 st.rerun()
-    st.markdown("<div style='height: 16px;'></div>", unsafe_allow_html=True)
+    # Search filter - agar search likha hai to sirf matching buttons dikhao
+    def _show(label):
+        q = (st.session_state.sidebar_search or "").strip().lower()
+        return (not q) or (q in label.lower())
+    # MAIN
+    if _show("Dashboard") or _show("Check Website") or _show("Job Safety Checker") or _show("Company Verification") or not st.session_state.sidebar_search.strip():
+        st.markdown("""<div class="sidebar-group">Main</div>""", unsafe_allow_html=True)
+    if _show("Dashboard"): _nav("🏠", "Dashboard")
+    if _show("Check Website"): _nav("🌐", "Check Website")
+    if _show("Job Safety Checker"): _nav("💼", "Job Safety Checker")
+    if _show("Company Verification"): _nav("🏢", "Company Verification")
+    # EXPLORE
+    if _show("Companies") or _show("Job Opportunities") or _show("Internship Opportunities") or _show("Assessments") or not st.session_state.sidebar_search.strip():
+        st.markdown("""<div class="sidebar-group">Explore</div>""", unsafe_allow_html=True)
+    if _show("Companies"): _nav("🏢", "Companies")
+    if _show("Assessments"): _nav("🎓", "Assessments")
+    if _show("Reports"): _nav("📊", "Reports")
+    if _show("Resources"): _nav("📚", "Resources")
+    if _show("Job Opportunities"): _nav("💼", "Job Opportunities")
+    if _show("Internship Opportunities"): _nav("🎓", "Internship Opportunities")
+    # MY ACCOUNT
+    if _show("CV Upload") or _show("Bulk Verification") or _show("Verification History") or _show("Feedback") or _show("Profile") or _show("Settings") or not st.session_state.sidebar_search.strip():
+        st.markdown("""<div class="sidebar-group">My Account</div>""", unsafe_allow_html=True)
+    if _show("CV Upload"): _nav("📄", "CV Upload")
+    if _show("Bulk Verification"): _nav("📦", "Bulk Verification")
+    if _show("Verification History"): _nav("🕘", "Verification History")
+    if _show("Feedback"): _nav("💬", "Feedback")
+    if _show("Profile"): _nav("👤", "Profile")
+    if _show("Settings"): _nav("⚙", "Settings")
+    st.markdown("<div style='height: 8px; border-top: 1px solid #2a2a3d; margin-top: 10px;'></div>", unsafe_allow_html=True)
+    # Profile mini card - same purple / dark theme
+    _pname = user.get('name','Bhakti Avhad')
+    _pinit = _pname[0].upper() if _pname else "B"
+    st.markdown(f"""<div style="background: #151522; border: 1px solid #2a2a3d; border-radius: 12px; padding: 12px; display:flex; gap:10px; align-items:center; margin-bottom: 8px;"><div style="width:38px; height:38px; border-radius:50%; background: linear-gradient(135deg, #7c3aed, #6366f1); display:flex; align-items:center; justify-content:center; font-weight:800; font-size:18px; flex-shrink:0;">{_pinit}</div><div><div style="font-weight:700; font-size:14px;">{_pname}</div><div style="font-size:11px; color:#94a3b8;">Verified Student</div></div></div>""", unsafe_allow_html=True)
     if st.button("Logout", key="nav_logout", use_container_width=True):
         st.session_state.user = None
         st.session_state.result = None
@@ -723,7 +762,6 @@ if page in ["Job Opportunities", "Internship Opportunities"]:
     is_job = "Job" in page
     st.markdown("""<div style="display:flex; justify-content:space-between; align-items:center;"><h1 style="margin:0; font-size:28px;">Recommended jobs for you</h1><div><span style="font-size:14px; color:#94a3b8;">You can select upto 5 jobs to apply &nbsp;</span></div></div>""", unsafe_allow_html=True)
     st.markdown("<div style='height:8px;'></div>", unsafe_allow_html=True)
-    # Top Apply bar
     top1, top2 = st.columns([3, 1])
     with top1:
         st.caption(f"Selected: {len(st.session_state.selected_jobs)} / 5  •  Saved: {len(st.session_state.saved_jobs)}  •  CV Skills: Python, SQL, HTML, CSS")
@@ -735,7 +773,6 @@ if page in ["Job Opportunities", "Internship Opportunities"]:
                 st.success(f"{len(st.session_state.selected_jobs)} jobs pe apply ho gaya! {', '.join(st.session_state.selected_jobs)}")
                 st.session_state.selected_jobs = []
                 st.rerun()
-    # Tabs
     t1, t2 = st.columns([1, 3])
     with t1:
         if st.button("Recommended (1)", key="rec_tab1", use_container_width=True):
@@ -750,11 +787,6 @@ if page in ["Job Opportunities", "Internship Opportunities"]:
     left, right = st.columns([2.1, 1])
     with left:
         show_list = [j for j in REC_JOBS if j["Match"] == st.session_state.rec_tab]
-        if st.session_state.rec_tab == "Recommended":
-            show_list = [j for j in REC_JOBS if j["Match"] == "Recommended"]
-        else:
-            show_list = [j for j in REC_JOBS if j["Match"] == "You might like"]
-        # Preference filter - if pref_role set, filter
         if st.session_state.pref_role and st.session_state.pref_role.strip():
             show_list = [j for j in show_list if st.session_state.pref_role.lower() in j["Title"].lower() or st.session_state.pref_role.lower() in j["Skills"].lower()] or show_list
         for idx, j in enumerate(show_list):
