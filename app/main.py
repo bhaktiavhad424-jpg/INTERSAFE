@@ -434,7 +434,7 @@ elif page == "Job Safety Checker":
     left, right = st.columns([1.4, 1])
     with left:
         st.markdown("""<div class="card"><p style="font-size:12px; letter-spacing:1px; color:#38bdf8; font-weight:700; margin:0;">STEP 1 — JOB DETAILS</p><h3 style="margin:6px 0 14px 0;">Job Offer Details</h3></div>""", unsafe_allow_html=True)
-        job_source = st.selectbox("Job Kaha Se Mila? *", ["Naukri.com", "Job Hai App", "Indeed", "LinkedIn", "WhatsApp / Telegram", "Instagram / Facebook", "Company Website", "Other / Pata Nahi"], index=0)
+        job_source = st.selectbox("Job Kaha Se Mila? *", ["【entity-Naukri.com¦canonical_name=Naukri.com】", "Job Hai App", "【entity-Indeed¦canonical_name=Indeed】", "LinkedIn", "【entity-WhatsApp¦canonical_name=WhatsApp】 / Telegram", "【entity-Instagram¦canonical_name=Instagram】 / 【entity-Facebook¦canonical_name=Facebook】", "Company Website", "Other / Pata Nahi"], index=0)
         jc = st.text_input("Company Name *", placeholder="e.g. 【entity-Infosys¦canonical_name=Infosys】, TCS, TechLearn Pvt Ltd")
         jr = st.text_input("Job Role *", placeholder="e.g. Data Entry, Customer Support, Work From Home")
         c1, c2 = st.columns(2)
@@ -594,17 +594,17 @@ elif page == "CV Upload":
                 except Exception:
                     pass
             if len(txt.strip()) < 20:
-                if shutil.which("tesseract"):
+                if shutil.which("【entity-tesseract¦canonical_name=tesseract】"):
                     try:
                         import fitz
-                        import pytesseract
+                        import 【entity-pytesseract¦canonical_name=tesseract】
                         from PIL import Image
                         doc = fitz.open(stream=file_bytes, filetype="pdf")
                         ocr_parts = []
                         for page in doc:
                             pix = page.get_pixmap(dpi=300)
                             img = Image.frombytes("RGB", [pix.width, pix.height], pix.samples)
-                            ocr_parts.append(pytesseract.image_to_string(img))
+                            ocr_parts.append(【entity-pytesseract¦canonical_name=tesseract】.image_to_string(img))
                         txt = "\n".join(ocr_parts)
                     except Exception:
                         txt = ""
@@ -664,16 +664,147 @@ elif page == "Feedback":
         st.success("Feedback save ho gaya.")
 
 elif page == "Profile":
-    st.title("My Profile")
-    initial = user.get('name','U')[0].upper() if user.get('name') else "U"
-    st.markdown(f"""<div class="card"><div style="display:flex; gap:18px; align-items:center;"><div class="profile-avatar">{initial}</div><div><h2 style="margin:0;">{user.get('name','')}</h2><p style="color:#9ca3af;">{user.get('email','')}</p><span class="badge badge-green">Verified Student</span></div></div></div>""", unsafe_allow_html=True)
-    st.divider()
-    new_name = st.text_input("Full Name", value=user.get('name',''))
-    new_skills = st.text_input("My Skills (comma se)", value=st.session_state.profile_skills)
-    if st.button("Save Profile"):
-        c = db(); c.execute("UPDATE users SET name=? WHERE email=?", (new_name, user_email)); c.commit(); c.close()
-        st.session_state.user["name"] = new_name; st.session_state.profile_skills = new_skills
-        st.success("Profile update ho gaya!"); st.rerun()
+    if "profile_data" not in st.session_state:
+        st.session_state.profile_data = {
+            "name": user.get('name', 'Bhakti Avhad'),
+            "email": user.get('email', ''),
+            "age": "19 Years",
+            "location": "Mumbai, Maharashtra",
+            "course": "B.Sc. IT - Second Year",
+            "college": "SNDT Women's University, SCB College of Arts & Commerce",
+            "bio": "SY BSc IT",
+            "skills": "Python, SQL, HTML, CSS",
+            "phone": "",
+        }
+    if "profile_tab" not in st.session_state:
+        st.session_state.profile_tab = "Personal Info"
+    if "edit_profile" not in st.session_state:
+        st.session_state.edit_profile = False
+    P = st.session_state.profile_data
+    initial = P['name'][0].upper() if P['name'] else "B"
+    st.markdown(f"""
+    <div style="background: linear-gradient(90deg, #0a0a2e, #1e3a8a, #0a0a2e); border: 1px solid #1e40af; border-radius: 16px; padding: 18px 20px; display:flex; justify-content:space-between; align-items:center;">
+        <div style="display:flex; gap:14px; align-items:center;">
+            <div style="width:56px; height:56px; border-radius:50%; background: linear-gradient(135deg, #7c3aed, #06b6d4); display:flex; align-items:center; justify-content:center; font-size:28px;">👤</div>
+            <div><h2 style="margin:0; font-size:26px;">My Profile</h2><p style="color:#94a3b8; font-size:13px; margin:0;">Manage your personal information and account details</p></div>
+        </div>
+        <div style="font-size:48px;">🛡</div>
+    </div>
+    """, unsafe_allow_html=True)
+    st.markdown("<div style='height:14px;'></div>", unsafe_allow_html=True)
+    left, right = st.columns([1, 2.1])
+    with left:
+        st.markdown(f"""
+        <div style="background: linear-gradient(180deg, #1e1b4b, #0f172a); border: 1px solid #4c1d95; border-radius: 16px; padding: 22px; text-align:center;">
+            <div style="width:110px; height:110px; border-radius:50%; background: linear-gradient(135deg, #a855f7, #7c3aed); margin:0 auto; display:flex; align-items:center; justify-content:center; font-size:52px; font-weight:800; border:4px solid #06b6d4; box-shadow: 0 0 20px #7c3aed;">{initial}</div>
+            <h2 style="margin:14px 0 4px 0;">{P['name']}</h2>
+            <p style="color:#cbd5e1; font-size:13px; margin:0;">📧 {P['email']}</p>
+            <div style="margin-top:12px;"><span style="background:#14532d; border:1px solid #22c55e; color:#bbf7d0; padding:6px 14px; border-radius:999px; font-size:12px; font-weight:700;">✅ Verified Student</span></div>
+            <div style="margin-top:18px; background: rgba(30,58,138,0.4); border-radius:12px; padding:12px;"><p style="margin:0; font-size:13px; color:#cbd5e1;">SY BSc IT</p><p style="margin:2px 0 0 0; font-size:12px; color:#94a3b8;">🎓 SNDT Women's University</p></div>
+        </div>
+        """, unsafe_allow_html=True)
+    with right:
+        t1, t2, t3, t4, t5 = st.columns(5)
+        tabs = ["Personal Info", "Education", "Skills", "Achievements", "Activity"]
+        for i, tab in enumerate(tabs):
+            with [t1, t2, t3, t4, t5][i]:
+                if st.button(f"{'👤 ' if i==0 else '🎓 ' if i==1 else '</> ' if i==2 else '🏆 ' if i==3 else '🕘 '}{tab}", key=f"ptab_{tab}", use_container_width=True):
+                    st.session_state.profile_tab = tab
+                    st.rerun()
+        st.caption(f"Selected: {st.session_state.profile_tab}")
+        if st.session_state.edit_profile:
+            st.markdown("""<div class="card"><h3>✏️ Edit Profile</h3></div>""", unsafe_allow_html=True)
+            ename = st.text_input("Full Name", value=P['name'])
+            eage = st.text_input("Age", value=P['age'])
+            eloc = st.text_input("Location", value=P['location'])
+            ecourse = st.text_input("Course", value=P['course'])
+            ecollege = st.text_input("College", value=P['college'])
+            eskills = st.text_input("Skills (comma se)", value=P['skills'])
+            ephone = st.text_input("Phone (optional)", value=P['phone'])
+            c1, c2 = st.columns(2)
+            with c1:
+                if st.button("💾 Save Profile", use_container_width=True):
+                    st.session_state.profile_data.update({"name": ename, "age": eage, "location": eloc, "course": ecourse, "college": ecollege, "skills": eskills, "phone": ephone})
+                    st.session_state.user["name"] = ename
+                    try:
+                        c = db(); c.execute("UPDATE users SET name=? WHERE email=?", (ename, user_email)); c.commit(); c.close()
+                    except Exception:
+                        pass
+                    st.session_state.edit_profile = False
+                    st.success("Profile update ho gaya!")
+                    st.rerun()
+            with c2:
+                if st.button("❌ Cancel", use_container_width=True):
+                    st.session_state.edit_profile = False
+                    st.rerun()
+        else:
+            if st.session_state.profile_tab == "Personal Info":
+                st.markdown(f"""
+                <div class="card">
+                    <div style="display:flex; justify-content:space-between;"><h3 style="margin:0;">👤 Personal Information</h3><span style="color:#38bdf8; font-size:13px;">✏️ Edit Profile</span></div>
+                    <div style="display:flex; gap:20px; margin-top:16px;">
+                        <div style="flex:1;">
+                            <p style="color:#94a3b8; font-size:12px; margin:0;">👤 Full Name</p><b>{P['name']}</b><br><br>
+                            <p style="color:#94a3b8; font-size:12px; margin:0;">📧 Email Address</p><b>{P['email']}</b><br><br>
+                            <p style="color:#94a3b8; font-size:12px; margin:0;">📅 Age</p><b>{P['age']}</b>
+                        </div>
+                        <div style="flex:1;">
+                            <p style="color:#94a3b8; font-size:12px; margin:0;">📍 Location</p><b>{P['location']}</b><br><br>
+                            <p style="color:#94a3b8; font-size:12px; margin:0;">📖 Course</p><b>{P['course']}</b><br><br>
+                            <p style="color:#94a3b8; font-size:12px; margin:0;">🏫 College</p><b>{P['college']}</b>
+                        </div>
+                    </div>
+                </div>
+                """, unsafe_allow_html=True)
+                b1, b2 = st.columns(2)
+                with b1:
+                    if st.button("✏️ Update Profile", use_container_width=True):
+                        st.session_state.edit_profile = True
+                        st.rerun()
+                with b2:
+                    if st.button("🔒 Change Password", use_container_width=True):
+                        st.session_state.page = "Settings"
+                        st.rerun()
+            elif st.session_state.profile_tab == "Education":
+                st.markdown(f"""
+                <div class="card"><h3>🎓 Education</h3>
+                <p><b>{P['course']}</b><br><span style="color:#94a3b8;">{P['college']}</span><br><span style="color:#22c55e; font-size:13px;">● Currently Studying</span></p>
+                <hr style="border-color:#2a2a3d;">
+                <p><b>12th - Science</b><br><span style="color:#94a3b8;">Completed</span></p>
+                </div>
+                """, unsafe_allow_html=True)
+            elif st.session_state.profile_tab == "Skills":
+                skills_list = [s.strip() for s in P['skills'].split(",") if s.strip()]
+                chips = " ".join([f'<span style="background:#1e3a8a; color:#bfdbfe; padding:6px 12px; border-radius:999px; font-size:12px; font-weight:700; margin:3px; display:inline-block;">{s}</span>' for s in skills_list])
+                st.markdown(f"""<div class="card"><h3>💻 My Skills</h3><div style="margin-top:10px;">{chips}</div><p style="color:#94a3b8; font-size:13px; margin-top:12px;">Skills edit karne ke liye Update Profile dabao.</p></div>""", unsafe_allow_html=True)
+            elif st.session_state.profile_tab == "Achievements":
+                hist2 = get_history()
+                st.markdown(f"""
+                <div class="card"><h3>🏆 Achievements</h3>
+                <p>✅ <b>{len(hist2)} Companies Verified</b> — INTERSAFE pe</p>
+                <p>🛡 <b>Verified Student</b> — Account verified</p>
+                <p>🎓 <b>B.Sc IT Student</b> — SNDT Women's University</p>
+                </div>
+                """, unsafe_allow_html=True)
+            elif st.session_state.profile_tab == "Activity":
+                hist2 = get_history()
+                if hist2:
+                    for h in hist2[:5]:
+                        st.markdown(f"""<div class="card" style="padding:12px 16px; margin-bottom:8px;"><b>{h['company']}</b> — {h['verdict']} • Safety {h['score']}% • {h['created_at']}</div>""", unsafe_allow_html=True)
+                else:
+                    st.info("Abhi koi activity nahi hai. Pehle koi company verify karo.")
+        st.markdown("<div style='height:10px;'></div>", unsafe_allow_html=True)
+        a1, a2 = st.columns(2)
+        with a1:
+            st.markdown("""<div class="card" style="background: linear-gradient(135deg, #14532d, #0f172a);"><h3 style="margin:0;">✅ Account Status</h3><p style="margin:8px 0 0 0;"><span style="background:#22c55e; padding:6px 12px; border-radius:999px; font-size:12px; font-weight:700; color:white;">Active & Verified</span></p><p style="color:#94a3b8; font-size:12px; margin-top:8px;">Your account is secure and verified.</p></div>""", unsafe_allow_html=True)
+        with a2:
+            st.markdown("""<div class="card" style="background: linear-gradient(135deg, #1e1b4b, #0f172a);"><h3 style="margin:0;">⚡ Quick Actions</h3></div>""", unsafe_allow_html=True)
+            if st.button("✏️ Update Profile", key="quick_update", use_container_width=True):
+                st.session_state.edit_profile = True
+                st.rerun()
+            if st.button("🔒 Change Password", key="quick_pass", use_container_width=True):
+                st.session_state.page = "Settings"
+                st.rerun()
 
 elif page == "Settings":
     st.title("Settings")
