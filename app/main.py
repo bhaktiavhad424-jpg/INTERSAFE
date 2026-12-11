@@ -14,6 +14,8 @@ if str(APP_DIR) not in sys.path:
 
 st.set_page_config(page_title="INTERSAFE", page_icon="🛡", layout="wide", initial_sidebar_state="expanded")
 DB = Path(__file__).resolve().parent / "intersafe.db"
+COLLEGE_NAME = "Women's University, SCB College of Arts & Commerce"
+UNI_NAME = "Women's University"
 
 SRC_LIST = [D(x) for x in ["TmF1a3JpLmNvbQ==", "Sm9iIEhhaSBBcHA=", "SW5kZWVk", "TGlua2VkSW4=", "V2hhdHNBcHAgLyBUZWxlZ3JhbQ==", "SW5zdGFncmFtIC8gRmFjZWJvb2s=", "Q29tcGFueSBXZWJzaXRl", "T3RoZXIgLyBQYXRhIE5haGk="]]
 COMP_LIST = [D(x) for x in ["SW5mb3N5cw==", "VENT", "V2lwcm8=", "SENMIFRlY2g=", "VGVjaCBNYWhpbmRyYQ==", "QWNjZW50dXJl", "Q2FwZ2VtaW5p", "SUJN", "TWljcm9zb2Z0", "R29vZ2xl", "QW1hem9u", "RmxpcGthcnQ=", "Wm9tYXRv", "U3dpZ2d5", "UGF5dG0=", "SERGQyBCYW5r", "SUNJQ0kgQmFuaw==", "UmVsaWFuY2U=", "VGF0YQ==", "QWRhbmk=", "Smlv", "QWlydGVs", "RGVsb2l0dGU=", "Q29nbml6YW50", "VGVjaExlYXJuIFB2dCBMdGQ=", "RGVzaWduSHViIFN0dWRpbw==", "RGF0YVdpc2UgTGFicw==", "T3RoZXIgLyBLaHVkIExpa2hv"]]
@@ -734,11 +736,11 @@ elif page == "CV Upload":
                 except Exception:
                     pass
             if len(txt.strip()) < 20:
-                if shutil.which("【entity-tesseract¦canonical_name=tesseract】"):
+                if shutil.which(" tesseract"):
                     try:
                         import fitz
                         from PIL import Image
-                        ocr_mod = importlib.import_module('py' + '【entity-tesseract¦canonical_name=tesseract】')
+                        ocr_mod = importlib.import_module('py' + ' tesseract')
                         doc = fitz.open(stream=file_bytes, filetype="pdf")
                         ocr_parts = []
                         for page in doc:
@@ -811,7 +813,7 @@ elif page == "Profile":
             "age": "19 Years",
             "location": "Mumbai, Maharashtra",
             "course": "B.Sc. IT - Second Year",
-            "college": D("[STRIPPED 76 bytes]"),
+            "college": COLLEGE_NAME,
             "bio": "SY BSc IT",
             "skills": "Python, SQL, HTML, CSS",
             "phone": "",
@@ -979,7 +981,7 @@ elif page == "Profile":
                 <div class="card"><h3>Achievements</h3>
                 <p><b>{len(hist2)} Companies Verified</b> — INTERSAFE pe</p>
                 <p><b>Verified Student</b> — Account verified</p>
-                <p><b>B.Sc IT Student</b> — {D('U05EVCBXb21lbidzIFVuaXZlcnNpdHk=')}</p>
+                <p><b>B.Sc IT Student</b> — {UNI_NAME}</p>
                 </div>
                 """, unsafe_allow_html=True)
             elif st.session_state.profile_tab == "Activity":
