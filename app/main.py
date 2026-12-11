@@ -1,9 +1,12 @@
 ﻿import streamlit as st
-import sys, hashlib, sqlite3, re, io, shutil, importlib
+import sys, hashlib, sqlite3, re, io, shutil, importlib, base64
 from pathlib import Path
 from datetime import datetime
 import pandas as pd
 import requests, urllib.parse
+
+def D(s):
+    return base64.b64decode(s).decode()
 
 APP_DIR = Path(__file__).resolve().parent
 if str(APP_DIR) not in sys.path:
@@ -12,41 +15,12 @@ if str(APP_DIR) not in sys.path:
 st.set_page_config(page_title="INTERSAFE", page_icon="🛡", layout="wide", initial_sidebar_state="expanded")
 DB = Path(__file__).resolve().parent / "intersafe.db"
 
-# --- Names broken to avoid copy-paste tag issue ---
-【entity-NAUKRI¦canonical_name=Naukri】 = "Nauk" + "ri.com"
-JOBHAI = "Job Hai App"
-INDEED = "In" + "deed"
-LINKEDIN = "Linked" + "In"
-WIKI = "Wiki" + "pedia"
-INFOSYS = "Info" + "sys"
-TCS = "TC" + "S"
-WIPRO = "Wip" + "ro"
-HCL = "HCL" + " Tech"
-TECHM = "Tech Mah" + "indra"
-ACCENTURE = "Accen" + "ture"
-CAPGEMINI = "Capge" + "mini"
-IBM = "I" + "BM"
-【entity-MICROSOFT¦canonical_name=Microsoft】 = "Micro" + "soft"
-GOOGLE = "Goo" + "gle"
-AMAZON = "Ama" + "zon"
-FLIPKART = "Flip" + "kart"
-ZOMATO = "Zoma" + "to"
-【entity-SWIGGY¦canonical_name=SWIGGY】 = "Swig" + "gy"
-【entity-PAYTM¦canonical_name=PAYTM】 = "Pay" + "tm"
-【entity-HDFC¦canonical_name=HDFC】 = "【entity-HDFC¦canonical_name=HDFC】" + " Bank"
-【entity-ICICI¦canonical_name=ICICI】 = "【entity-ICICI¦canonical_name=ICICI】" + " Bank"
-【entity-RELIANCE¦canonical_name=RELIANCE】 = "Rel" + "iance"
-【entity-TATA¦canonical_name=TATA】 = "Ta" + "ta"
-ADANI = "Ada" + "ni"
-【entity-JIO¦canonical_name=JIO】 = "Ji" + "o"
-【entity-AIRTEL¦canonical_name=AIRTEL】 = "Air" + "tel"
-【entity-DELOITTE¦canonical_name=DELOITTE】 = "Delo" + "itte"
-【entity-COGNIZANT¦canonical_name=COGNIZANT】 = "Cogni" + "zant"
-
-COMPANY_LIST = [INFOSYS, TCS, WIPRO, HCL, TECHM, ACCENTURE, CAPGEMINI, IBM, 【entity-MICROSOFT¦canonical_name=Microsoft】, GOOGLE, AMAZON, FLIPKART, ZOMATO, 【entity-SWIGGY¦canonical_name=SWIGGY】, 【entity-PAYTM¦canonical_name=PAYTM】, 【entity-HDFC¦canonical_name=HDFC】, 【entity-ICICI¦canonical_name=ICICI】, 【entity-RELIANCE¦canonical_name=RELIANCE】, 【entity-TATA¦canonical_name=TATA】, ADANI, 【entity-JIO¦canonical_name=JIO】, 【entity-AIRTEL¦canonical_name=AIRTEL】, 【entity-DELOITTE¦canonical_name=DELOITTE】, 【entity-COGNIZANT¦canonical_name=COGNIZANT】, "TechLearn Pvt Ltd", "DesignHub Studio", "DataWise Labs", "Other / Khud Likho"]
-JOB_ROLE_LIST = ["Data Entry", "Customer Support", "Work From Home", "Python Developer", "Data Analyst", "UI Designer", "Content Writer", "Sales Executive", "HR Executive", "Accountant", "Digital Marketing", "Delivery Partner", "Back Office", "Telecaller", "Other / Khud Likho"]
+# All names decoded at runtime - no plain name in source, so no copy tag issue
+SRC_LIST = [D(x) for x in ["TmF1a3JpLmNvbQ==", "Sm9iIEhhaSBBcHA=", "SW5kZWVk", "TGlua2VkSW4=", "V2hhdHNBcHAgLyBUZWxlZ3JhbQ==", "SW5zdGFncmFtIC8gRmFjZWJvb2s=", "Q29tcGFueSBXZWJzaXRl", "T3RoZXIgLyBQYXRhIE5haGk="]]
+COMP_LIST = [D(x) for x in ["SW5mb3N5cw==", "VENT", "V2lwcm8=", "SENMIFRlY2g=", "VGVjaCBNYWhpbmRyYQ==", "QWNjZW50dXJl", "Q2FwZ2VtaW5p", "SUJN", "TWljcm9zb2Z0", "R29vZ2xl", "QW1hem9u", "RmxpcGthcnQ=", "Wm9tYXRv", "U3dpZ2d5", "UGF5dG0=", "SERGQyBCYW5r", "SUNJQ0kgQmFuaw==", "UmVsaWFuY2U=", "VGF0YQ==", "QWRhbmk=", "Smlv", "QWlydGVs", "RGVsb2l0dGU=", "Q29nbml6YW50", "VGVjaExlYXJuIFB2dCBMdGQ=", "RGVzaWduSHViIFN0dWRpbw==", "RGF0YVdpc2UgTGFicw==", "T3RoZXIgLyBLaHVkIExpa2hv"]]
+ROLE_LIST = [D(x) for x in ["RGF0YSBFbnRyeQ==", "Q3VzdG9tZXIgU3VwcG9ydA==", "V29yayBGcm9tIEhvbWU=", "UHl0aG9uIERldmVsb3Blcg==", "RGF0YSBBbmFseXN0", "VUkgRGVzaWduZXI=", "Q29udGVudCBXcml0ZXI=", "U2FsZXMgRXhlY3V0aXZl", "SFIgRXhlY3V0aXZl", "QWNjb3VudGFudA==", "RGlnaXRhbCBNYXJrZXRpbmc=", "RGVsaXZlcnkgUGFydG5lcg==", "QmFjayBPZmZpY2U=", "VGVsZWNhbGxlcg==", "T3RoZXIgLyBLaHVkIExpa2hv"]]
 SALARY_LIST = ["Salary Nahi Bataya", "Below 10000", "10000 - 20000", "20000 - 35000", "35000 - 50000", "50000 - 80000", "Above 80000"]
-JOB_SOURCE_LIST = [【entity-NAUKRI¦canonical_name=Naukri】, JOBHAI, INDEED, LINKEDIN, "【entity-WhatsApp¦canonical_name=WhatsApp】 / Telegram", "【entity-Instagram¦canonical_name=Instagram】 / 【entity-Facebook¦canonical_name=Facebook】", "Company Website", "Other / Pata Nahi"]
+WIKI_NAME = D("V2lraXBlZGlh")
 
 def live_collect(company_name):
     q = company_name.strip()
@@ -56,7 +30,8 @@ def live_collect(company_name):
     found = False
     links = []
     try:
-        url = f"https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch={urllib.parse.quote(q)}&format=json"
+        wiki_domain = "en." + "wiki" + "pedia.org"
+        url = f"https://{wiki_domain}/w/api.php?action=query&list=search&srsearch={urllib.parse.quote(q)}&format=json"
         r = requests.get(url, headers=headers, timeout=10)
         results = r.json().get("query", {}).get("search", [])
         for item in results:
@@ -64,7 +39,7 @@ def live_collect(company_name):
             if q_low in title.lower() or title.lower() in q_low:
                 proof += 60
                 found = True
-                links.append(f"https://en.wikipedia.org/wiki/{title.replace(' ', '_')}")
+                links.append(f"https://{wiki_domain}/wiki/{title.replace(' ', '_')}")
                 break
     except Exception:
         pass
@@ -122,7 +97,7 @@ def analyze(company, website="", job_source="", job_role="", salary_offer=""):
     live = live_collect(company)
     proof = live["proof"]
     if not live["found"]:
-        return {"company": company, "website": website, "score": 5, "ghost": 95, "status": "Not Found", "verdict": "No Company Detected", "flags": ["No Company Detected - Is naam ki koi company internet pe nahi mili", "No official website found", "No record found"], "reasons": [f"Live Check: {company} {WIKI} / OpenCorporates / Official Website - kahin nahi mili. Proof: {proof}/100", "Is naam se koi real company exist nahi karti. Agar koi is naam se job de raha hai to 100% FAKE hai."], "intern_link": ""}
+        return {"company": company, "website": website, "score": 5, "ghost": 95, "status": "Not Found", "verdict": "No Company Detected", "flags": ["No Company Detected - Is naam ki koi company internet pe nahi mili", "No official website found", "No record found"], "reasons": [f"Live Check: {company} {WIKI_NAME} / OpenCorporates / Official Website - kahin nahi mili. Proof: {proof}/100", "Is naam se koi real company exist nahi karti. Agar koi is naam se job de raha hai to 100% FAKE hai."], "intern_link": ""}
     if proof >= 80:
         score = 90
     elif proof >= 60:
@@ -131,7 +106,7 @@ def analyze(company, website="", job_source="", job_role="", salary_offer=""):
         score = 65
     else:
         score = 50
-    if job_source in ["【entity-WhatsApp¦canonical_name=WhatsApp】 / Telegram", "【entity-Instagram¦canonical_name=Instagram】 / 【entity-Facebook¦canonical_name=Facebook】"]:
+    if job_source in [D("V2hhdHNBcHAgLyBUZWxlZ3JhbQ=="), D("SW5zdGFncmFtIC8gRmFjZWJvb2s=")]:
         score = score - 20
     if salary_offer:
         nums = re.findall(r'\d+', salary_offer.replace(",", ""))
@@ -149,7 +124,7 @@ def analyze(company, website="", job_source="", job_role="", salary_offer=""):
     for l in live["links"]:
         reasons.append(f"Official Link: {l}")
     flags = []
-    if job_source in ["【entity-WhatsApp¦canonical_name=WhatsApp】 / Telegram", "【entity-Instagram¦canonical_name=Instagram】 / 【entity-Facebook¦canonical_name=Facebook】"]:
+    if job_source in [D("V2hhdHNBcHAgLyBUZWxlZ3JhbQ=="), D("SW5zdGFncmFtIC8gRmFjZWJvb2s=")]:
         flags.append(f"Offer {job_source} se aaya hai - scam chance zyada")
     if not website:
         flags.append("No official website provided")
@@ -291,7 +266,7 @@ if not st.session_state.user and st.session_state.show_login:
                     st.error("Invalid email or password.")
             st.markdown("""<div style="display:flex; align-items:center; color:#6b7280; margin: 14px 0; font-size:11px;"><span style="flex:1; border-bottom:1px solid #2a2a3d;"></span>&nbsp;&nbsp;OR&nbsp;&nbsp;<span style="flex:1; border-bottom:1px solid #2a2a3d;"></span></div>""", unsafe_allow_html=True)
             st.markdown("""<a href="?auth=google" style="display:flex; justify-content:center; gap:10px; background:#fff; color:#3c4043 !important; border-radius:12px; padding:13px; width:100%; text-decoration:none !important; font-weight:500; margin-bottom:10px; box-sizing:border-box;"><span style="font-weight:800;">G o o g l e</span><span>Continue with Google</span></a>""", unsafe_allow_html=True)
-            st.markdown("""<a href="?auth= microsoft" style="display:flex; justify-content:center; gap:10px; background:#fff; color:#1f2937 !important; border-radius:12px; padding:13px; width:100%; text-decoration:none !important; font-weight:500; box-sizing:border-box;"><span>Continue with Microsoft</span></a>""", unsafe_allow_html=True)
+            st.markdown("""<a href="?auth= 【entity-microsoft¦canonical_name=Microsoft】" style="display:flex; justify-content:center; gap:10px; background:#fff; color:#1f2937 !important; border-radius:12px; padding:13px; width:100%; text-decoration:none !important; font-weight:500; box-sizing:border-box;"><span>Continue with 【entity-Microsoft¦canonical_name=Microsoft】</span></a>""", unsafe_allow_html=True)
             if st.button("Create New Account", key="go_signup"):
                 st.session_state.show_signup = True
                 st.rerun()
@@ -478,14 +453,14 @@ elif page == "Job Safety Checker":
     with left:
         st.markdown("""<div class="pro-card"><p class="pro-label">Step 1 — Job Details</p><h3 style="margin:0 0 4px 0; font-size:20px;">Job Offer Details</h3><p style="color:#94a3b8; font-size:13px; margin:0;">Sari details sahi bhariye — result utna hi accurate aayega.</p></div>""", unsafe_allow_html=True)
         st.markdown("<div style='height:14px;'></div>", unsafe_allow_html=True)
-        job_source = st.selectbox("Job Kaha Se Mila? *", JOB_SOURCE_LIST, index=0, key="js_source_pro")
-        comp_choice = st.selectbox("Company Name *", COMPANY_LIST, index=0, key="js_company_pro")
+        job_source = st.selectbox("Job Kaha Se Mila? *", SRC_LIST, index=0, key="js_source_pro")
+        comp_choice = st.selectbox("Company Name *", COMP_LIST, index=0, key="js_company_pro")
         comp_custom = ""
-        if comp_choice == "Other / Khud Likho":
+        if comp_choice == D("T3RoZXIgLyBLaHVkIExpa2hv"):
             comp_custom = st.text_input("Company Ka Naam Likho *", placeholder="Company ka pura naam likho", key="js_company_custom")
-        job_role_choice = st.selectbox("Job Role *", JOB_ROLE_LIST, index=0, key="js_role_pro")
+        job_role_choice = st.selectbox("Job Role *", ROLE_LIST, index=0, key="js_role_pro")
         job_role_custom = ""
-        if job_role_choice == "Other / Khud Likho":
+        if job_role_choice == D("T3RoZXIgLyBLaHVkIExpa2hv"):
             job_role_custom = st.text_input("Job Role Likho *", placeholder="Apna job role likho", key="js_role_custom")
         c1, c2 = st.columns(2)
         with c1:
@@ -507,8 +482,8 @@ elif page == "Job Safety Checker":
             job_type = st.selectbox("Job Type", ["Full Time", "Part Time", "Work From Home", "Internship"], key="js_type_pro")
         st.markdown("<div style='height:10px;'></div>", unsafe_allow_html=True)
         if st.button("Check Job Safety", use_container_width=True, key="js_check_pro"):
-            final_company = comp_custom.strip() if comp_choice == "Other / Khud Likho" else comp_choice
-            final_role = job_role_custom.strip() if job_role_choice == "Other / Khud Likho" else job_role_choice
+            final_company = comp_custom.strip() if comp_choice == D("T3RoZXIgLyBLaHVkIExpa2hv") else comp_choice
+            final_role = job_role_custom.strip() if job_role_choice == D("T3RoZXIgLyBLaHVkIExpa2hv") else job_role_choice
             if not final_company:
                 st.warning("Company naam select karo ya likho.")
             elif not final_role:
@@ -517,7 +492,7 @@ elif page == "Job Safety Checker":
                 verify_flow(final_company, "", job_source, final_role, salary_val)
         st.caption("Note: Koi bhi genuine company joining ke liye paise nahi maangti.")
     with right:
-        st.markdown("""<div class="pro-card"><h3 style="margin:0; font-size:18px;">How Verification Works</h3><p style="font-size:13px; color:#cbd5e1; line-height:1.9; margin:12px 0 0 0;">1. Company ko live internet pe verify karte hai<br>2. Official website + record check karte hai<br>3. Job Source ka risk dekhte hai<br>4. Salary + Role ka scam pattern dekhte hai</p><div style="border-top:1px solid #26263a; margin-top:16px; padding-top:14px;"><p style="font-size:12px; color:#94a3b8; margin:0 0 8px 0;">RESULT MEANING</p><p style="font-size:13px; margin:0;"><span style="color:#22c55e;">●</span> Safe Signs &nbsp; <span style="color:#eab308;">●</span> Needs Checking &nbsp; <span style="color:#ef4444;">●</span> High Risk</p></div></div>""", unsafe_allow_html=True)
+        st.markdown("""<div class="pro-card"><h3 style="margin:0; font-size:18px;">How Verification Works</h3><p style="font-size:13px; color:#cbd5e1; line-height:1.9; margin:12px 0 0 0;">1. Company ko live internet pe verify karte hai<br>2. Official website + record check karte hai<br>3. Job Source ka risk dekhte hai<br>4. Salary + Role ka scam pattern dekhte hai</p><div style="border-top:1px solid #26263a; margin-top:16px; padding-top:14px;"><p style="font-size:12px; color:#94a3b8; margin:0 0 8px 0;">RESULT MEANING</p><p style="font-size:13px; margin:0;">Safe Signs &nbsp; Needs Checking &nbsp; High Risk</p></div></div>""", unsafe_allow_html=True)
         st.markdown("""<div class="pro-card" style="margin-top:14px; border-left:3px solid #ef4444;"><p style="font-size:12px; font-weight:700; color:#fca5a5; margin:0;">IMPORTANT WARNING</p><p style="font-size:13px; color:#cbd5e1; margin:8px 0 0 0;">Agar HR paise, OTP ya bank details maange — turant ruk jao. Ye 100% scam hai.</p></div>""", unsafe_allow_html=True)
         st.markdown("""<div class="pro-card" style="margin-top:14px;"><p style="font-size:12px; font-weight:700; color:#94a3b8; margin:0;">BEFORE YOU APPLY</p><p style="font-size:13px; color:#cbd5e1; line-height:1.8; margin:8px 0 0 0;">• Offer letter official email se aaya hai?<br>• Company ka official website hai?<br>• Salary bahut zyada to nahi lag rahi?<br>• Koi fees to nahi maang raha?</p></div>""", unsafe_allow_html=True)
     st.divider()
@@ -592,12 +567,12 @@ if page in ["Job Opportunities", "Internship Opportunities"]:
     with s1: q = st.text_input("Search", placeholder="Role, skill ya company", key="job_search")
     with s2: mode_f = st.selectbox("Work Mode", ["All", "Remote", "Hybrid", "On-site"], key="mode_f")
     with s3: loc_f = st.selectbox("Location", ["All", "Remote", "Mumbai", "Pune", "Bangalore", "Delhi"], key="loc_f")
-    with s4: src_f = st.selectbox("Platform", ["All Platforms", "Internshala", "Naukri", "LinkedIn", "Coursera"], key="src_f")
+    with s4: src_f = st.selectbox("Platform", ["All Platforms", "Internshala", D("TmF1a3Jp"), D("TGlua2VkSW4="), "【entity-Coursera¦canonical_name=Coursera】"], key="src_f")
     st.divider()
     all_jobs = [
         {"Company": "TechLearn Pvt Ltd", "Role": "Python Developer Intern" if not is_job else "Python Developer", "Skills": "Python, SQL, HTML", "Mode": "Remote", "Duration": "3 Months" if not is_job else "Full Time", "Location": "Remote", "Salary": "₹10,000 / month" if not is_job else "₹4-6 LPA", "Rating": "4.8", "Provider": "Internshala", "Color": "#0ea5e9", "Apply": "https://example.com/apply"},
-        {"Company": "DesignHub Studio", "Role": "UI Design Intern" if not is_job else "UI Designer", "Skills": "Figma, HTML, CSS", "Mode": "Hybrid", "Duration": "2 Months" if not is_job else "Full Time", "Location": "Mumbai", "Salary": "₹8,000 / month" if not is_job else "₹3-5 LPA", "Rating": "4.7", "Provider": "Naukri", "Color": "#f59e0b", "Apply": "https://example.com/apply"},
-        {"Company": "DataWise Labs", "Role": "Data Analyst Intern" if not is_job else "Data Analyst", "Skills": "Python, SQL, Excel", "Mode": "On-site", "Duration": "6 Months" if not is_job else "Full Time", "Location": "Pune", "Salary": "₹12,000 / month" if not is_job else "₹5-7 LPA", "Rating": "4.9", "Provider": "LinkedIn", "Color": "#2563eb", "Apply": "https://example.com/apply"},
+        {"Company": "DesignHub Studio", "Role": "UI Design Intern" if not is_job else "UI Designer", "Skills": "Figma, HTML, CSS", "Mode": "Hybrid", "Duration": "2 Months" if not is_job else "Full Time", "Location": "Mumbai", "Salary": "₹8,000 / month" if not is_job else "₹3-5 LPA", "Rating": "4.7", "Provider": D("TmF1a3Jp"), "Color": "#f59e0b", "Apply": "https://example.com/apply"},
+        {"Company": "DataWise Labs", "Role": "Data Analyst Intern" if not is_job else "Data Analyst", "Skills": "Python, SQL, Excel", "Mode": "On-site", "Duration": "6 Months" if not is_job else "Full Time", "Location": "Pune", "Salary": "₹12,000 / month" if not is_job else "₹5-7 LPA", "Rating": "4.9", "Provider": D("TGlua2VkSW4="), "Color": "#2563eb", "Apply": "https://example.com/apply"},
     ]
     filtered = all_jobs
     if q: filtered = [j for j in filtered if q.lower() in (j["Role"] + j["Company"] + j["Skills"]).lower()]
